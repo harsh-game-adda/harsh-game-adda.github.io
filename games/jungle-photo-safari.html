@@ -1,0 +1,294 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Jungle Photo Safari — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#17300f;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#0d2410;background-image:radial-gradient(#ffe9a833 1.2px,transparent 1.7px),radial-gradient(120% 90% at 50% 0,#2c5c2e,#0d2410 68%);background-size:24px 24px,100% 100%}
+.poster{width:min(96vw,560px);background:linear-gradient(180deg,#fdf3d0,#f0dcab);border:3px double #2c5c2e;border-radius:14px;padding:8px 12px 6px;text-align:center;box-shadow:0 10px 30px #000a}
+h1{margin:0;font-size:clamp(24px,6.4vw,38px);letter-spacing:1.5px;color:#1e4d1e;text-shadow:2px 2px 0 #e9b44c}
+.sub{font-style:italic;font-size:13px;color:#5b4a1a}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;width:min(96vw,560px)}
+.pill{background:#fdf3d0;border:2px solid #2c5c2e;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 #2c5c2e}
+.pill b{color:#b3540e}
+#wrap{position:relative;width:min(96vw,560px,calc((100dvh - 330px)*1.25));min-width:280px}
+canvas{width:100%;display:block;border:3px solid #e9b44c;border-radius:16px;box-shadow:0 18px 44px #000c;background:#7ec8e3;cursor:crosshair}
+#album{display:flex;gap:6px;margin-top:8px;min-height:44px;flex-wrap:wrap;justify-content:center;width:min(96vw,560px)}
+.photo{background:#fffdf4;border:1px solid #cbb;border-radius:5px;padding:3px 5px 1px;text-align:center;font-size:21px;box-shadow:2px 3px 6px #0007;transform:rotate(-2deg)}
+.photo:nth-child(even){transform:rotate(2deg)}
+.photo small{display:block;font-size:9px;font-family:Georgia;color:#7a5a1a;letter-spacing:.4px}
+.photo.blur{filter:blur(1.6px);opacity:.75}
+#msg{min-height:22px;font-weight:700;color:#ffe9a8;margin:6px 0 2px;text-align:center;font-size:15px;text-shadow:1px 1px 0 #000}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;width:min(96vw,560px)}
+button{font-family:inherit;background:linear-gradient(180deg,#ffb03a,#e8751a);color:#fff8e6;border:2px solid #5e3d08;border-radius:999px;padding:10px 17px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #5e3d08}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #5e3d08}
+button.ghost{background:#17300f;color:#ffe9a8;border-color:#e9b44c;box-shadow:0 4px 0 #000}
+#shotBtn{flex:1.3;font-size:18px;padding:14px 10px;border-radius:16px;background:linear-gradient(180deg,#ff5a3c,#c41e1e)}
+.help{font-size:11.5px;color:#cfe8c9;opacity:.9;text-align:center;margin-top:7px;max-width:560px}
+#overlay{position:fixed;inset:0;background:#0d2410d9;display:none;place-items:center;z-index:9;padding:18px}
+.card{background:linear-gradient(180deg,#fdf3d0,#eed9a4);border:4px double #2c5c2e;border-radius:20px;padding:24px 22px;text-align:center;max-width:440px;width:100%;box-shadow:0 24px 60px #000}
+.card h2{margin:0 0 8px;font-size:29px;color:#1e4d1e}
+.card p{line-height:1.55;margin:6px 0 14px}
+.stars{font-size:34px;letter-spacing:5px}
+</style></head><body>
+<div class="poster"><h1>📸 JUNGLE PHOTO SAFARI</h1><div class="sub">Camera uthao, janwaron ki best photo kheecho — blur mat karna!</div></div>
+<div id="hud">
+<span class="pill">Safari <b id="lvl">1</b></span><span class="pill">Score <b id="score">0</b></span>
+<span class="pill">⏰ <b id="time">75</b>s</span><span class="pill">🎞 Film <b id="film">12</b></span>
+<span class="pill">Album <b id="got">0/6</b></span><span class="pill">Best <b id="best">0</b></span></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="album"></div>
+<div id="msg">Camera ghumao, janwar frame mein lao!</div>
+<div class="row">
+<button id="shotBtn">📷 PHOTO KHEECHO</button>
+<button id="pauseBtn" class="ghost">⏸ Pause</button>
+<button id="muteBtn" class="ghost">🔊</button>
+<button id="restartBtn">↻ Phir Se</button></div>
+<div class="help">Touch: ungli ghuma ke camera ghumao, button se photo • Keyboard: arrows/WASD camera, Space photo, P pause<br>Focus sui hari patti mein ho tab photo saaf aayegi. "Pose!" par bonus!</div>
+<div id="overlay"><div class="card"><div class="stars" id="ovStars">📸</div><h2 id="ovTitle">Jungle Photo Safari</h2><p id="ovText"></p><button id="ovBtn">🌿 Safari Shuru</button></div></div>
+<script>
+'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
+const W=640,H=512,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let dpr=1;
+function fit(){dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio=W+'/'+H;ctx.setTransform(dpr,0,0,dpr,0,0);}
+fit();addEventListener('resize',fit);
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,v,slide){if(muted||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.11,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}
+function noise(d,v,hp){if(muted||!AC)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type=hp?'highpass':'lowpass';f.frequency.value=hp?2500:800;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start();}
+const sfx={shutter:()=>{noise(.06,.25,true);setTimeout(()=>noise(.05,.18,true),70);tone(1400,.05,'square',.05);},
+ good:()=>[659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.12),i*90)),
+ bad:()=>tone(200,.28,'sawtooth',.08,120),click:()=>tone(660,.07,'triangle',.08),
+ chirp:()=>{tone(2200,.09,'sine',.045,2900);setTimeout(()=>tone(2600,.08,'sine',.04,2100),130);}};
+const SPECIES=[
+ {e:'🦁',name:'Sher',pts:160,size:64,speed:.75},
+ {e:'🐘',name:'Haathi',pts:120,size:76,speed:.5},
+ {e:'🦚',name:'Mor',pts:140,size:58,speed:.8},
+ {e:'🦌',name:'Hiran',pts:110,size:60,speed:1.25},
+ {e:'🐒',name:'Bandar',pts:90,size:50,speed:1.5},
+ {e:'🦜',name:'Tota',pts:100,size:46,speed:1.7},
+ {e:'🐅',name:'Baagh',pts:200,size:66,speed:1.1},
+ {e:'🦏',name:'Genda',pts:150,size:72,speed:.55}];
+let state='menu',level=1,score=0,best=0,timeLeft=75,film=12,time=0,flash=0,shake=0;
+let animals=[],album=[],targets=[],cam={x:W/2,y:H/2},focus=0,focusDir=1,spawnT=0,chirpT=3;
+const keys={};
+try{best=+localStorage.getItem('safariBest')||0;}catch(e){}
+function newLevel(){
+  targets=SPECIES.slice(0,Math.min(5+level,8)).map(s=>s.name);
+  album=[];animals=[];film=10+targets.length;timeLeft=68+level*7;spawnT=0;
+  cam={x:W/2,y:H/2};renderAlbum();updateHUD();
+}
+function spawn(){
+  const pool=SPECIES.slice(0,Math.min(5+level,8));
+  /* jo species album mein nahi, use zyada chance */
+  const missing=pool.filter(s=>!album.some(a=>a.name===s.name&&a.stars>=2));
+  const sp=(missing.length&&Math.random()<.72)?missing[Math.floor(Math.random()*missing.length)]:pool[Math.floor(Math.random()*pool.length)];
+  const fromLeft=Math.random()<.5, lane=300+Math.random()*150;
+  const fly=sp.name==='Tota'||sp.name==='Mor';
+  animals.push({sp,x:fromLeft?-70:W+70,y:fly?120+Math.random()*130:lane,
+    vx:(fromLeft?1:-1)*(34+Math.random()*38)*sp.speed*(1+level*.09),
+    bob:Math.random()*6.28,pose:0,poseT:2.5+Math.random()*4,dir:fromLeft?1:-1});
+}
+function updateHUD(){$('lvl').textContent=level;$('score').textContent=score;$('best').textContent=best;
+  $('time').textContent=Math.max(0,Math.ceil(timeLeft));$('film').textContent=film;
+  const got=targets.filter(t=>album.some(a=>a.name===t&&a.stars>=2)).length;
+  $('got').textContent=got+'/'+targets.length;}
+function msg(t){$('msg').textContent=t;}
+function renderAlbum(){
+  const el=$('album');el.innerHTML='';
+  targets.forEach(t=>{
+    const sp=SPECIES.find(s=>s.name===t),bestPhoto=album.filter(a=>a.name===t).sort((a,b)=>b.stars-a.stars)[0];
+    const d=document.createElement('div');d.className='photo'+(bestPhoto&&bestPhoto.stars<2?' blur':'');
+    d.innerHTML=(bestPhoto?sp.e:'❔')+'<small>'+t+(bestPhoto?' '+'★'.repeat(bestPhoto.stars):'')+'</small>';
+    if(!bestPhoto)d.style.opacity='.55';
+    el.appendChild(d);
+  });
+}
+function showOverlay(t,x,b,s){$('ovTitle').textContent=t;$('ovText').innerHTML=x;$('ovBtn').textContent=b;$('ovStars').textContent=s||'📸';$('overlay').style.display='grid';}
+function hideOverlay(){$('overlay').style.display='none';}
+let overlayAction=null;
+$('ovBtn').onclick=()=>{audio();sfx.click();hideOverlay();if(overlayAction)overlayAction();};
+const FRAME_W=250,FRAME_H=200;
+function shoot(){
+  if(state!=='play')return;
+  if(film<=0){msg('🎞 Film khatm!');return;}
+  film--;flash=.28;shake=5;sfx.shutter();
+  /* frame mein sabse beech wala janwar */
+  let bestA=null,bestD=1e9;
+  animals.forEach(a=>{
+    if(Math.abs(a.x-cam.x)<FRAME_W/2&&Math.abs(a.y-cam.y)<FRAME_H/2){
+      const d=Math.hypot(a.x-cam.x,a.y-cam.y);if(d<bestD){bestD=d;bestA=a;}
+    }});
+  if(!bestA){msg('😅 Khali jungle! Janwar ko frame ke beech lao. Film: '+film);sfx.bad();updateHUD();checkEnd();return;}
+  const centerScore=1-bestD/170;                     /* 0..1 */
+  const focusScore=1-Math.abs(focus-.5)*2;            /* beech = perfect */
+  const speedPenalty=Math.min(.45,Math.abs(bestA.vx)/260);
+  let quality=centerScore*.45+focusScore*.45+(bestA.pose>0?.28:0)-speedPenalty*.35;
+  quality=Math.max(0,Math.min(1,quality));
+  const stars=quality>.78?3:quality>.52?2:quality>.3?1:0;
+  const isNew=!album.some(a=>a.name===bestA.sp.name&&a.stars>=2)&&stars>=2;
+  const gained=stars===0?5:Math.round(bestA.sp.pts*(0.4+quality))+(isNew?80:0)+(bestA.pose>0&&stars>=2?50:0);
+  score+=gained;
+  album.push({name:bestA.sp.name,stars,quality});
+  if(stars>=2){sfx.good();msg(bestA.sp.e+' '+bestA.sp.name+' — '+'★'.repeat(stars)+' saaf photo! +'+gained+(isNew?' (nayi species!)':'')+(bestA.pose>0?' Pose bonus!':''));}
+  else{sfx.bad();msg(bestA.sp.e+' '+bestA.sp.name+' blur ho gaya 😬 Focus hari patti mein rakho! +'+gained);}
+  bestA.vx*=1.9;bestA.pose=0; /* chaunk ke bhaaga */
+  renderAlbum();updateHUD();checkEnd();
+}
+function checkEnd(){
+  const got=targets.filter(t=>album.some(a=>a.name===t&&a.stars>=2)).length;
+  if(got>=targets.length){
+    state='over';const bonus=Math.round(timeLeft)*5+film*25;score+=bonus;
+    if(score>best){best=score;try{localStorage.setItem('safariBest',best);}catch(e){}}
+    updateHUD();
+    setTimeout(()=>showOverlay('🏆 Album Poora!','Saari '+targets.length+' species ki saaf photo mil gayi!<br>Bonus +'+bonus+' • Score: <b>'+score+'</b><br>Agli safari mein janwar aur tez bhaagenge!','🌿 Agli Safari','⭐⭐⭐'),650);
+    overlayAction=()=>{level++;newLevel();state='play';msg('Safari '+level+' — camera taiyaar!');};
+  }else if(film<=0||timeLeft<=0){
+    state='over';
+    if(score>best){best=score;try{localStorage.setItem('safariBest',best);}catch(e){}}
+    updateHUD();
+    setTimeout(()=>showOverlay(timeLeft<=0?'🌅 Shaam Ho Gayi!':'🎞 Film Khatm!',got+'/'+targets.length+' species mili.<br>Final Score: <b>'+score+'</b> • Best: <b>'+best+'</b><br>Focus sui hari patti mein ho tabhi dabao!','↻ Phir Se Safari','📸'),650);
+    overlayAction=()=>restart();
+  }
+}
+function step(dt){
+  time+=dt;
+  if(flash>0)flash-=dt;if(shake>0)shake=Math.max(0,shake-dt*22);
+  if(state!=='play')return;
+  timeLeft-=dt;
+  if(Math.ceil(timeLeft)!==+$('time').textContent)updateHUD();
+  if(timeLeft<=0){timeLeft=0;checkEnd();return;}
+  /* camera keyboard */
+  const cs=330*dt;
+  if(keys.left)cam.x-=cs;if(keys.right)cam.x+=cs;if(keys.up)cam.y-=cs;if(keys.down)cam.y+=cs;
+  cam.x=Math.max(FRAME_W/2-30,Math.min(W-FRAME_W/2+30,cam.x));
+  cam.y=Math.max(FRAME_H/2-16,Math.min(H-FRAME_H/2+26,cam.y));
+  /* focus sui idhar-udhar */
+  focus+=focusDir*dt*(0.55+level*.07);
+  if(focus>1){focus=1;focusDir=-1;}if(focus<0){focus=0;focusDir=1;}
+  spawnT-=dt;
+  if(spawnT<=0&&animals.length<4){spawn();spawnT=1.1+Math.random()*1.6;}
+  chirpT-=dt;if(chirpT<=0){sfx.chirp();chirpT=3+Math.random()*5;}
+  animals=animals.filter(a=>{
+    a.bob+=dt*7;
+    if(a.pose>0){a.pose-=dt;}
+    else{
+      a.x+=a.vx*dt;a.poseT-=dt;
+      if(a.poseT<=0&&a.x>90&&a.x<W-90){a.pose=1.5+Math.random();a.poseT=4+Math.random()*5;}
+    }
+    return a.x>-110&&a.x<W+110;
+  });
+}
+function tree(x,y,s,c1,c2){
+  ctx.fillStyle='#5e3d1a';ctx.fillRect(x-5*s,y-58*s,10*s,58*s);
+  ctx.fillStyle=c1;[[0,-92,42],[-30,-70,30],[30,-70,30],[0,-62,34]].forEach(o=>{
+    ctx.beginPath();ctx.arc(x+o[0]*s,y+o[1]*s,o[2]*s,0,6.29);ctx.fill();});
+  ctx.fillStyle=c2;ctx.beginPath();ctx.arc(x-13*s,y-96*s,20*s,0,6.29);ctx.fill();
+}
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8fd8f2');sky.addColorStop(.55,'#cdeec9');sky.addColorStop(1,'#8fce6e');
+  ctx.fillStyle=sky;ctx.fillRect(-16,-16,W+32,H+32);
+  /* sooraj + baadal */
+  ctx.fillStyle='#ffd93b';ctx.beginPath();ctx.arc(84,72,34,0,6.29);ctx.fill();
+  ctx.fillStyle='#fff3a0';ctx.beginPath();ctx.arc(84,72,26,0,6.29);ctx.fill();
+  ctx.fillStyle='#ffffffd9';
+  [[180+Math.sin(time*.11)*22,64],[470+Math.cos(time*.09)*26,48],[350,104]].forEach(c=>{
+    [[0,0,30],[26,4,22],[-26,5,20]].forEach(o=>{ctx.beginPath();ctx.arc(c[0]+o[0],c[1]+o[1],o[2],0,6.29);ctx.fill();});});
+  /* door ke pahad + ped */
+  ctx.fillStyle='#6fae7d';ctx.beginPath();ctx.moveTo(0,300);
+  for(let x=0;x<=W;x+=64)ctx.lineTo(x,262-Math.abs(Math.sin(x*.013+2))*56);
+  ctx.lineTo(W,330);ctx.lineTo(0,330);ctx.fill();
+  for(let i=0;i<7;i++)tree(36+i*98,338,.82,'#2e7d32','#43a047');
+  /* zameen */
+  const gr=ctx.createLinearGradient(0,330,0,H);gr.addColorStop(0,'#69b84f');gr.addColorStop(1,'#2e6b25');
+  ctx.fillStyle=gr;ctx.fillRect(0,330,W,H-330);
+  ctx.strokeStyle='#ffffff26';ctx.lineWidth=3;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,362+i*34);ctx.quadraticCurveTo(W/2,348+i*34,W,362+i*34);ctx.stroke();}
+  /* ghaas + phool */
+  for(let i=0;i<44;i++){const gx=(i*97)%W,gy=352+((i*53)%(H-366));
+    ctx.strokeStyle=i%5?'#3f9142':'#ff8fb2';ctx.lineWidth=2.4;ctx.beginPath();
+    ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+Math.sin(time*2+i)*4,gy-11,gx+Math.sin(time*2+i)*7,gy-17);ctx.stroke();}
+  /* janwar (peeche wale pehle) */
+  [...animals].sort((a,b)=>a.y-b.y).forEach(a=>{
+    const bounce=a.pose>0?0:Math.abs(Math.sin(a.bob))*7;
+    ctx.fillStyle='#00000030';ctx.beginPath();ctx.ellipse(a.x,a.y+a.sp.size*.44,a.sp.size*.44,9,0,0,6.29);ctx.fill();
+    ctx.save();ctx.translate(a.x,a.y-bounce);if(a.dir<0)ctx.scale(-1,1);
+    ctx.font=a.sp.size+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(a.sp.e,0,0);ctx.restore();
+    if(a.pose>0){ctx.fillStyle='#c2185b';ctx.font='bold 16px Georgia';ctx.textAlign='center';
+      ctx.fillText('✨ Pose! ✨',a.x,a.y-a.sp.size*.72-8-Math.sin(time*8)*3);}
+  });
+  /* aage ki jhaadiyaan */
+  for(let i=0;i<6;i++){const bx=20+i*122;ctx.fillStyle=i%2?'#1e5c24':'#276b2e';
+    [[0,0,44],[38,8,34],[-38,9,32]].forEach(o=>{ctx.beginPath();ctx.arc(bx+o[0],H-6+o[1],o[2],0,6.29);ctx.fill();});}
+  /* ---- camera frame ---- */
+  const fx=cam.x-FRAME_W/2,fy=cam.y-FRAME_H/2;
+  ctx.fillStyle='rgba(10,20,10,.42)';
+  ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(fx,fy,FRAME_W,FRAME_H);ctx.fill('evenodd');
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(fx,fy,FRAME_W,FRAME_H);
+  ctx.strokeStyle='#ffd93b';ctx.lineWidth=5;ctx.lineCap='round';
+  [[fx,fy,1,1],[fx+FRAME_W,fy,-1,1],[fx,fy+FRAME_H,1,-1],[fx+FRAME_W,fy+FRAME_H,-1,-1]].forEach(c=>{
+    ctx.beginPath();ctx.moveTo(c[0]+c[2]*34,c[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0],c[1]+c[3]*34);ctx.stroke();});
+  /* beech ka nishan */
+  ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cam.x,cam.y,17,0,6.29);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cam.x-26,cam.y);ctx.lineTo(cam.x-9,cam.y);ctx.moveTo(cam.x+9,cam.y);ctx.lineTo(cam.x+26,cam.y);
+  ctx.moveTo(cam.x,cam.y-26);ctx.lineTo(cam.x,cam.y-9);ctx.moveTo(cam.x,cam.y+9);ctx.lineTo(cam.x,cam.y+26);ctx.stroke();
+  /* REC + film */
+  if(Math.sin(time*4)>0){ctx.fillStyle='#ff3b30';ctx.beginPath();ctx.arc(fx+18,fy+18,6,0,6.29);ctx.fill();}
+  ctx.fillStyle='#fff';ctx.font='bold 13px Georgia';ctx.textAlign='left';ctx.fillText('REC',fx+29,fy+23);
+  ctx.textAlign='right';ctx.fillText('🎞 '+film,fx+FRAME_W-12,fy+23);ctx.textAlign='center';
+  /* focus meter */
+  const mw=210,mx=cam.x-mw/2,my=fy+FRAME_H-24;
+  ctx.fillStyle='#00000099';ctx.beginPath();ctx.roundRect(mx-8,my-17,mw+16,30,9);ctx.fill();
+  ctx.fillStyle='#ff5a3c';ctx.fillRect(mx,my,mw,8);
+  ctx.fillStyle='#ffd93b';ctx.fillRect(mx+mw*.3,my,mw*.4,8);
+  ctx.fillStyle='#2fbf71';ctx.fillRect(mx+mw*.42,my,mw*.16,8);
+  const needle=mx+focus*mw;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(needle,my-6);ctx.lineTo(needle-6,my-15);ctx.lineTo(needle+6,my-15);ctx.fill();
+  ctx.fillRect(needle-1.5,my-6,3,17);
+  ctx.font='bold 10px Georgia';ctx.fillText('FOCUS',cam.x,my+24-13);
+  if(flash>0){ctx.fillStyle='rgba(255,255,255,'+Math.min(.92,flash*3.2)+')';ctx.fillRect(0,0,W,H);}
+  ctx.restore();
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(state!=='pause')step(dt);draw();requestAnimationFrame(loop);}
+/* input: drag camera */
+let dragging=false;
+function pointerPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+cv.addEventListener('pointerdown',e=>{audio();dragging=true;const p=pointerPos(e);cam.x=p.x;cam.y=p.y;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;const p=pointerPos(e);cam.x=p.x;cam.y=p.y;});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>dragging=false));
+$('shotBtn').onclick=()=>{audio();shoot();};
+function togglePause(){if(state==='play'){state='pause';$('pauseBtn').textContent='▶ Chalu';msg('⏸ Safari ruki hai');}
+  else if(state==='pause'){state='play';$('pauseBtn').textContent='⏸ Pause';msg('Safari jaari! 📸');}}
+$('pauseBtn').onclick=()=>{audio();sfx.click();togglePause();};
+function restart(){audio();hideOverlay();level=1;score=0;newLevel();state='play';$('pauseBtn').textContent='⏸ Pause';msg('Camera ghumao, janwar frame mein lao!');}
+$('restartBtn').onclick=restart;
+$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted){audio();sfx.click();}};
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+  audio();
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;
+  if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')keys.up=true;
+  if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')keys.down=true;
+  if(e.key===' '||e.key==='Enter'){if(state==='menu')$('ovBtn').click();else if(!e.repeat)shoot();}
+  if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+  if(e.key==='r'||e.key==='R')restart();
+});
+addEventListener('keyup',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false;
+  if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')keys.up=false;
+  if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')keys.down=false;
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
+newLevel();spawn();spawn();
+showOverlay('📸 Jungle Photo Safari','Ungli ghuma ke <b>camera</b> ghumao, janwar ko frame ke <b>beech</b> lao.<br>Focus sui <b>hari patti</b> mein ho tab 📷 dabao — warna photo blur!<br>Saari species ki ★★ photo = album poora!','🌿 Safari Shuru','🦁📸🦚');
+overlayAction=()=>{state='play';msg('Pehla janwar aa raha hai... taiyaar!');};
+requestAnimationFrame(loop);
+</script></body></html>

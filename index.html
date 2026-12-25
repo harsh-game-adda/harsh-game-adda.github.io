@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harsh Game Adda — Free Online Games | Roz Naye Game, Bina Download</title>
+<meta name="description" content="Harsh Game Adda par roz naye free online games khelo — Neon Highway 4D racing, Desi Battlegrounds, Gully Cricket, Bubble Shooter, Neon Snake, Fruit Slice aur bhi. Bina download, seedha phone browser mein.">
+<meta name="theme-color" content="#f3dfae">
+<link rel="canonical" href="https://harsh-game-adda.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Harsh Game Adda — Free Online Games">
+<meta property="og:description" content="Roz naye game, bilkul free, koi app download nahi. Phone par seedha khelo!">
+<meta property="og:url" content="https://harsh-game-adda.netlify.app/">
+<meta property="og:image" content="https://harsh-game-adda.netlify.app/harsh.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Harsh Game Adda — Free Online Games">
+<meta name="twitter:description" content="Roz naye game, bina download, seedha browser mein khelo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--cream:#f7ead0;--paper:#fff6df;--ink:#2b1a12;--maroon:#6d1420;--red:#c93b2e;--mustard:#e9a820;--orange:#e06a1b;--teal:#0f766e;--teald:#0a4f4a}
+html{scroll-behavior:smooth}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+#bg{position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(circle at 50% -180px,rgba(233,168,32,.55),transparent 520px),
+ radial-gradient(rgba(109,20,32,.14) 1.3px,transparent 1.4px),
+ radial-gradient(rgba(15,118,110,.12) 1.1px,transparent 1.2px),
+ linear-gradient(180deg,#f9efD6,#f3dfae 55%,#ecd29a);
+ background-size:auto,18px 18px,26px 26px,auto;background-position:0 0,0 0,9px 13px,0 0}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
+.gridfloor{display:none}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.16;background:repeating-linear-gradient(0deg,rgba(43,26,18,.16) 0 1px,transparent 1px 4px);mix-blend-mode:multiply}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{text-align:center;padding:26px 14px 10px}
+.hero{position:relative;max-width:900px;margin:0 auto;padding:34px 18px 28px;background:
+ repeating-conic-gradient(from -90deg at 50% 118%,rgba(233,168,32,.34) 0 7deg,rgba(247,234,208,.0) 7deg 14deg),
+ radial-gradient(circle at 50% 118%,#ffe9a8 0,#f5c04e 34%,#e06a1b 62%,#8f1d22 100%);
+ border:4px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--maroon),16px 16px 0 rgba(43,26,18,.22);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:10px;border:3px dashed rgba(255,246,223,.85);border-radius:12px;pointer-events:none}
+.bulbs{position:absolute;left:8px;right:8px;height:16px;background:radial-gradient(circle,#fff8cf 0 4px,#e9a820 5px 7px,transparent 8px);background-size:34px 16px;background-repeat:repeat-x;filter:drop-shadow(0 0 6px rgba(255,220,120,.95));animation:blink 1s steps(2) infinite;pointer-events:none}
+.bulbs.top{top:6px}.bulbs.bottom{bottom:6px;animation-delay:.5s}
+@keyframes blink{50%{opacity:.45}}
+.badge{position:relative;display:inline-block;font-family:'Arial Black',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:2px;color:var(--paper);background:var(--teald);padding:8px 16px;border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+h1{position:relative;margin-top:16px;font-family:Impact,'Arial Black','Franklin Gothic Heavy',sans-serif;font-size:clamp(42px,11vw,82px);line-height:.95;font-weight:900;letter-spacing:2px;color:#fff3c4;text-transform:uppercase;-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--red),6px 6px 0 var(--maroon),9px 9px 0 rgba(43,26,18,.75)}
+h1 .adda{display:block;color:var(--mustard);letter-spacing:7px}
+.tag{position:relative;color:#fff8e6;font-size:clamp(16px,4.4vw,21px);margin:14px auto 0;font-weight:700;max-width:620px;text-shadow:1px 1px 0 rgba(43,26,18,.8)}
+.tag b{color:#ffe27a;background:rgba(109,20,32,.55);padding:1px 7px;border-radius:4px}
+.starburst{position:absolute;z-index:3;width:104px;height:104px;display:grid;place-items:center;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-size:13px;line-height:1.15;font-weight:900;color:var(--maroon);background:var(--mustard);clip-path:polygon(50% 0,59% 12%,72% 4%,76% 18%,90% 14%,89% 29%,100% 32%,94% 44%,100% 56%,89% 62%,94% 76%,80% 78%,80% 93%,67% 87%,58% 100%,49% 89%,37% 98%,33% 85%,19% 90%,19% 75%,5% 74%,11% 61%,0 52%,10% 42%,3% 29%,17% 27%,16% 12%,30% 17%,37% 4%);transform:rotate(12deg);filter:drop-shadow(3px 3px 0 rgba(43,26,18,.8));padding:18px}
+.starburst.free{right:12px;top:38px}
+.starburst.games{left:10px;bottom:34px;transform:rotate(-13deg);background:#7fd1c4;color:var(--teald)}
+.harsh-photo{position:absolute;z-index:4;left:16px;top:26px;width:132px;transform:rotate(-6deg);pointer-events:none}
+.harsh-photo .frame{display:block;overflow:hidden;border:5px solid var(--maroon);outline:3px solid var(--teal);outline-offset:3px;border-radius:999px 999px 14px 14px;background:var(--paper);box-shadow:6px 6px 0 var(--ink),11px 11px 0 rgba(233,168,32,.85)}
+.harsh-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;filter:saturate(1.06) contrast(1.03)}
+.harsh-photo .namebadge{position:absolute;right:-30px;bottom:-16px;width:76px;height:76px;display:grid;place-items:center;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-size:11px;line-height:1.1;font-weight:900;letter-spacing:.5px;color:#fff8e6;background:var(--teald);clip-path:polygon(50% 0,59% 12%,72% 4%,76% 18%,90% 14%,89% 29%,100% 32%,94% 44%,100% 56%,89% 62%,94% 76%,80% 78%,80% 93%,67% 87%,58% 100%,49% 89%,37% 98%,33% 85%,19% 90%,19% 75%,5% 74%,11% 61%,0 52%,10% 42%,3% 29%,17% 27%,16% 12%,30% 17%,37% 4%);transform:rotate(12deg);filter:drop-shadow(3px 3px 0 rgba(43,26,18,.85));padding:15px}
+@media(max-width:760px){.harsh-photo{left:8px;top:24px;width:104px}.harsh-photo .namebadge{right:-24px;width:66px;height:66px;font-size:10px}}
+@media(max-width:560px){.starburst{width:82px;height:82px;font-size:11px}.starburst.free{right:4px;top:58px}.starburst.games{left:2px;bottom:22px}.hero{padding-top:42px}.badge{margin-left:62px;font-size:10px;letter-spacing:1.2px;padding:7px 11px}h1{padding:0 52px 0 66px}.tag{padding:0 42px 0 58px}.harsh-photo{left:-6px;top:30px;width:84px;border-width:4px}.harsh-photo .frame{border-width:4px;outline-width:2px;outline-offset:2px;box-shadow:4px 4px 0 var(--ink),8px 8px 0 rgba(233,168,32,.85)}.harsh-photo .namebadge{right:-20px;bottom:-12px;width:58px;height:58px;font-size:8.5px;padding:12px}}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:24px auto 6px;max-width:680px}
+.stat{flex:1 1 104px;background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:12px 8px;box-shadow:4px 4px 0 var(--teal);transform:rotate(-1deg)}
+.stat:nth-child(even){box-shadow:4px 4px 0 var(--red);transform:rotate(1deg)}
+.stat .n{font-family:Impact,'Arial Black',sans-serif;font-size:28px;letter-spacing:1px;color:var(--maroon)}
+.stat .l{font-family:Arial,sans-serif;font-size:11px;color:#6b4a2f;margin-top:2px;font-weight:900;letter-spacing:1.4px}
+.visitbadge{display:inline-block;margin-top:18px;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:16px;color:var(--maroon);background:#ffe27a;border:3px solid var(--ink);border-radius:999px;padding:12px 24px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+.visitbadge .vn{color:var(--teald);font-size:20px}
+.sharebtn{margin-top:18px;border:3px solid var(--ink);cursor:pointer;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:15px;letter-spacing:.5px;color:#fff8e6;background:var(--maroon);padding:13px 26px;border-radius:999px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.sharebtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+section{margin-top:34px}
+h2{font-family:Impact,'Arial Black',sans-serif;font-size:27px;font-weight:900;letter-spacing:2px;margin-bottom:14px;color:var(--maroon);text-transform:uppercase;text-shadow:2px 2px 0 rgba(233,168,32,.75)}
+h2 .glow{color:var(--teald)}
+.featured{position:relative;overflow:hidden;border-radius:14px;border:4px solid var(--ink);background:
+ radial-gradient(rgba(255,246,223,.22) 1.4px,transparent 1.5px),
+ repeating-linear-gradient(-45deg,rgba(255,246,223,.09) 0 12px,transparent 12px 24px),
+ linear-gradient(140deg,var(--teald),#0d6b63 48%,var(--maroon));
+ background-size:16px 16px,auto,auto;padding:30px 24px;color:var(--paper);box-shadow:7px 7px 0 var(--mustard),12px 12px 0 rgba(43,26,18,.28)}
+.featured::after{content:"★ RETRO SPECIAL ★";position:absolute;right:-44px;bottom:26px;transform:rotate(-32deg);background:var(--mustard);color:var(--maroon);font-family:'Arial Black',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:2px;padding:7px 52px;border-top:2px dashed var(--ink);border-bottom:2px dashed var(--ink)}
+.featured .femoji{font-size:78px;line-height:1;filter:drop-shadow(4px 5px 0 rgba(43,26,18,.55));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+.featured .fname{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(30px,7vw,44px);letter-spacing:1.5px;margin-top:10px;color:#ffe9a8;text-shadow:3px 3px 0 var(--maroon)}
+.featured .fdesc{color:#fff3d6;margin-top:7px;font-size:17px;line-height:1.5;max-width:540px}
+.featured .fdate{position:absolute;top:16px;right:16px;font-family:'Arial Black',Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--ink);background:var(--mustard);padding:7px 12px;border:2px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 var(--ink);transform:rotate(3deg)}
+.bigplay{position:relative;z-index:2;display:inline-block;margin-top:20px;text-decoration:none;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:17px;letter-spacing:1px;color:var(--maroon);background:#ffe27a;padding:14px 34px;border:3px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.bigplay:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.searchbox{position:relative}
+.searchbox input{width:100%;font-family:Georgia,serif;font-size:16px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:15px 20px 15px 50px;outline:none;box-shadow:4px 4px 0 rgba(15,118,110,.75)}
+.searchbox input:focus{box-shadow:4px 4px 0 var(--mustard);background:#fff}
+.searchbox input::placeholder{color:#8a6b4a}
+.searchbox .sicon{position:absolute;left:19px;top:50%;transform:translateY(-50%);font-size:19px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:16px 3px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:3px solid var(--ink);background:var(--paper);color:var(--maroon);font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:13px;letter-spacing:.5px;padding:9px 17px;border-radius:999px;cursor:pointer;box-shadow:3px 3px 0 rgba(43,26,18,.75);transition:all .12s}
+.chip.on{background:var(--mustard);color:var(--ink);transform:rotate(-1.5deg)}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:16px;margin-top:12px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+.card{position:relative;display:block;text-decoration:none;color:var(--ink);background:
+ radial-gradient(rgba(109,20,32,.10) 1.1px,transparent 1.2px),linear-gradient(180deg,#fffaf0,#f8e8c4);
+ background-size:14px 14px,auto;border:3px solid var(--ink);border-radius:10px;padding:20px 15px 16px;box-shadow:5px 5px 0 var(--teal);transition:transform .15s,box-shadow .15s;overflow:hidden}
+.card:nth-child(3n+2){box-shadow:5px 5px 0 var(--red);transform:rotate(.6deg)}
+.card:nth-child(3n){box-shadow:5px 5px 0 var(--mustard);transform:rotate(-.6deg)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,var(--maroon) 0 16px,var(--mustard) 16px 32px,var(--teal) 32px 48px)}
+.card::after{content:"";position:absolute;left:10px;right:10px;bottom:52px;border-top:2px dashed rgba(109,20,32,.45)}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(0);box-shadow:7px 8px 0 var(--maroon)}
+.card:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.card .emoji{font-size:48px;display:block;line-height:1.1;position:relative;margin-top:4px;filter:drop-shadow(2px 3px 0 rgba(43,26,18,.3))}
+.card .name{font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:15.5px;letter-spacing:.3px;margin-top:9px;display:block;position:relative;color:var(--maroon)}
+.card .desc{color:#5d4028;font-size:13.5px;line-height:1.45;margin-top:5px;min-height:40px;position:relative}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:16px;position:relative;z-index:1}
+.play{background:var(--red);color:#fff8e6;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:12px;padding:7px 14px;border:2px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink)}
+.cat{font-family:Arial,sans-serif;font-size:10px;font-weight:900;letter-spacing:1px;color:var(--teald);background:#cdeee7;border:2px solid var(--teald);padding:4px 8px;border-radius:4px;text-transform:uppercase;transform:rotate(-2deg)}
+.heart{position:absolute;top:18px;right:9px;z-index:2;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:18px;cursor:pointer;display:grid;place-items:center;box-shadow:2px 2px 0 rgba(43,26,18,.7);transition:transform .15s}
+.heart:active{transform:scale(1.2)}
+.heart.fav{background:#ffd9d4}
+.empty{display:none;text-align:center;color:var(--maroon);padding:36px 10px;font-size:17px;font-weight:700}
+.recent{display:none}
+.recent .rrow{display:flex;gap:12px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:none}
+.recent .rrow::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 auto;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:8px 17px 8px 11px;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:13px;box-shadow:3px 3px 0 var(--mustard)}
+.rcard:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.rcard .e{font-size:24px}
+footer{text-align:center;color:#6b4a2f;font-size:14px;margin-top:46px;line-height:1.75;padding:18px 16px 0;border-top:3px dashed rgba(109,20,32,.5);max-width:900px;margin-left:auto;margin-right:auto}
+footer b{color:var(--maroon)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,90px);background:var(--ink);color:#ffe9a8;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:14px;padding:13px 22px;border:2px solid var(--mustard);border-radius:999px;box-shadow:4px 4px 0 rgba(43,26,18,.55);transition:transform .3s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* === VINTAGE CINEMA WOW === */
+#rays{position:fixed;inset:-40vmax;z-index:-3;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(233,168,32,.20) 0 6deg,transparent 6deg 13deg);animation:rayspin 90s linear infinite;pointer-events:none}
+@keyframes rayspin{to{transform:rotate(360deg)}}
+#floaters{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#floaters span{position:absolute;font-size:30px;opacity:.20;animation:floaty 11s ease-in-out infinite;filter:sepia(.5) drop-shadow(2px 3px 0 rgba(109,20,32,.35))}
+@keyframes floaty{0%,100%{transform:translateY(14px) rotate(-8deg)}50%{transform:translateY(-26px) rotate(9deg)}}
+.marquee{overflow:hidden;background:var(--maroon);color:#ffe9a8;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);font-family:'Arial Black',Arial,sans-serif;font-weight:900;letter-spacing:2px;padding:9px 0;transform:rotate(-1.1deg) scale(1.03);margin:20px -10px 4px;box-shadow:0 5px 0 rgba(43,26,18,.35)}
+.marquee div{display:inline-block;white-space:nowrap;animation:marq 26s linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+.hero{animation:heroglow 3.2s ease-in-out infinite}
+@keyframes heroglow{0%,100%{box-shadow:8px 8px 0 var(--maroon),0 0 0 rgba(233,168,32,0)}50%{box-shadow:8px 8px 0 var(--maroon),0 0 46px rgba(233,168,32,.75)}}
+.card{transition:transform .18s,box-shadow .18s}
+.card .newbadge{position:absolute;top:12px;left:-8px;z-index:3;background:var(--red);color:#fff8e6;font-family:'Arial Black',Arial,sans-serif;font-size:10px;font-weight:900;letter-spacing:1px;padding:5px 10px;border:2px solid var(--ink);border-radius:3px;transform:rotate(-7deg);box-shadow:2px 2px 0 var(--ink);animation:newpulse 1.4s ease-in-out infinite}
+@keyframes newpulse{50%{transform:rotate(-7deg) scale(1.12)}}
+.card .emoji{animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+h2 .glow{text-shadow:2px 2px 0 rgba(233,168,32,.65)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="rays"></div><div id="bg"></div><div id="floaters" aria-hidden="true"><span style="left:4%;top:16%">🪁</span><span style="left:88%;top:12%;animation-delay:-3s">☕</span><span style="left:8%;top:62%;animation-delay:-6s">🪔</span><span style="left:90%;top:58%;animation-delay:-2s">🦚</span><span style="left:46%;top:6%;animation-delay:-8s">⭐</span><span style="left:70%;top:82%;animation-delay:-5s">🛺</span><span style="left:18%;top:86%;animation-delay:-1s">🥁</span></div><canvas id="stars"></canvas><div class="gridfloor"></div>
+
+<header>
+  <div class="hero">
+    <div class="bulbs top"></div><div class="bulbs bottom"></div>
+    <div class="starburst free">BILKUL<br>FREE!</div>
+    <div class="starburst games">ROZ<br>NAYE!</div>
+    <figure class="harsh-photo" aria-label="Harsh, Adda wala">
+      <span class="frame"><img src="harsh.jpg" alt="Harsh — Game Adda wala" width="400" height="500" loading="eager" decoding="async"></span>
+      <figcaption class="namebadge">ADDA<br>WALA</figcaption>
+    </figure>
+    <span class="badge">★ RETRO ARCADE ★ NO DOWNLOAD</span>
+    <h1>HARSH GAME <span class="adda">ADDA</span></h1>
+    <p class="tag">Roz naye mast game, <b>seedha phone par khelo</b> — purane arcade wala maza, app download ka jhanjhat hi nahi! 😎</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">🎮</div><div class="l">ROZ NAYE GAME</div></div>
+    <div class="stat"><div class="n">₹0</div><div class="l">BILKUL FREE</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">DOWNLOAD</div></div>
+    <div class="stat"><div class="n">📱</div><div class="l">PHONE READY</div></div>
+  </div>
+  <div class="visitbadge" id="visitBadge" aria-live="polite">👁️ Itni baar dekha gaya: <span class="vn" id="visitCount">…</span></div><br>
+  <button class="sharebtn" id="shareBtn" type="button">🔗 Doston ko share karo</button>
+<div class="marquee" aria-hidden="true"><div>★ NAYE DHAMAAKE AA GAYE ★ ROZ NAYE GAME ★ BILKUL FREE ★ BINA DOWNLOAD ★ PHONE PAR KHELO ★ NAYE DHAMAAKE AA GAYE ★ ROZ NAYE GAME ★ BILKUL FREE ★ BINA DOWNLOAD ★ PHONE PAR KHELO ★&nbsp;</div></div></header>
+
+<main class="wrap">
+  <section aria-label="Aaj ka game">
+    <h2>⭐ <span class="glow">AAJ KA GAME</span></h2>
+    <div class="featured" id="featured"></div>
+  </section>
+
+  <section class="recent" id="recentSec" aria-label="Haal mein khele">
+    <h2>🕐 HAAL MEIN KHELE</h2>
+    <div class="rrow" id="recentRow"></div>
+  </section>
+
+  <section aria-label="Saare games">
+    <h2>🕹️ SAARE GAMES</h2>
+    <div class="searchbox">
+      <span class="sicon">🔍</span>
+      <input id="search" type="search" placeholder="Game dhundo… jaise cricket, snake, racing" autocomplete="off" aria-label="Game dhundo">
+    </div>
+    <div class="chips" id="chips" role="tablist" aria-label="Category filter"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">Arre, ye wala game nahi mila 😅<br>Naam badal ke try karo, ya “Sab” dabao.</p>
+  </section>
+</main>
+
+<footer>
+  <b>Harsh Game Adda</b> © 2026 — Harsh ne banaya, tum khelo 💪<br>
+  Dost ko bhi bhej do: <b>harsh-game-adda.netlify.app</b>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+var GAMES=[
+ {slug:"ring-nikal",emoji:"💍",name:"Ring Nikal",cat:"Puzzle",desc:"Ghoomte sunehre rings ke gap se ball bahar nikalo — drag karke ring ghumao, time se pehle escape karo!",glow:"rgba(255,179,0,.5)",newGame:true},
+ {slug:"chai-tapri-tycoon",emoji:"☕",name:"Chai Tapri Tycoon",cat:"Other",desc:"Apni chai tapri chalao — customer ke order ki chai banao, sikke kamao, helper aur masala upgrade karo!",glow:"rgba(255,46,136,.45)",newGame:true},
+ {slug:"patang-baazi",emoji:"🪁",name:"Patang Baazi",cat:"Action",desc:"Chhat se patang ladai — hawa ke jhonke sambhalo, kheench ke dusri patango ki dor kaato!",glow:"rgba(0,229,255,.45)",newGame:true},
+ {slug:"dhol-beats",emoji:"🥁",name:"Dhol Beats",cat:"Other",desc:"Dhol ki taal par sahi time pe tap karo — combo banao, josh badhao, S grade leke aao!",glow:"rgba(0,255,140,.45)",newGame:true},
+ {slug:"mithai-tower",emoji:"🍬",name:"Mithai Tower",cat:"Puzzle",desc:"Laddu, barfi, jalebi ki unchi tower banao — balance bigda toh mithai giri! Kitni unchi jaoge?",glow:"rgba(161,0,242,.45)",newGame:true},
+ {slug:"kabaddi-raid",emoji:"🤼",name:"Kabaddi Raid",cat:"Action",desc:"Saans roko, defenders ko touch karo aur pakde jaane se pehle apne ghar wapas bhaago — har level mein defenders aur tez!",glow:"rgba(255,179,0,.5)",newGame:true},
+ {slug:"railway-signal-master",emoji:"🚦",name:"Railway Signal Master",cat:"Puzzle",desc:"Do signal lever ghuma kar har train ko uske sahi platform bhejo — galat platform matlab station par hungama!",glow:"rgba(255,46,136,.45)",newGame:true},
+ {slug:"chor-sipahi",emoji:"🥷",name:"Chor Sipahi",cat:"Action",desc:"Raat ke bazaar mein sipahi ki torch se chhup-chhup kar saara loot uthao aur darwaze se bhaag niklo!",glow:"rgba(0,229,255,.45)",newGame:true},
+ {slug:"bazaar-bhaav",emoji:"🧺",name:"Bazaar Bhaav",cat:"Puzzle",desc:"15 din, ₹1,000 aur badalte bhaav — khabar padho, sasta khareedo, mehenga becho aur bazaar ke Seth bano!",glow:"rgba(0,255,140,.45)",newGame:true},
+ {slug:"monsoon-boat",emoji:"⛵",name:"Monsoon Boat",cat:"Racing",desc:"Baadh wali nadi mein chappu chalao, pattharon se bacho aur kinare fase sawariyon ko bachao!",glow:"rgba(161,0,242,.45)",newGame:true},
+ {slug:"chand-mission",emoji:"🌙",name:"Chand Mission",cat:"Other",desc:"Vikram lander ko thrust aur ghumaav se hari patti par naram utaaro, jhanda gaado!",glow:"rgba(255,179,0,.5)",newGame:true},
+ {slug:"rangoli-rang",emoji:"🪔",name:"Rangoli Rang",cat:"Puzzle",desc:"Design yaad karo, symmetric rangoli mein sahi rang bharo, aangan sajao!",glow:"rgba(255,46,136,.45)",newGame:true},
+ {slug:"jungle-photo-safari",emoji:"📸",name:"Jungle Photo Safari",cat:"Other",desc:"Camera ghumao, focus hari patti mein rakho, janwaron ki saaf photo kheecho!",glow:"rgba(0,229,255,.45)",newGame:true},
+ {slug:"halwai-jalebi",emoji:"🍥",name:"Halwai Jalebi",cat:"Other",desc:"Sunehri spiral par batter ghumao, kurkuri jalebi banao, grahak khush karo!",glow:"rgba(0,255,140,.45)",newGame:true},
+ {slug:"bijli-line",emoji:"💡",name:"Bijli Line",cat:"Puzzle",desc:"Taar wale khaane ghumao, battery se bulb tak circuit jodo, mohalla roshan karo!",glow:"rgba(161,0,242,.45)",newGame:true},
+ {slug:"desi-kushti",emoji:"🤼",name:"Desi Kushti",cat:"Action",desc:"Akhade mein timing se dhobi-pachhad maaro, paanch pehlwanon ko chit karo!",glow:"rgba(255,179,0,.5)",newGame:true},
+ {slug:"khazana-khod",emoji:"🏺",name:"Khazana Khod",cat:"Puzzle",desc:"Number ke ishare padho, bichhu-saanp se bacho aur 5 sone ke ghade khodo!",glow:"rgba(255,46,136,.45)",newGame:true},
+ {slug:"diwali-diya-raksha",emoji:"🪔",name:"Diwali Diya Raksha",cat:"Action",desc:"Hawa ke jhonkon se paanch diye bachao, sahi time par dhaal lagao!",glow:"rgba(0,229,255,.45)",newGame:true},
+ {slug:"rickshaw-sawari",emoji:"🛺",name:"Rickshaw Sawari",cat:"Racing",desc:"Traffic mein rickshaw ghusao, sawari bithao, horn bajao aur kiraya kamao!",glow:"rgba(0,255,140,.45)",newGame:true},
+ {slug:"mor-nritya",emoji:"🦚",name:"Mor Nritya",cat:"Puzzle",desc:"Mor ke pankhon ki chamak aur sur yaad rakho, wahi nritya dohrao!",glow:"rgba(161,0,242,.45)",newGame:true},
+ {slug:"loha-hero-3d",emoji:"🦾",name:"Loha Hero 3D",cat:"Action",desc:"Lohe ka suit pehno, sheher mein udo, missile aur beam se lado!",glow:"rgba(255,122,0,.45)"},
+ {slug:"sena-adda-3d",emoji:"🪖",name:"Sena Adda 3D",cat:"Action",desc:"Number gate se sena badhao, dushman ka adda todo!",glow:"rgba(255,122,0,.45)"},
+ {slug:"talwaar-yodha-3d",emoji:"⚔️",name:"Talwaar Yodha 3D",cat:"Action",desc:"Talwaar ghumao, dushmanon ko combo mein harao!",glow:"rgba(255,122,0,.45)"},
+ {slug:"dragon-sawar-3d",emoji:"🐉",name:"Dragon Sawar 3D",cat:"Action",desc:"Dragon par sawaar hokar aag barsao!",glow:"rgba(255,122,0,.45)"},
+ {slug:"robot-yuddh-3d",emoji:"🤖",name:"Robot Yuddh 3D",cat:"Shooter",desc:"Robot fauj se sheher bachao, goli barsao!",glow:"rgba(255,122,0,.45)"},
+ {slug:"samurai-raat-3d",emoji:"🥷",name:"Samurai Raat 3D",cat:"Action",desc:"Raat mein samurai talwaar se chupke hamla karo!",glow:"rgba(255,122,0,.45)"},
+ {slug:"rocket-daud-3d",emoji:"🚀",name:"Rocket Daud 3D",cat:"Racing",desc:"Rocket speed se daudo, rukawatein paar karo!",glow:"rgba(255,122,0,.45)"},
+ {slug:"qila-raksha-3d",emoji:"🏰",name:"Qila Raksha 3D",cat:"Action",desc:"Qila bachao, hamlaawar fauj ko roko!",glow:"rgba(255,122,0,.45)"},
+ {slug:"car-takkar-3d",emoji:"🚗",name:"Car Takkar 3D",cat:"Racing",desc:"Gaadi takrao, race mein sabko peeche chhodo!",glow:"rgba(255,122,0,.45)"},
+ {slug:"ninja-chhat-3d",emoji:"🥷",name:"Ninja Chhat 3D",cat:"Action",desc:"Chhaton par koodo, ninja style mein bhaago!",glow:"rgba(255,122,0,.45)"},
+ {slug:"samundar-ladai-3d",emoji:"⚓",name:"Samundar Ladai 3D",cat:"Shooter",desc:"Jahaaz se samundar mein dushman harao!",glow:"rgba(255,122,0,.45)"},
+ {slug:"football-hero-3d",emoji:"⚽",name:"Football Hero 3D",cat:"Other",desc:"Goal maro, football hero bano!",glow:"rgba(255,122,0,.45)"},
+ {slug:"banduk-baaz-3d",emoji:"🔫",name:"Banduk Baaz 3D",cat:"Shooter",desc:"Nishana pakka, banduk baaz ka jalwa!",glow:"rgba(255,122,0,.45)"},
+ {slug:"jadoo-duniya-3d",emoji:"🪄",name:"Jadoo Duniya 3D",cat:"Action",desc:"Jadoo ki duniya mein shakti se lado!",glow:"rgba(255,122,0,.45)"},
+ {slug:"tank-yuddh-3d",emoji:"🛡️",name:"Tank Yuddh 3D",cat:"Shooter",desc:"Tank chalao, maidan mein dushman todo!",glow:"rgba(255,122,0,.45)"},
+ {slug:"sher-shikar-3d",emoji:"🦁",name:"Sher Shikar 3D",cat:"Action",desc:"Jungle mein sher ka saamna, himmat dikhao!",glow:"rgba(255,122,0,.45)"},
+ {slug:"antariksh-yodha-3d",emoji:"🌌",name:"Antariksh Yodha 3D",cat:"Shooter",desc:"Antariksh mein yodha bankar grah bachao!",glow:"rgba(255,122,0,.45)"},
+ {slug:"alien-ghadi-hero",emoji:"👽",name:"Alien Ghadi Hero",cat:"Action",desc:"Ghadi ghumao, 20 insaan wale roop badlo, roboton se lado!",glow:"rgba(0,255,140,.45)"},
+ {slug:"andheri-haveli-3d",emoji:"👻",name:"Andheri Haveli 3D",cat:"Other",desc:"Andheri haveli mein behen ko dhundo, mashaal jalao, bhaago!",glow:"rgba(161,0,242,.45)"},
+ {slug:"sheher-ka-sher-3d",emoji:"🚗",name:"Sheher Ka Sher 3D",cat:"Racing",desc:"Dost ko bachao, sheher mein gaadi bhagao, gundon ko pakdo!",glow:"rgba(255,122,0,.45)"},
+ {slug:"samundar-ka-khazana-3d",emoji:"⛵",name:"Samundar Ka Khazana 3D",cat:"Other",desc:"Naav chalao, 3 dweepon par khazana khodo!",glow:"rgba(0,229,255,.45)"},
+ {slug:"pahad-wala-yodha-3d",emoji:"⚔️",name:"Pahad Wala Yodha 3D",cat:"Action",desc:"Talwaar uthao, gaon bachao, Kala Sardar se lado!",glow:"rgba(255,179,0,.45)"},
+ {slug:"aakhri-train-3d",emoji:"🚂",name:"Aakhri Train 3D",cat:"Other",desc:"Train mein heera chori! Surag dhundo, chor pakdo!",glow:"rgba(255,46,136,.45)"},
+ {slug:"eclipse-blade-3d",emoji:"⚔️",name:"Eclipse Blade 3D",cat:"Action",desc:"3 faction, talwaar ladai, shadow wala khaas hamla — 1v1 mein harao!",glow:"rgba(255,179,0,.45)"},
+ {slug:"desi-strike-mobile",emoji:"🔫",name:"Desi Strike Mobile",cat:"Shooter",desc:"Nishana pakka karo, dushman waves ko roko!",glow:"rgba(255,122,0,.4)"},
+ {slug:"block-duniya",emoji:"🧱",name:"Block Duniya",cat:"Other",desc:"Block todo, block lagao, apni duniya banao!",glow:"rgba(0,255,140,.32)"},
+ {slug:"brick-adda",emoji:"🧱",name:"Brick Adda",cat:"Action",desc:"Koodo, bhaago, rukawatein paar karke finish tak!",glow:"rgba(0,229,255,.35)"},
+ {slug:"gaon-raksha",emoji:"🏰",name:"Gaon Raksha",cat:"Other",desc:"Apna gaon banao, fauj se hamla roko!",glow:"rgba(255,179,0,.4)"},
+ {slug:"mithaas-match",emoji:"🍬",name:"Mithaas Match",cat:"Puzzle",desc:"Teen mithaas milao, level paar karo!",glow:"rgba(255,46,136,.4)"},
+ {slug:"metro-bhaag",emoji:"🚇",name:"Metro Bhaag",cat:"Action",desc:"Trainon ke beech bhaago, sikke batoro!",glow:"rgba(161,0,242,.4)"},
+ {slug:"janwar-pakdo",emoji:"🐾",name:"Janwar Pakdo",cat:"Other",desc:"Gend phenko, pyare janwar pakdo, collection banao!",glow:"rgba(0,255,140,.35)"},
+ {slug:"tattva-yatra",emoji:"⚔️",name:"Tattva Yatra",cat:"Action",desc:"Aag-pani-hawa ki shakti se ladai karo!",glow:"rgba(255,46,136,.38)"},
+ {slug:"mandir-daud",emoji:"🏛️",name:"Mandir Daud",cat:"Action",desc:"Purane mandir mein daud, khazana loot ke bhaago!",glow:"rgba(255,179,0,.42)"},
+ {slug:"ludo-adda",emoji:"🎲",name:"Ludo Adda",cat:"Puzzle",desc:"Pasa phenko, goti ghumao, bots ko harao!",glow:"rgba(0,229,255,.38)"},
+ {slug:"talking-sheru-bhai",emoji:"🦁",name:"Talking Sheru Bhai",cat:"Other",desc:"Bolo, Sheru Bhai funny awaaz mein dohra dega! Araban kharban!",glow:"rgba(233,168,32,.45)"},
+ {slug:"neon-highway-desi-rush",emoji:"🏎️",name:"Neon Highway 4D",cat:"Racing",desc:"Time rewind, bullet-time aur police chase wali full-speed racing!",glow:"rgba(255,46,136,.4)"},
+ {slug:"desi-battlegrounds",emoji:"🔫",name:"Desi Battlegrounds",cat:"Shooter",desc:"29 bots, sikudta zone — last man standing bano!",glow:"rgba(255,122,0,.4)"},
+ {slug:"gully-cricket",emoji:"🏏",name:"Gully Cricket",cat:"Other",desc:"5 over mein target chase karo, CHHAKKA maaro!",glow:"rgba(0,229,255,.35)"},
+ {slug:"bubble-shooter",emoji:"🫧",name:"Bubble Shooter",cat:"Puzzle",desc:"Nishana lagao, 3 bubble jodo aur phodo!",glow:"rgba(161,0,242,.4)"},
+ {slug:"fruit-slice",emoji:"🍉",name:"Fruit Slice",cat:"Action",desc:"Swipe karke phal kaato, bomb se bachke!",glow:"rgba(0,255,140,.32)"},
+ {slug:"neon-snake",emoji:"🐍",name:"Neon Snake",cat:"Action",desc:"Seb khao, lambe hote jao, sunehra phal bonus!",glow:"rgba(0,255,140,.35)"},
+ {slug:"2048-desi",emoji:"🔢",name:"2048 Desi",cat:"Puzzle",desc:"Tiles jodo, 2048 par tiranga glow dekho!",glow:"rgba(255,179,0,.4)"},
+ {slug:"zero-hp-runner",emoji:"⚡",name:"Zero-HP Runner",cat:"Action",desc:"Ek hit = khatam! Graze, parry, Overclock.",glow:"rgba(0,229,255,.4)"},
+ {slug:"3d-web-swinging-game",emoji:"🕸️",name:"3D Web-Swinging",cat:"Action",desc:"Sunset city mein jaala phenk ke udna!",glow:"rgba(255,46,136,.38)"},
+ {slug:"hand-filter-lab",emoji:"✋",name:"Hand Filter Lab",cat:"Other",desc:"Haath ke ishare aur filter wala jaadu (camera lagega).",glow:"rgba(161,0,242,.38)"},
+ {slug:"magneto-hand-particles",emoji:"🧲",name:"MAGNETIC Particles",cat:"Other",desc:"Haath ghumao, particles tumhare ishare par naachein (camera).",glow:"rgba(0,229,255,.38)"}
+];
+var CATS=["Sab","Racing","Action","Puzzle","Shooter","Other","❤️ Favourite"];
+var SITE="https://harsh-game-adda.netlify.app/";
+var $=function(id){return document.getElementById(id)};
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var favs=store("hga_favs")||[];
+var recent=store("hga_recent")||[];
+var activeCat="Sab",query="";
+
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+function play(slug){
+  recent=[slug].concat(recent.filter(function(s){return s!==slug})).slice(0,6);
+  store("hga_recent",recent);
+}
+function gameBy(slug){for(var i=0;i<GAMES.length;i++)if(GAMES[i].slug===slug)return GAMES[i];return null}
+
+/* Aaj ka game: date se roz badalta hai */
+(function(){
+  var d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  var g=GAMES[day%GAMES.length];
+  var din=["Ravivaar","Somvaar","Mangalvaar","Budhvaar","Guruvaar","Shukravaar","Shanivaar"][d.getDay()];
+  $("featured").innerHTML='<span class="fdate">'+din.toUpperCase()+' SPECIAL</span>'+
+    '<div class="femoji">'+g.emoji+'</div><div class="fname">'+g.name+'</div>'+
+    '<p class="fdesc">'+g.desc+' Aaj ka star game yahi hai — ek baar khel ke toh dekho! 🔥</p>'+
+    '<a class="bigplay" href="games/'+g.slug+'.html" data-play="'+g.slug+'">▶ ABHI KHELO</a>';
+})();
+
+/* Category chips */
+(function(){
+  var box=$("chips");
+  CATS.forEach(function(c){
+    var b=document.createElement("button");b.type="button";b.className="chip"+(c===activeCat?" on":"");b.textContent=c;
+    b.onclick=function(){activeCat=c;var all=box.children;for(var i=0;i<all.length;i++)all[i].classList.toggle("on",all[i].textContent===c);render()};
+    box.appendChild(b);
+  });
+})();
+
+function render(){
+  var grid=$("grid");grid.innerHTML="";var shown=0;
+  GAMES.forEach(function(g){
+    if(activeCat==="❤️ Favourite"&&favs.indexOf(g.slug)<0)return;
+    if(activeCat!=="Sab"&&activeCat!=="❤️ Favourite"&&g.cat!==activeCat)return;
+    var hay=(g.name+" "+g.cat+" "+g.desc).toLowerCase();
+    if(query&&hay.indexOf(query)<0)return;
+    shown++;
+    var a=document.createElement("a");a.className="card";a.href="games/"+g.slug+".html";
+    a.style.setProperty("--glow",g.glow);a.setAttribute("data-play",g.slug);
+    var isFav=favs.indexOf(g.slug)>=0;
+    a.innerHTML=(g.newGame?'<span class="newbadge">NAYA!</span>':'')+'<span class="emoji">'+g.emoji+'</span><span class="name">'+g.name+'</span>'+
+      '<p class="desc">'+g.desc+'</p><span class="row"><span class="play">▶ KHELO</span>'+
+      '<span class="cat">'+g.cat+'</span></span>';
+    var h=document.createElement("button");h.type="button";h.className="heart"+(isFav?" fav":"");
+    h.textContent=isFav?"❤️":"🤍";h.setAttribute("aria-label",g.name+" favourite karo");
+    h.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+      if(favs.indexOf(g.slug)>=0){favs=favs.filter(function(s){return s!==g.slug});toast(g.name+" favourite se hataya")}
+      else{favs.push(g.slug);toast("❤️ "+g.name+" favourite mein jud gaya!")}
+      store("hga_favs",favs);render();};
+    a.appendChild(h);grid.appendChild(a);
+  });
+  $("empty").style.display=shown?"none":"block";
+  if(activeCat==="❤️ Favourite"&&!shown&&!query)$("empty").innerHTML="Abhi koi favourite nahi hai 💔<br>Kisi game par 🤍 dabao, woh yahan aa jayega.";
+  else if(!shown)$("empty").innerHTML="Arre, ye wala game nahi mila 😅<br>Naam badal ke try karo, ya “Sab” dabao.";
+}
+render();
+
+$("search").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();render()});
+
+/* Haal mein khele */
+(function(){
+  var list=recent.map(gameBy).filter(Boolean);
+  if(!list.length)return;
+  $("recentSec").style.display="block";
+  $("recentRow").innerHTML=list.map(function(g){
+    return '<a class="rcard" href="games/'+g.slug+'.html" data-play="'+g.slug+'"><span class="e">'+g.emoji+'</span>'+g.name+'</a>';
+  }).join("");
+})();
+
+document.addEventListener("click",function(e){
+  var el=e.target.closest?e.target.closest("[data-play]"):null;
+  if(el)play(el.getAttribute("data-play"));
+});
+
+
+/* Visitor counter: har homepage open par badhta hai, sabko dikhta hai */
+(function(){
+  var el=$("visitCount"),badge=$("visitBadge");
+  function show(n){el.textContent=Number(n).toLocaleString("en-IN");try{localStorage.setItem("hga_visits",String(n))}catch(e){}}
+  fetch("https://abacus.jasoncameron.dev/hit/harsh-game-adda/visits",{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){if(d&&typeof d.value==="number")show(d.value);else throw 0})
+    .catch(function(){
+      var last=null;try{last=localStorage.getItem("hga_visits")}catch(e){}
+      if(last)show(last);else badge.style.display="none";
+    });
+})();
+
+/* Share */
+$("shareBtn").onclick=function(){
+  var data={title:"Harsh Game Adda",text:"Meri apni game website live hai 😎🎮 roz naye game, bilkul free, bina download khelo!",url:SITE};
+  if(navigator.share){navigator.share(data).catch(function(){})}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SITE).then(function(){toast("🔗 Link copy ho gaya, doston ko bhej do!")},function(){toast(SITE)});
+  }else toast(SITE);
+};
+
+/* Taare + particles */
+(function(){
+  var c=$("stars"),x=c.getContext("2d"),W,H,pts=[],cols=["#6d1420","#e9a820","#0f766e","#c93b2e"];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  size();addEventListener("resize",size);
+  var N=Math.min(110,Math.floor(innerWidth/9));
+  for(var i=0;i<N;i++)pts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.9+.5,s:Math.random()*.00045+.00012,tw:Math.random()*6.28,c:cols[i%4]});
+  var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(t){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){var p=pts[i];
+      if(!reduced){p.y-=p.s;if(p.y<-.01){p.y=1.01;p.x=Math.random()}}
+      x.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+p.tw));
+      x.fillStyle=p.c;x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,6.29);x.fill();}
+    x.globalAlpha=1;
+    if(!reduced&&!document.hidden)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&!reduced)requestAnimationFrame(frame)});
+})();
+</script>
+</body>
+</html>

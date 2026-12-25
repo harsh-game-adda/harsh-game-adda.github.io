@@ -1,0 +1,185 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Railway Signal Master — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#33200f;background:#1d130c;background-image:radial-gradient(circle at 15% 0%,#8a5a1d44,transparent 42%),repeating-linear-gradient(0deg,#1d130c 0 16px,#221710 16px 32px)}
+#app{max-width:680px;margin:0 auto;padding:10px 10px 18px}
+header{text-align:center;color:#f7e7bd}header .kicker{letter-spacing:.35em;font-size:10px;color:#e8b64c;text-transform:uppercase}h1{margin:2px 0;font-size:clamp(26px,7vw,40px);text-shadow:0 3px 0 #0008}header p{margin:2px 0 8px;color:#f3d9a4;font-style:italic;font-size:14px}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}.chip{background:linear-gradient(#fff6dc,#ecd9a8);border:2px solid #8a5a1d;border-radius:999px;padding:4px 11px;font-weight:bold;font-size:13px;box-shadow:0 2px 0 #0007}.chip b{color:#8b1e1e}
+#stage{position:relative;border:4px double #e8b64c;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px #000a;background:#7d9b57}
+canvas{display:block;width:100%;height:min(60vh,520px);min-height:400px;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2b1a0caa,#120906dd);padding:18px;text-align:center;z-index:3}
+.card{background:linear-gradient(#fff8e1,#f0dcab);border:3px double #8a5a1d;border-radius:16px;padding:20px 18px;max-width:440px;box-shadow:0 10px 30px #000a}.card h2{margin:0 0 8px;color:#7c1d1d;font-size:27px}.card p{line-height:1.55;margin:7px 0;font-size:15px}
+.btn{font:inherit;font-weight:bold;cursor:pointer;border:2px solid #5d3510;border-radius:999px;padding:11px 20px;background:linear-gradient(#d94f30,#9c2418);color:#fff8e1;box-shadow:0 4px 0 #4d150c;font-size:15px;margin:5px}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4d150c}.btn.alt{background:linear-gradient(#2e7d6b,#17594b);box-shadow:0 4px 0 #0c352c}
+#controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.lever{flex:1;min-width:150px;font:inherit;font-weight:bold;cursor:pointer;border:3px solid #e8b64c;border-radius:16px;padding:12px 8px;background:linear-gradient(#5b3418,#3a2010);color:#ffe9b0;box-shadow:0 5px 0 #000;font-size:15px;touch-action:manipulation}.lever:active{transform:translateY(3px)}.lever small{display:block;font-weight:normal;color:#f3d9a4;margin-top:3px;font-size:12px}
+.hint{text-align:center;color:#e9cf9a;font-size:13px;line-height:1.5}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff8e1ee;border:2px solid #8a5a1d;border-radius:999px;padding:5px 14px;font-weight:bold;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:2}
+.legend{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.legend span{border-radius:8px;padding:3px 10px;color:#fff;font-weight:bold;font-size:13px;border:2px solid #fff8}
+</style></head><body><div id="app">
+<header><div class="kicker">Harsh Game Adda Presents</div><h1>🚦 Railway Signal Master</h1><p>Signal badlo, train ko sahi platform bhejo — galti matlab hungama!</p></header>
+<div class="legend"><span style="background:#b03a2e">Platform 1 🔴</span><span style="background:#1f7a6d">Platform 2 🟢</span><span style="background:#b8860b">Platform 3 🟡</span></div>
+<div id="hud"><span class="chip">⭐ Score <b id="score">0</b></span><span class="chip">🏆 Level <b id="level">1</b></span><span class="chip">❤️ Jaan <b id="lives">3</b></span><span class="chip">🚆 Sahi <b id="correct">0</b></span><span class="chip">🔥 Combo <b id="combo">x1</b></span></div>
+<div id="stage"><canvas id="c"></canvas><div id="toast"></div>
+<div id="overlay"><div class="card"><h2 id="ovTitle">Railway Signal Master</h2><p id="ovText">Train par likha <b>number aur rang</b> dekho. Do <b>signal lever</b> ghuma kar patri ka rasta (sunehri line) usi platform tak banao, train ke junction paar karne se pehle!<br><br>🔀 Lever 1: upar = Platform 1, neeche = aage<br>🔀 Lever 2: upar = Platform 2, neeche = Platform 3<br><br>Galat platform = jaan gayi. Level badhega, train tez hogi!</p><button class="btn" id="startBtn">▶ Duty Shuru Karo</button></div></div></div>
+<div id="controls">
+<button class="lever" id="lever1">🔀 LEVER 1 <span id="l1state">⬇ Neeche</span><small>Tap / key 1 — Platform 1 ya aage</small></button>
+<button class="lever" id="lever2">🔀 LEVER 2 <span id="l2state">⬆ Upar</span><small>Tap / key 2 — Platform 2 ya 3</small></button>
+</div>
+<div id="controls"><button class="btn" id="pauseBtn">⏸ Pause</button><button class="btn alt" id="restartBtn">↻ Restart</button></div>
+<p class="hint">Canvas par signal khambon ko bhi tap kar sakte ho • Keyboard: 1 / 2 = lever, P = pause</p></div>
+<script>
+'use strict';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+let W=600,H=460,DPR=1;
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);
+let AC=null;function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+const sfx={lever(){tone(320,.08,'square',.12,-160);setTimeout(()=>tone(640,.07,'square',.1),55);},
+ horn(){tone(392,.28,'sawtooth',.07);tone(494,.28,'sawtooth',.06);},
+ good(){[659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.16),i*80));},
+ bad(){tone(196,.4,'sawtooth',.13,-90);},bell(){tone(1568,.25,'sine',.12);}};
+// Platforms: y fractions, colours
+const PLAT=[{n:1,c:'#b03a2e',yf:.18,name:'Delhi Exp'},{n:2,c:'#1f7a6d',yf:.5,name:'Mumbai Mail'},{n:3,c:'#b8860b',yf:.82,name:'Kolkata Spl'}];
+let state='menu',score=0,level=1,lives=3,correct=0,combo=1,spawnT=1.2,shake=0,particles=[],floaters=[];
+let lever1=false,lever2=true; // lever1 true=up(P1); lever2 true=up(P2)
+let trains=[];
+function routePlatform(){return lever1?1:(lever2?2:3);}
+// Path points for a given platform (fractions of W,H)
+function pathFor(p){const py=PLAT[p-1].yf;
+ if(p===1)return[[-.18,.5],[.34,.5],[.52,py],[1.16,py]];
+ if(p===2)return[[-.18,.5],[.34,.5],[.55,.66],[.72,py],[1.16,py]];
+ return[[-.18,.5],[.34,.5],[.55,.66],[.72,.82],[1.16,py]];}
+function pathLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot((pts[i][0]-pts[i-1][0])*W,(pts[i][1]-pts[i-1][1])*H);return L;}
+function pointAt(pts,dist){ // dist in px along path
+ for(let i=1;i<pts.length;i++){const x1=pts[i-1][0]*W,y1=pts[i-1][1]*H,x2=pts[i][0]*W,y2=pts[i][1]*H;const seg=Math.hypot(x2-x1,y2-y1);
+  if(dist<=seg){const t=seg?dist/seg:0;return{x:x1+(x2-x1)*t,y:y1+(y2-y1)*t,ang:Math.atan2(y2-y1,x2-x1)};}dist-=seg;}
+ const a=pts[pts.length-2],b=pts[pts.length-1];return{x:b[0]*W,y:b[1]*H,ang:Math.atan2((b[1]-a[1])*H,(b[0]-a[0])*W)};}
+function junctionDist(p){ // distance where route locks (first junction)
+ const pts=pathFor(p);return Math.hypot((pts[1][0]-pts[0][0])*W,(pts[1][1]-pts[0][1])*H);}
+function hud(){$('score').textContent=score;$('level').textContent=level;$('lives').textContent='❤️'.repeat(Math.max(0,lives))||'0';$('correct').textContent=correct;$('combo').textContent='x'+combo;
+ $('l1state').textContent=lever1?'⬆ Upar → P1':'⬇ Neeche → aage';$('l2state').textContent=lever2?'⬆ Upar → P2':'⬇ Neeche → P3';}
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1700);}
+function showOverlay(t,html,btn){$('ovTitle').innerHTML=t;$('ovText').innerHTML=html;$('startBtn').textContent=btn;$('overlay').style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function startGame(){audio();score=0;level=1;lives=3;correct=0;combo=1;trains=[];spawnT=.7;lever1=false;lever2=true;state='playing';hideOverlay();hud();sfx.bell();toast('🚆 Pehli train aa rahi hai!');}
+function gameOver(){state='over';sfx.bad();showOverlay('🚨 Station Par Hungama!','Teen galtiyaan ho gayin, station master ne chhutti de di!<br><br>⭐ Score: <b>'+score+'</b> • Sahi trains: <b>'+correct+'</b> • Level <b>'+level+'</b>','▶ Phir Duty Karo');}
+function spawnTrain(){const p=1+Math.floor(Math.random()*3);
+ trains.push({want:p,dist:0,speed:76+level*10+Math.random()*14,locked:null,stage:0,judged:false,smoke:0,horned:false,cars:2+Math.floor(Math.random()*2)});}
+function flip(n){if(state!=='playing')return;audio();if(n===1)lever1=!lever1;else lever2=!lever2;sfx.lever();hud();}
+function update(dt){
+ spawnT-=dt;
+ const interval=Math.max(2.6,5.2-level*0.35);
+ if(spawnT<=0&&trains.length<3){spawnTrain();spawnT=interval*(0.85+Math.random()*0.4);}
+ for(const tr of trains){
+  tr.dist+=tr.speed*dt;tr.smoke-=dt;
+  if(!tr.horned&&tr.dist>40){tr.horned=true;sfx.horn();}
+  const cur=tr.locked||routePlatform();
+  if(tr.smoke<=0){tr.smoke=.14;const pos=pointAt(pathFor(cur),tr.dist);particles.push({x:pos.x,y:pos.y-16,vx:-14-Math.random()*12,vy:-26-Math.random()*16,life:1,r:4+Math.random()*5,c:'#ffffff'});}
+  // lock route in stages: lever 1 decides at junction 1, lever 2 at junction 2
+  if(tr.locked===null&&tr.stage===0&&tr.dist>=junctionDist(2)){
+    if(lever1)tr.locked=1;else tr.stage=1;}
+  if(tr.locked===null&&tr.stage===1){
+    const pts=pathFor(2);const d2=junctionDist(2)+Math.hypot((pts[2][0]-pts[1][0])*W,(pts[2][1]-pts[1][1])*H);
+    if(tr.dist>=d2)tr.locked=lever2?2:3;}
+  const total=pathLen(pathFor(cur));
+  if(!tr.judged&&tr.dist>total*0.86){tr.judged=true;
+   if(cur===tr.want){const pts=100*combo;score+=pts;correct++;combo=Math.min(5,combo+1);sfx.good();
+     const pos=pointAt(pathFor(cur),tr.dist);floaters.push({x:pos.x,y:pos.y-44,t:'✅ +'+pts,c:'#17594b',life:1.2});
+     toast('✅ '+PLAT[cur-1].name+' sahi platform par! +'+pts);
+     if(correct%5===0){level++;toast('🎉 Level '+level+' — trains aur tez!');sfx.bell();}
+   }else{lives--;combo=1;shake=11;sfx.bad();const pos=pointAt(pathFor(cur),tr.dist);
+     floaters.push({x:pos.x,y:pos.y-44,t:'❌ GALAT!',c:'#8b1e1e',life:1.4});
+     toast('❌ Ye train Platform '+tr.want+' ki thi! ❤️ '+Math.max(0,lives)+' bachi');
+     if(lives<=0){hud();gameOver();return;}}
+   hud();}
+ }
+ trains=trains.filter(tr=>tr.dist<pathLen(pathFor(tr.locked||routePlatform()))+90);
+ particles=particles.filter(p=>{p.life-=dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=9*dt;return p.life>0;});
+ floaters=floaters.filter(f=>{f.life-=dt;f.y-=30*dt;return f.life>0;});
+ if(shake>0)shake=Math.max(0,shake-dt*26);
+}
+function drawTrack(pts,highlight){
+ // sleepers
+ const total=pathLen(pts);
+ ctx.fillStyle='#6b4a2a';
+ for(let d=6;d<total;d+=17){const p=pointAt(pts,d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillRect(-3,-11,6,22);ctx.restore();}
+ // rails
+ for(const off of[-6,6]){ctx.strokeStyle=highlight?'#ffd94d':'#4a4a4a';ctx.lineWidth=highlight?4:3;ctx.beginPath();
+  for(let d=0;d<=total;d+=14){const p=pointAt(pts,d);const x=p.x+Math.cos(p.ang+Math.PI/2)*off,y=p.y+Math.sin(p.ang+Math.PI/2)*off;d===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();}}
+function drawTrain(tr){
+ const cur=tr.locked||routePlatform(),pts=pathFor(cur),plat=PLAT[tr.want-1];
+ for(let i=tr.cars;i>=0;i--){const d=tr.dist-i*46;if(d<0)continue;const p=pointAt(pts,d);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);
+  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(2,12,24,7,0,0,7);ctx.fill();
+  if(i===0){ // engine
+   ctx.fillStyle=plat.c;roundRect(-24,-14,48,26,7);ctx.fill();ctx.strokeStyle='#3a2010';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#2b2b2b';roundRect(12,-11,13,20,4);ctx.fill(); // cab window area
+   ctx.fillStyle='#bfe8ff';roundRect(15,-8,8,8,2);ctx.fill();
+   ctx.fillStyle='#222';ctx.fillRect(-20,-22,8,9); // chimney
+   ctx.fillStyle='#ffd94d';ctx.beginPath();ctx.arc(25,0,4,0,7);ctx.fill(); // headlamp
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,0,11,0,7);ctx.fill();ctx.strokeStyle=plat.c;ctx.stroke();
+   ctx.fillStyle=plat.c;ctx.font='bold 15px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tr.want,-6,1);
+  }else{ctx.fillStyle=i%2?'#7c4a21':'#96622e';roundRect(-21,-12,42,23,5);ctx.fill();ctx.strokeStyle='#3a2010';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#ffe9b0';for(let k=-14;k<=14;k+=10)ctx.fillRect(k,-7,6,8);}
+  ctx.fillStyle='#1c1c1c';[-14,12].forEach(x=>{ctx.beginPath();ctx.arc(x,13,6,0,7);ctx.fill();ctx.fillStyle='#888';ctx.beginPath();ctx.arc(x,13,2.4,0,7);ctx.fill();ctx.fillStyle='#1c1c1c';});
+  ctx.restore();}
+ // destination bubble
+ const head=pointAt(pts,tr.dist);ctx.save();ctx.translate(head.x,head.y-40);
+ ctx.fillStyle='#fff8e1';roundRect(-34,-13,68,24,12);ctx.fill();ctx.strokeStyle=plat.c;ctx.lineWidth=2.5;ctx.stroke();
+ ctx.fillStyle=plat.c;ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('→ PLAT '+tr.want,0,1);ctx.restore();}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawSignal(x,y,up,label){
+ ctx.strokeStyle='#333';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y+34);ctx.lineTo(x,y-30);ctx.stroke();
+ ctx.fillStyle='#222';roundRect(x-11,y-52,22,44,6);ctx.fill();ctx.strokeStyle='#e8b64c';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle=up?'#555':'#ff3b30';ctx.beginPath();ctx.arc(x,y-40,6.5,0,7);ctx.fill();
+ ctx.fillStyle=up?'#2ecc71':'#555';ctx.beginPath();ctx.arc(x,y-21,6.5,0,7);ctx.fill();
+ ctx.fillStyle='#fff8e1';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText(label,x,y+50);}
+function draw(){
+ ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fae63');g.addColorStop(1,'#6d8a48');ctx.fillStyle=g;ctx.fillRect(-12,-12,W+24,H+24);
+ // fields / texture
+ ctx.fillStyle='#ffffff14';for(let i=0;i<26;i++){ctx.beginPath();ctx.ellipse((i*131)%W,(i*197)%H,34,10,i,0,7);ctx.fill();}
+ ctx.fillStyle='#5d7a3c';for(let i=0;i<40;i++){const x=(i*83)%W,y=(i*149)%H;ctx.fillRect(x,y,2,7);ctx.fillRect(x+4,y+2,2,5);}
+ // station building top-left
+ ctx.fillStyle='#a5522f';ctx.fillRect(14,12,86,42);ctx.fillStyle='#7c1d1d';ctx.beginPath();ctx.moveTo(8,14);ctx.lineTo(57,-8);ctx.lineTo(106,14);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff8e1';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('🚉 ADDA STATION',57,38);
+ // platforms right
+ PLAT.forEach(p=>{const y=p.yf*H;
+  ctx.fillStyle='#c9b18c';ctx.fillRect(W*0.8,y-26,W*0.2,52);
+  ctx.fillStyle=p.c;ctx.fillRect(W*0.8,y-26,W*0.2,9);
+  ctx.fillStyle='#3a2010';ctx.font='bold 13px Georgia';ctx.textAlign='center';
+  ctx.fillText('PLATFORM '+p.n,W*0.9,y+2);ctx.font='italic 10px Georgia';ctx.fillText(p.name,W*0.9,y+16);});
+ const active=routePlatform();
+ [3,2,1].forEach(p=>drawTrack(pathFor(p),p===active));
+ drawSignal(W*0.34,H*0.5-58,lever1,'LEVER 1');
+ drawSignal(W*0.58,H*0.66-58,lever2,'LEVER 2');
+ // next train hint
+ const nxt=trains.find(t=>t.locked===null&&t.stage===0)||trains.find(t=>t.locked===null);
+ if(state==='playing'&&nxt){ctx.fillStyle='#000a';roundRect(W/2-118,10,236,30,15);ctx.fill();
+  ctx.fillStyle='#ffe9b0';ctx.font='bold 14px Georgia';ctx.textAlign='center';
+  ctx.fillText('🚆 Agli train → Platform '+nxt.want+'  |  Rasta → P'+active,W/2,30);}
+ for(const p of particles){ctx.globalAlpha=p.life*.55;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
+ trains.forEach(drawTrain);
+ ctx.font='bold 17px Georgia';ctx.textAlign='center';
+ for(const f of floaters){ctx.globalAlpha=Math.max(0,Math.min(1,f.life));ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y);}
+ ctx.restore();}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='playing')update(dt);draw();}
+resize();hud();requestAnimationFrame(loop);
+$('lever1').onclick=()=>flip(1);$('lever2').onclick=()=>flip(2);
+cv.addEventListener('pointerdown',e=>{audio();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(Math.hypot(x-W*0.34,y-(H*0.5-58))<52)flip(1);
+ else if(Math.hypot(x-W*0.58,y-(H*0.66-58))<52)flip(2);});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='1')flip(1);if(k==='2')flip(2);
+ if(k===' '){e.preventDefault();audio();if(state==='menu'||state==='over')startGame();}
+ if(k==='p'||k==='escape')togglePause();});
+function togglePause(){if(state==='playing'){state='paused';showOverlay('⏸ Duty Ruki Hai','Chai piyo, signal sambhalo. Trains wahi rukengi jahan hain.','▶ Wapas Duty');}
+ else if(state==='paused'){state='playing';hideOverlay();}}
+$('startBtn').onclick=()=>{audio();if(state==='paused')togglePause();else startGame();};
+$('pauseBtn').onclick=()=>{audio();togglePause();};
+$('restartBtn').onclick=()=>startGame();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
+</script></body></html>

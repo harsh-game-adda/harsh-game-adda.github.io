@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Talking Sheru Bhai</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #17100a;
+    color: #fff7e6;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
+
+  #app {
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #2b1a0e 0%, #3d2412 34%, #241407 72%, #180d04 100%);
+    box-shadow: 0 0 60px rgba(0,0,0,.7);
+    position: relative;
+  }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px 6px;
+    position: relative; z-index: 30;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,.45);
+    border: 2px solid rgba(255,211,77,.55);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-weight: 800; font-size: 15px;
+    min-height: 36px;
+  }
+  .pill .coin-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe98a, #f5b921 60%, #b97e0a);
+    border: 2px solid #8a5c06;
+    display: grid; place-items: center;
+    font-size: 11px; color: #7a4d00; font-weight: 900;
+  }
+  #auraWrap { flex: 1; min-width: 0; }
+  #auraLabel { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: #ffd34d; display:flex; justify-content:space-between; gap:6px; }
+  #auraLabel span:last-child { color:#ffe9b0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #auraBar { height: 12px; background: rgba(0,0,0,.55); border: 2px solid rgba(255,211,77,.6); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+  #auraFill { height: 100%; width: 4%; border-radius: 999px; background: linear-gradient(90deg,#ff9d2e,#ffd34d,#fff3a6); transition: width .5s ease; }
+  #muteBtn {
+    width: 44px; height: 44px; flex: none;
+    border-radius: 50%; border: 2px solid rgba(255,211,77,.55);
+    background: rgba(0,0,0,.45); color: #ffd34d; font-size: 19px;
+    display: grid; place-items: center;
+  }
+
+  /* ---------- Stage / mansion ---------- */
+  #stage {
+    position: relative;
+    flex: 1;
+    min-height: 380px;
+    overflow: hidden;
+  }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #dimmer {
+    position: absolute; inset: 0; background: #060a24; opacity: 0;
+    pointer-events: none; transition: opacity .8s ease; z-index: 12;
+  }
+  #stage.sleeping #dimmer { opacity: .55; }
+  #flash {
+    position: absolute; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; z-index: 40;
+  }
+  #flash.go { animation: flashAnim .55s ease-out; }
+  @keyframes flashAnim { 0% {opacity:0} 12% {opacity:.95} 100% {opacity:0} }
+
+  #bubble {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%) scale(.9);
+    z-index: 25; max-width: 86%;
+    background: #fffdf4; color: #3a2408;
+    font-weight: 900; font-size: clamp(17px, 5vw, 22px);
+    padding: 10px 18px; border-radius: 22px;
+    border: 3px solid #2b1a0e;
+    box-shadow: 0 6px 0 rgba(0,0,0,.35);
+    text-align: center; line-height: 1.2;
+    opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  #bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  #bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+    border: 8px solid transparent; border-top: 10px solid #2b1a0e; border-bottom: 0;
+  }
+
+  #sheruWrap {
+    position: absolute; left: 50%; bottom: 2%;
+    transform: translateX(-50%);
+    width: min(79%, 380px);
+    z-index: 10;
+  }
+  #sheru { width: 100%; height: auto; display: block; overflow: visible; }
+  .tapzone { fill: transparent; cursor: pointer; }
+
+  /* idle life */
+  #bodyGroup { transform-origin: 200px 430px; animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.012,1.02); } }
+  #tail { transform-origin: 292px 400px; animation: tailSway 2.6s ease-in-out infinite; }
+  @keyframes tailSway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+  #headGroup { transform-origin: 200px 190px; animation: headBob 4s ease-in-out infinite; }
+  @keyframes headBob { 0%,100% { transform: rotate(-1.1deg) translateY(0); } 50% { transform: rotate(1.1deg) translateY(2px); } }
+  .ear { transform-box: fill-box; transform-origin: 50% 90%; }
+  .ear.twitch { animation: earTwitch .45s ease-in-out; }
+  @keyframes earTwitch { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-14deg)} 60%{transform:rotate(9deg)} }
+  #glasses { transition: transform .35s cubic-bezier(.34,1.56,.64,1); transform-origin: 200px 150px; }
+  #glasses.up { transform: translateY(-46px) rotate(-7deg); }
+  #eyesClosed { opacity: 0; transition: opacity .3s; }
+  #stage.sleeping #eyesClosed { opacity: 1; }
+  #stage.sleeping #glasses { transform: translateY(16px) rotate(4deg); }
+  #stage.sleeping #bodyGroup { animation-duration: 5.5s; }
+  #stage.sleeping #headGroup { animation: none; transform: rotate(5deg) translateY(8px); }
+
+  #mouth { transform-origin: 200px 218px; transition: transform .08s; }
+  #sheruWrap.talking #mouth { animation: talkMouth .16s ease-in-out infinite alternate; }
+  #sheruWrap.eating #mouth { animation: talkMouth .11s ease-in-out infinite alternate; }
+  @keyframes talkMouth { from { transform: scale(1,.35); } to { transform: scale(1.12,1.5); } }
+  #sheruWrap.jiggle #bodyGroup { animation: jiggle .55s ease-in-out; }
+  @keyframes jiggle { 0%,100%{transform:scale(1,1)} 20%{transform:scale(1.07,.92)} 45%{transform:scale(.94,1.06)} 70%{transform:scale(1.05,.95)} }
+  #sheruWrap.roar #headGroup { animation: roarHead .7s ease-in-out; }
+  @keyframes roarHead { 0%,100%{transform:scale(1)} 35%{transform:scale(1.09) rotate(-2deg)} 65%{transform:scale(1.06) rotate(2deg)} }
+  #sheruWrap.dancing { animation: danceBounce .42s ease-in-out infinite alternate; }
+  @keyframes danceBounce { from { transform: translateX(-52%) translateY(0) rotate(-2.4deg); } to { transform: translateX(-48%) translateY(-16px) rotate(2.4deg); } }
+  #sheruWrap.dancing #armL { animation: armWaveL .42s ease-in-out infinite alternate; }
+  #sheruWrap.dancing #armR { animation: armWaveR .42s ease-in-out infinite alternate-reverse; }
+  #armL { transform-origin: 128px 292px; } #armR { transform-origin: 272px 292px; }
+  @keyframes armWaveL { from { transform: rotate(0deg); } to { transform: rotate(58deg); } }
+  @keyframes armWaveR { from { transform: rotate(0deg); } to { transform: rotate(-58deg); } }
+  #sheruWrap.pose #armR { transform: rotate(-118deg); transition: transform .3s ease; }
+  #sheruWrap.pose #headGroup { animation: none; transform: rotate(-4deg); }
+  #chainGroup { transform-origin: 200px 268px; }
+  #chainGroup.swing { animation: chainSwing .8s ease-in-out; }
+  @keyframes chainSwing { 0%,100%{transform:rotate(0)} 25%{transform:rotate(7deg)} 55%{transform:rotate(-6deg)} 80%{transform:rotate(3deg)} }
+
+  /* floating bits */
+  .floater { position: absolute; z-index: 26; pointer-events: none; font-weight: 900; will-change: transform, opacity; }
+  .bill {
+    width: 54px; height: 28px; border-radius: 4px;
+    background: linear-gradient(135deg,#b8e986,#5da244);
+    border: 2px solid #2e6b1e; color: #14500a;
+    display: grid; place-items: center; font-size: 15px;
+    box-shadow: 0 3px 6px rgba(0,0,0,.35);
+  }
+  .coinFly {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe98a, #f5b921 60%, #b97e0a);
+    border: 2px solid #8a5c06; color: #7a4d00;
+    display: grid; place-items: center; font-size: 15px;
+  }
+  .spark { color: #ffe98a; text-shadow: 0 0 8px #ffb400; font-size: 22px; }
+  .heart { color: #ff5d7a; font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .zzz { color: #bcd3ff; font-size: 26px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .foodFly { font-size: 52px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+  .note { color: #ffd34d; font-size: 26px; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+
+  #hint {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    z-index: 15; white-space: nowrap;
+    font-size: 13px; font-weight: 700; color: #ffe9b0;
+    background: rgba(0,0,0,.45); border-radius: 999px; padding: 5px 14px;
+    pointer-events: none;
+  }
+
+  /* ---------- Controls ---------- */
+  #controls {
+    position: relative; z-index: 30;
+    padding: 8px 12px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: linear-gradient(180deg, rgba(24,13,4,0), #180d04 26%);
+  }
+  #micRow { display: flex; align-items: center; gap: 10px; }
+  #micBtn {
+    flex: 1; min-height: 64px;
+    border: none; border-radius: 20px;
+    background: linear-gradient(180deg,#ffcf4d,#f59e0b);
+    color: #4a2a00; font-size: 19px; font-weight: 900;
+    box-shadow: 0 5px 0 #9a6206, 0 10px 18px rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px 12px; line-height: 1.15;
+  }
+  #micBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a6206; }
+  #micBtn.recording { background: linear-gradient(180deg,#ff7a6b,#e0331f); color: #fff; box-shadow: 0 5px 0 #8f1d10, 0 0 0 0 rgba(255,80,60,.6); animation: recPulse 1s ease-out infinite; }
+  @keyframes recPulse { 0% { box-shadow: 0 5px 0 #8f1d10, 0 0 0 0 rgba(255,80,60,.55);} 100% { box-shadow: 0 5px 0 #8f1d10, 0 0 0 18px rgba(255,80,60,0);} }
+  #micBtn .micIcon { font-size: 26px; }
+  #typeToggle {
+    width: 64px; min-height: 64px; flex: none;
+    border-radius: 20px; border: 2px solid rgba(255,211,77,.6);
+    background: rgba(0,0,0,.5); color: #ffd34d; font-size: 24px;
+    display: grid; place-items: center;
+  }
+  #privacy { font-size: 12px; color: #d9c39a; text-align: center; margin: 7px 4px 2px; }
+
+  #typePanel { display: none; gap: 8px; margin-top: 8px; }
+  #typePanel.open { display: flex; }
+  #typeInput {
+    flex: 1; min-width: 0; min-height: 52px;
+    border-radius: 16px; border: 2px solid rgba(255,211,77,.6);
+    background: #fffdf4; color: #3a2408;
+    font-size: 17px; font-weight: 700; padding: 10px 14px;
+  }
+  #sayBtn {
+    min-height: 52px; padding: 0 20px; border: none; border-radius: 16px;
+    background: linear-gradient(180deg,#7ee2a0,#2fa84f); color: #06380f;
+    font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #1c6b31;
+  }
+  #sayBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1c6b31; }
+
+  #btnGrid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px;
+  }
+  .actBtn {
+    min-height: 66px; border: none; border-radius: 18px;
+    background: linear-gradient(180deg,#fff6df,#f3ddae);
+    color: #4a2a00; font-weight: 900; font-size: 15px;
+    box-shadow: 0 4px 0 #a97c2f, 0 8px 14px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    padding: 7px 4px; line-height: 1.15;
+  }
+  .actBtn .ico { font-size: 25px; line-height: 1.1; }
+  .actBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a97c2f; }
+  .actBtn.active { background: linear-gradient(180deg,#ffe98a,#ffc93d); }
+
+  #levelToast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%) scale(.8);
+    z-index: 50; background: linear-gradient(180deg,#ffcf4d,#f59e0b); color: #4a2a00;
+    font-weight: 900; font-size: 18px; padding: 12px 22px; border-radius: 18px;
+    border: 3px solid #7a4d00; box-shadow: 0 10px 24px rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: all .25s ease; text-align: center; max-width: 90%;
+  }
+  #levelToast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+
+  /* continuous listening */
+  #micBtn { transition: transform .12s ease, background .25s ease; }
+  #micBtn.listening {
+    background: linear-gradient(180deg,#ff7a6b,#e0331f); color:#fff;
+    box-shadow: 0 5px 0 #8f1d10, 0 0 0 0 rgba(255,80,60,.55);
+    animation: recPulse 1.15s ease-out infinite;
+  }
+  #micBtn.speaking { background: linear-gradient(180deg,#7ee2a0,#2fa84f); color:#06380f; box-shadow:0 5px 0 #1c6b31; animation:none; }
+  #levelWrap {
+    display:none; align-items:center; gap:10px; justify-content:center;
+    margin-top:9px; padding:8px 12px; border-radius:14px;
+    background:rgba(0,0,0,.5); border:2px solid rgba(255,211,77,.45);
+  }
+  #levelWrap.show { display:flex; }
+  #listenDot { width:13px; height:13px; border-radius:50%; background:#ff4633; flex:none; animation:dotPulse .9s ease-in-out infinite; }
+  @keyframes dotPulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.45);opacity:.55} }
+  #levelMeter { display:flex; align-items:flex-end; gap:3px; height:26px; flex:none; }
+  #levelMeter span { width:6px; height:26px; border-radius:3px; background:#ffd34d; transform-origin:bottom; transform:scaleY(.14); transition:transform .07s linear; }
+  #listenText { font-size:14px; font-weight:800; color:#ffe9b0; line-height:1.2; }
+  #sheruWrap.hearing #headGroup { animation:none; transform:rotate(-3deg) translateY(-3px); }
+  .actBtn { transition:transform .12s ease, background .2s ease; }
+  #bubble { transition:opacity .2s ease, transform .28s cubic-bezier(.34,1.56,.64,1); }
+  .confettiPiece { width:10px; height:16px; border-radius:2px; box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  /* jagah (background) badlo */
+  #scene { transition:filter .6s ease; }
+  #bgOverlay { position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; transition:opacity .6s ease; }
+  #stage[data-bg="stage"] #scene { filter:hue-rotate(58deg) saturate(1.35) brightness(.82); }
+  #stage[data-bg="stage"] #bgOverlay { opacity:1; background:
+    radial-gradient(ellipse 46% 62% at 22% 0%, rgba(255,120,220,.4), transparent 70%),
+    radial-gradient(ellipse 46% 62% at 78% 0%, rgba(110,190,255,.4), transparent 70%),
+    linear-gradient(180deg, rgba(48,16,84,.34), transparent 55%, rgba(20,4,40,.4)); }
+  #stage[data-bg="gaadi"] #scene { filter:hue-rotate(-20deg) saturate(1.45) brightness(1.06); }
+  #stage[data-bg="gaadi"] #bgOverlay { opacity:1; background:
+    radial-gradient(circle at 50% 16%, rgba(255,190,90,.5), transparent 46%),
+    linear-gradient(180deg, rgba(255,110,60,.3), transparent 52%, rgba(90,20,40,.34)); }
+  @media (min-width: 700px) {
+    #stage { min-height: 520px; }
+    #sheruWrap { width: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #bodyGroup, #tail, #headGroup { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="hud">
+    <div class="pill" aria-label="Coins"><span class="coin-dot">$</span><span id="coinCount">0</span></div>
+    <div id="auraWrap">
+      <div id="auraLabel"><span>⭐ AURA</span><span id="levelName">Naya Sher</span></div>
+      <div id="auraBar"><div id="auraFill"></div></div>
+    </div>
+    <button id="muteBtn" aria-label="Awaaz band ya chalu karo">🔊</button>
+  </div>
+
+  <div id="stage">
+    <!-- Mahal wala scene -->
+    <svg id="scene" viewBox="0 0 540 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a2c14"/><stop offset=".55" stop-color="#5d3a1a"/><stop offset="1" stop-color="#33200e"/>
+        </linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe98a"/><stop offset=".5" stop-color="#e8a91c"/><stop offset="1" stop-color="#9a6206"/>
+        </linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".32" r=".75">
+          <stop offset="0" stop-color="#ffdf9e" stop-opacity=".5"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6b4423"/><stop offset="1" stop-color="#2a1808"/>
+        </linearGradient>
+      </defs>
+      <rect width="540" height="640" fill="url(#wall)"/>
+      <rect width="540" height="640" fill="url(#glow)"/>
+      <!-- sunehra darwaza -->
+      <path d="M150 560 L150 190 Q150 70 270 70 Q390 70 390 190 L390 560 Z" fill="#2a1808" stroke="url(#gold)" stroke-width="14"/>
+      <path d="M172 560 L172 196 Q172 92 270 92 Q368 92 368 196 L368 560 Z" fill="#1d1005"/>
+      <path d="M270 92 L270 560" stroke="#8a5c06" stroke-width="5"/>
+      <circle cx="252" cy="330" r="9" fill="url(#gold)"/><circle cx="288" cy="330" r="9" fill="url(#gold)"/>
+      <!-- khambhe -->
+      <g fill="#7a5228" stroke="#4a2c14" stroke-width="3">
+        <rect x="38" y="120" width="46" height="440" rx="8"/><rect x="456" y="120" width="46" height="440" rx="8"/>
+      </g>
+      <g fill="url(#gold)">
+        <rect x="30" y="100" width="62" height="26" rx="6"/><rect x="448" y="100" width="62" height="26" rx="6"/>
+        <rect x="30" y="548" width="62" height="24" rx="6"/><rect x="448" y="548" width="62" height="24" rx="6"/>
+      </g>
+      <!-- jhumar -->
+      <circle cx="270" cy="92" r="72" fill="#ffdf9e" opacity=".2"/>
+      <g stroke="#e8a91c" stroke-width="5" fill="none" stroke-linecap="round">
+        <line x1="270" y1="0" x2="270" y2="66"/>
+        <path d="M168 112 Q270 58 372 112"/>
+        <path d="M198 92 Q270 56 342 92"/>
+        <path d="M168 112 L168 128 M372 112 L372 128 M270 78 L270 96"/>
+      </g>
+      <g fill="#fff3c4" stroke="#e8a91c" stroke-width="2">
+        <circle cx="168" cy="136" r="9"/><circle cx="216" cy="104" r="8"/><circle cx="270" cy="104" r="10"/>
+        <circle cx="324" cy="104" r="8"/><circle cx="372" cy="136" r="9"/>
+        <circle cx="198" cy="96" r="6"/><circle cx="342" cy="96" r="6"/>
+      </g>
+      <!-- kone wale jhumar -->
+      <g stroke="#e8a91c" stroke-width="4" fill="none" stroke-linecap="round">
+        <line x1="72" y1="0" x2="72" y2="52"/><path d="M34 84 Q72 52 110 84"/>
+        <line x1="468" y1="0" x2="468" y2="52"/><path d="M430 84 Q468 52 506 84"/>
+      </g>
+      <g fill="#fff3c4" stroke="#e8a91c" stroke-width="2">
+        <circle cx="34" cy="92" r="8"/><circle cx="72" cy="74" r="9"/><circle cx="110" cy="92" r="8"/>
+        <circle cx="430" cy="92" r="8"/><circle cx="468" cy="74" r="9"/><circle cx="506" cy="92" r="8"/>
+      </g>
+      <circle cx="72" cy="80" r="42" fill="#ffdf9e" opacity=".18"/>
+      <circle cx="468" cy="80" r="42" fill="#ffdf9e" opacity=".18"/>
+      <!-- deewar wali battiyan -->
+      <g>
+        <circle cx="104" cy="212" r="30" fill="#ffdf9e" opacity=".25"/>
+        <circle cx="436" cy="212" r="30" fill="#ffdf9e" opacity=".25"/>
+        <path d="M104 238 L104 214 M436 238 L436 214" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="104" cy="206" r="11" fill="#fff3c4" stroke="#e8a91c" stroke-width="3"/>
+        <circle cx="436" cy="206" r="11" fill="#fff3c4" stroke="#e8a91c" stroke-width="3"/>
+      </g>
+      <rect y="560" width="540" height="80" fill="url(#floor)"/>
+      <path d="M190 640 L246 560 L294 560 L350 640 Z" fill="#8e1f2f" opacity=".85"/>
+      <path d="M190 640 L246 560 L294 560 L350 640" fill="none" stroke="#e8a91c" stroke-width="4"/>
+      <!-- luxury gaadi -->
+      <g>
+        <path d="M2 578 Q6 548 44 542 L78 518 Q86 510 104 510 L148 510 Q166 510 180 524 L204 538 Q226 544 226 560 L226 578 L202 578 A19 19 0 0 0 164 578 L76 578 A19 19 0 0 0 38 578 Z"
+              fill="#191007" stroke="#e8a91c" stroke-width="3"/>
+        <path d="M86 538 L108 520 L140 520 L162 538 Z" fill="#9fd4e8" opacity=".75"/>
+        <path d="M124 520 L124 538" stroke="#191007" stroke-width="4"/>
+        <circle cx="57" cy="578" r="16" fill="#0a0a0a" stroke="#c9c9c9" stroke-width="4"/>
+        <circle cx="183" cy="578" r="16" fill="#0a0a0a" stroke="#c9c9c9" stroke-width="4"/>
+        <ellipse cx="218" cy="556" rx="9" ry="6" fill="#ffe98a"/>
+        <path d="M14 556 L196 556" stroke="#e8a91c" stroke-width="3" opacity=".7"/>
+      </g>
+      <ellipse cx="270" cy="606" rx="150" ry="20" fill="#000" opacity=".35"/>
+    </svg>
+
+    <div id="bgOverlay"></div>
+    <div id="bubble" role="status" aria-live="polite"></div>
+
+    <div id="sheruWrap">
+      <svg id="sheru" viewBox="0 0 400 520" role="img" aria-label="Sheru Bhai, safed sher kaale chashme aur sone ki chain mein">
+        <defs>
+          <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1">
+            <stop id="suitStop1" offset="0" stop-color="#3a3f4a"/><stop id="suitStop2" offset="1" stop-color="#14161c"/>
+          </linearGradient>
+          <linearGradient id="chainGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#d98e06"/>
+          </linearGradient>
+          <radialGradient id="faceG" cx=".5" cy=".42" r=".72">
+            <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ead9bd"/>
+          </radialGradient>
+        </defs>
+
+        <!-- poonchh -->
+        <g id="tail">
+          <path d="M288 398 Q356 392 362 322 Q365 282 340 262" fill="none" stroke="#e6ddcb" stroke-width="17" stroke-linecap="round"/>
+          <circle cx="338" cy="254" r="21" fill="#cfc2a6"/>
+          <circle cx="326" cy="240" r="13" fill="#ddd2ba"/><circle cx="352" cy="242" r="12" fill="#ddd2ba"/>
+        </g>
+
+        <g id="bodyGroup">
+          <!-- taangein + joote -->
+          <path d="M158 408 L152 486 L192 486 L196 420 Z" fill="#1c1f27"/>
+          <path d="M242 408 L248 486 L208 486 L204 420 Z" fill="#1c1f27"/>
+          <ellipse cx="168" cy="494" rx="34" ry="13" fill="#0c0d11"/>
+          <ellipse cx="232" cy="494" rx="34" ry="13" fill="#0c0d11"/>
+          <ellipse cx="158" cy="488" rx="14" ry="5" fill="#4a505e" opacity=".8"/>
+          <ellipse cx="222" cy="488" rx="14" ry="5" fill="#4a505e" opacity=".8"/>
+
+          <!-- baayein baanh -->
+          <g id="armL">
+            <path d="M132 286 Q92 320 88 384 Q87 404 104 406 Q120 407 124 388 L140 322 Z" fill="url(#suit)"/>
+            <circle cx="104" cy="404" r="19" fill="#f4ead4"/>
+            <path d="M92 396 q4 10 0 18 M104 392 q4 12 0 22 M116 396 q4 10 0 18" stroke="#c9b48c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- daayein baanh -->
+          <g id="armR">
+            <path d="M268 286 Q308 320 312 384 Q313 404 296 406 Q280 407 276 388 L260 322 Z" fill="url(#suit)"/>
+            <circle cx="296" cy="404" r="19" fill="#f4ead4"/>
+            <path d="M284 396 q4 10 0 18 M296 392 q4 12 0 22 M308 396 q4 10 0 18" stroke="#c9b48c" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="296" cy="378" r="11" fill="none" stroke="url(#chainGold)" stroke-width="6"/>
+          </g>
+
+          <!-- suit wala shareer -->
+          <path d="M126 278 Q126 252 162 244 L238 244 Q274 252 274 278 L282 398 Q283 428 252 430 L148 430 Q117 428 118 398 Z" fill="url(#suit)"/>
+          <path id="shirtPath" d="M168 246 L200 330 L232 246 Q200 258 168 246 Z" fill="#fffdf4"/>
+          <path d="M168 246 L200 330 L186 252 Z" fill="#2c303a"/>
+          <path d="M232 246 L200 330 L214 252 Z" fill="#2c303a"/>
+          <circle cx="200" cy="380" r="5" fill="#e8a91c"/>
+          <path d="M140 392 h34 M226 392 h34" stroke="#000" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+          <rect x="238" y="300" width="20" height="14" rx="3" fill="#c2273f" transform="rotate(8 248 307)"/>
+
+          <!-- sone ki chain -->
+          <g id="chainGroup">
+            <path d="M156 258 Q200 368 244 258" fill="none" stroke="url(#chainGold)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M156 258 Q200 368 244 258" fill="none" stroke="#fff3a6" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+            <circle cx="200" cy="336" r="23" fill="url(#chainGold)" stroke="#8a5c06" stroke-width="3"/>
+            <text x="200" y="346" text-anchor="middle" font-size="26" font-weight="900" fill="#7a4d00" font-family="Trebuchet MS, sans-serif">$</text>
+          </g>
+        </g>
+
+        <!-- sir -->
+        <g id="headGroup">
+          <g id="mane"></g>
+          <g class="ear" id="earL">
+            <circle cx="118" cy="86" r="27" fill="#e6ddcb"/>
+            <circle cx="118" cy="88" r="15" fill="#e8a7a0"/>
+          </g>
+          <g class="ear" id="earR">
+            <circle cx="282" cy="86" r="27" fill="#e6ddcb"/>
+            <circle cx="282" cy="88" r="15" fill="#e8a7a0"/>
+          </g>
+          <ellipse cx="200" cy="168" rx="86" ry="82" fill="url(#faceG)"/>
+          <!-- moonchh wala hissa -->
+          <ellipse cx="200" cy="212" rx="47" ry="34" fill="#fffdf6"/>
+          <path d="M178 196 Q200 184 222 196 Q216 214 200 214 Q184 214 178 196 Z" fill="#8e4a52"/>
+          <path d="M200 214 L200 224" stroke="#8a6b4a" stroke-width="4" stroke-linecap="round"/>
+          <ellipse id="mouth" cx="200" cy="234" rx="17" ry="11" fill="#6e2b33"/>
+          <path d="M188 228 l5 9 5-9 M202 228 l5 9 5-9" fill="#fff"/>
+          <g stroke="#c9b48c" stroke-width="3" stroke-linecap="round" opacity=".85">
+            <path d="M150 206 L112 198 M152 220 L116 222 M250 206 L288 198 M248 220 L284 222"/>
+          </g>
+          <circle cx="140" cy="196" r="11" fill="#f2b8a0" opacity=".55"/>
+          <circle cx="260" cy="196" r="11" fill="#f2b8a0" opacity=".55"/>
+          <!-- band aankhein (sone par) -->
+          <g id="eyesClosed" stroke="#5a4632" stroke-width="6" stroke-linecap="round" fill="none">
+            <path d="M140 152 Q158 162 176 152"/><path d="M224 152 Q242 162 260 152"/>
+          </g>
+          <!-- kaala chashma -->
+          <g id="glasses">
+            <path d="M112 138 L132 142 M288 138 L268 142" stroke="#101216" stroke-width="10" stroke-linecap="round"/>
+            <rect x="126" y="126" width="64" height="46" rx="15" fill="#101216"/>
+            <rect x="210" y="126" width="64" height="46" rx="15" fill="#101216"/>
+            <path d="M190 140 Q200 132 210 140" stroke="#101216" stroke-width="9" fill="none"/>
+            <path d="M138 164 L160 132 M222 164 L244 132" stroke="#8fd8ff" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+            <circle cx="132" cy="132" r="4" fill="#ffd34d"/><circle cx="268" cy="132" r="4" fill="#ffd34d"/>
+          </g>
+        </g>
+
+        <!-- chhoone wali jagah -->
+        <circle class="tapzone" id="tapHead" cx="200" cy="150" r="96" aria-label="Sir dabao"/>
+        <circle class="tapzone" id="tapChain" cx="200" cy="332" r="34" aria-label="Chain dabao"/>
+        <ellipse class="tapzone" id="tapBelly" cx="200" cy="396" rx="72" ry="36" aria-label="Pet dabao"/>
+      </svg>
+    </div>
+
+    <div id="hint">🎤 Ek baar dabao, phir bas bolte jao!</div>
+    <div id="dimmer"></div>
+    <div id="flash"></div>
+  </div>
+
+  <div id="levelToast"></div>
+
+  <div id="controls">
+    <div id="micRow">
+      <button id="micBtn"><span class="micIcon">🎤</span><span id="micLabel">Ek baar dabao — Sheru sunta rahega!</span></button>
+      <button id="typeToggle" aria-label="Likh ke bulwao">⌨️</button>
+    </div>
+    <div id="typePanel">
+      <input id="typeInput" type="text" maxlength="90" placeholder="Yahan likho, Sheru bolega…" autocomplete="off" />
+      <button id="sayBtn">Bolo!</button>
+    </div>
+    <div id="levelWrap" aria-live="polite">
+      <span id="listenDot"></span>
+      <div id="levelMeter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <span id="listenText">Sheru sun raha hai, bolo babu 👂</span>
+    </div>
+    <p id="privacy">🔒 Ek baar dabao, phir bolte jao — Sheru khud sunta-dohrayega. Awaaz sirf tumhare phone mein rehti hai.</p>
+
+    <div id="btnGrid">
+      <button class="actBtn" id="btnFood"><span class="ico">🍗</span>Khana khilao</button>
+      <button class="actBtn" id="btnChai"><span class="ico">☕</span>Chai pilao</button>
+      <button class="actBtn" id="btnDance"><span class="ico">🕺</span>Nachao</button>
+      <button class="actBtn" id="btnMoney"><span class="ico">💸</span>Paisa barsao</button>
+      <button class="actBtn" id="btnPhoto"><span class="ico">📸</span>Photo kheecho</button>
+      <button class="actBtn" id="btnSleep"><span class="ico">😴</span><span id="sleepLabel">Sulao</span></button>
+      <button class="actBtn" id="btnOutfit"><span class="ico">🤵</span>Kapde badlo</button>
+      <button class="actBtn" id="btnBg"><span class="ico">🏰</span>Jagah badlo</button>
+      <button class="actBtn" id="btnDialogue"><span class="ico">💬</span>Dialogue sunao</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $("stage"), wrap = $("sheruWrap"), bubble = $("bubble");
+  var muted = false, sleeping = false, dancing = false, busyUntil = 0;
+  var coins = 0, aura = 0;
+
+  /* ---------- mane (ghane baal) ---------- */
+  (function buildMane() {
+    var g = $("mane"), NS = "http://www.w3.org/2000/svg", i, a, c;
+    for (i = 0; i < 26; i++) {
+      a = (i / 26) * Math.PI * 2;
+      c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", 200 + Math.cos(a) * 96);
+      c.setAttribute("cy", 166 + Math.sin(a) * 94);
+      c.setAttribute("r", i % 2 ? 30 : 36);
+      c.setAttribute("fill", i % 2 ? "#ddd2ba" : "#e9e0cb");
+      g.appendChild(c);
+    }
+    c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", 200); c.setAttribute("cy", 166); c.setAttribute("r", 104);
+    c.setAttribute("fill", "#e9e0cb");
+    g.appendChild(c);
+  })();
+
+  /* ---------- awaaz (sab code se bani) ---------- */
+  var AC = null, master = null;
+  function audio() {
+    if (!AC) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      AC = new Ctx();
+      master = AC.createGain(); master.gain.value = muted ? 0 : 0.9;
+      master.connect(AC.destination);
+    }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noiseBurst(dur, vol, freq, delay) {
+    var ac = audio(); if (!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var len = Math.floor(ac.sampleRate * dur);
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var d = buf.getChannelData(0), i;
+    for (i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = ac.createBufferSource(); src.buffer = buf;
+    var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 800; f.Q.value = 0.8;
+    var g = ac.createGain(); g.gain.value = vol || 0.3;
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t);
+  }
+  var sfx = {
+    pop: function () { tone(520, 0.12, "sine", 0.25, 900); },
+    roar: function () {
+      tone(95, 0.75, "sawtooth", 0.4, 55); tone(142, 0.75, "square", 0.18, 80);
+      noiseBurst(0.7, 0.22, 420);
+    },
+    laugh: function () { var i; for (i = 0; i < 5; i++) tone(620 - i * 45, 0.11, "square", 0.13, 480 - i * 40, i * 0.13); },
+    coin: function (d) { tone(1180, 0.09, "square", 0.12, null, d || 0); tone(1560, 0.16, "square", 0.12, null, (d || 0) + 0.07); },
+    munch: function () { var i; for (i = 0; i < 4; i++) noiseBurst(0.09, 0.35, 500, i * 0.22); },
+    slurp: function () { tone(300, 0.45, "sine", 0.22, 900); noiseBurst(0.4, 0.1, 1600); },
+    shutter: function () { noiseBurst(0.05, 0.4, 3200); noiseBurst(0.07, 0.35, 2200, 0.1); },
+    snore: function () { tone(85, 0.7, "sawtooth", 0.16, 60); noiseBurst(0.6, 0.1, 300); },
+    level: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.22, "triangle", 0.28, null, i * 0.12); }); },
+    beat: function (step) {
+      if (step % 2 === 0) tone(120, 0.16, "sine", 0.5, 45);
+      else noiseBurst(0.06, 0.2, 6000);
+      if (step % 4 === 2) tone(392, 0.14, "triangle", 0.18);
+      if (step % 8 === 6) tone(587, 0.16, "triangle", 0.18);
+    }
+  };
+
+  /* ---------- bolna / bubble ---------- */
+  var bubbleTimer = null;
+  function say(text, ms) {
+    bubble.textContent = text;
+    bubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { bubble.classList.remove("show"); }, ms || 2400);
+  }
+  var LINES = [
+    "Araban kharban! 🦁", "Sheru Bhai ka aura hai 😎", "Tadban tadban!",
+    "SANPWA! 🐍", "Golden card lao 💳", "Gop gop dollar! 💵",
+    "Mahal mera, marzi meri 👑", "Chashma kaala, dil sunehra ✨",
+    "Bhai bolne ka, darne ka nahi!", "Aaj toh party pakki 🎉",
+    "Maa ka golden card, mera haq hai 💳", "Showroom poora kharid lunga!",
+    "Aura check karo, phir baat karo 😎", "SANPWA mera dost hai 🐍",
+    "Harsh Bhai ke liye full salaam! 🙌", "I love you so much, beta! ❤️",
+    "Chain chamke, duniya jhuke ✨", "Sheru aaya, mahol banaya 🦁"
+  ];
+  function randomLine() { return LINES[Math.floor(Math.random() * LINES.length)]; }
+
+  /* ---------- aura / level / coins ---------- */
+  var LEVELS = [
+    { at: 0, name: "Naya Sher" }, { at: 50, name: "Gali ka Don" },
+    { at: 130, name: "Aura King" }, { at: 260, name: "Mahal Wala Bhai" },
+    { at: 450, name: "Sheru Bhai Pro" }, { at: 750, name: "Araban Kharban Legend" }
+  ];
+  var curLevel = 0;
+  function addAura(n) {
+    aura += n;
+    var lvl = 0, i;
+    for (i = 0; i < LEVELS.length; i++) if (aura >= LEVELS[i].at) lvl = i;
+    var next = LEVELS[lvl + 1];
+    var pct = next ? ((aura - LEVELS[lvl].at) / (next.at - LEVELS[lvl].at)) * 100 : 100;
+    $("auraFill").style.width = Math.max(4, Math.min(100, pct)) + "%";
+    $("levelName").textContent = LEVELS[lvl].name;
+    if (lvl > curLevel) {
+      curLevel = lvl;
+      var toast = $("levelToast");
+      toast.textContent = "🎉 Level up! Ab Sheru hai: " + LEVELS[lvl].name;
+      toast.classList.add("show");
+      sfx.level(); sparkleBurst(14); confettiBurst(42);
+      setTimeout(function () { toast.classList.remove("show"); }, 2800);
+    }
+  }
+  function addCoins(n) { coins += n; $("coinCount").textContent = coins; }
+
+  /* ---------- udte hue tukde ---------- */
+  function floater(cls, text, xPct, yPct) {
+    var el = document.createElement("div");
+    el.className = "floater " + cls;
+    el.textContent = text;
+    el.style.left = xPct + "%"; el.style.top = yPct + "%";
+    stage.appendChild(el);
+    return el;
+  }
+  function animateEl(el, keyframes, dur, done) {
+    var anim = el.animate(keyframes, { duration: dur, easing: "ease-out", fill: "forwards" });
+    anim.onfinish = function () { el.remove(); if (done) done(); };
+    setTimeout(function () { if (el.parentNode) el.remove(); }, dur + 400);
+  }
+  function sparkleBurst(count) {
+    var i;
+    for (i = 0; i < count; i++) {
+      (function () {
+        var el = floater("spark", "✦", 50, 34);
+        var ang = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 130;
+        animateEl(el, [
+          { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+          { transform: "translate(calc(-50% + " + Math.cos(ang) * dist + "px), calc(-50% + " + Math.sin(ang) * dist + "px)) scale(1.3) rotate(120deg)", opacity: 0 }
+        ], 750 + Math.random() * 450);
+      })();
+    }
+  }
+  function confettiBurst(count) {
+    var colors = ["#ffd34d","#ff5d7a","#7ee2a0","#6ec6ff","#ff9d2e","#e08bff"], i;
+    for (i = 0; i < count; i++) {
+      (function (k) {
+        setTimeout(function () {
+          var el = floater("confettiPiece", "", 3 + Math.random() * 92, -4);
+          el.style.background = colors[k % colors.length];
+          var sway = Math.random() * 120 - 60;
+          animateEl(el, [
+            { transform: "translate(-50%,0) rotate(0deg)", opacity: 1 },
+            { transform: "translate(calc(-50% + " + sway + "px), 62vh) rotate(" + (Math.random()*720-360) + "deg)", opacity: 1, offset: .85 },
+            { transform: "translate(calc(-50% + " + sway + "px), 70vh) rotate(0deg)", opacity: 0 }
+          ], 1900 + Math.random() * 900);
+        }, k * 35);
+      })(i);
+    }
+  }
+  function hearts(count) {
+    var i;
+    for (i = 0; i < count; i++) {
+      (function (k) {
+        setTimeout(function () {
+          var el = floater("heart", "♥", 38 + Math.random() * 24, 40);
+          animateEl(el, [
+            { transform: "translate(-50%,0) scale(.6)", opacity: 0 },
+            { transform: "translate(-50%,-70px) scale(1.15)", opacity: 1, offset: 0.3 },
+            { transform: "translate(calc(-50% + " + (Math.random() * 50 - 25) + "px),-150px) scale(1)", opacity: 0 }
+          ], 1500);
+        }, k * 160);
+      })(i);
+    }
+  }
+
+  function markBusy(ms) { busyUntil = Math.max(busyUntil, Date.now() + ms); }
+  function wakeCheck() {
+    if (sleeping) { say("Zzz… pehle jagao toh sahi 😴"); sfx.snore(); return true; }
+    return false;
+  }
+
+  /* ---------- chhoona ---------- */
+  var glassesUp = false;
+  $("tapHead").addEventListener("pointerdown", function () {
+    audio();
+    if (sleeping) { setSleep(false); return; }
+    glassesUp = !glassesUp;
+    $("glasses").classList.toggle("up", glassesUp);
+    wrap.classList.remove("roar"); void wrap.offsetWidth; wrap.classList.add("roar");
+    sfx.roar();
+    say(glassesUp ? "Dekha? Aankhon mein aura hai! 🔥" : "Chashma wapas, style wapas 😎");
+    addAura(6); markBusy(1600);
+    setTimeout(function () { wrap.classList.remove("roar"); }, 750);
+  });
+  $("tapBelly").addEventListener("pointerdown", function () {
+    audio();
+    if (wakeCheck()) return;
+    wrap.classList.remove("jiggle"); void wrap.offsetWidth; wrap.classList.add("jiggle");
+    sfx.laugh(); hearts(3);
+    say(["Hehehe! Gudgudi ho rahi hai 😂", "Pet mat dabao, khana khaya hai!", "Araban kharban, hasi aa gayi!"][Math.floor(Math.random() * 3)]);
+    addAura(5); markBusy(1500);
+    setTimeout(function () { wrap.classList.remove("jiggle"); }, 600);
+  });
+  $("tapChain").addEventListener("pointerdown", function () {
+    audio();
+    if (wakeCheck()) return;
+    var ch = $("chainGroup");
+    ch.classList.remove("swing"); void ch.getBoundingClientRect(); ch.classList.add("swing");
+    sparkleBurst(10); sfx.coin(0); sfx.coin(0.14);
+    say("Gop gop dollar! 💵✨");
+    addCoins(5); addAura(7); markBusy(1500);
+  });
+
+  /* ---------- khana / chai ---------- */
+  var FOODS = ["🍗", "🍖", "🍔", "🍕", "🍩"];
+  function feed(emoji, lines, sound, auraGain) {
+    if (wakeCheck()) return;
+    audio();
+    var el = floater("foodFly", emoji, 12, 62);
+    animateEl(el, [
+      { left: "12%", top: "62%", transform: "translate(-50%,-50%) scale(.7) rotate(-14deg)", opacity: 1 },
+      { left: "46%", top: "30%", transform: "translate(-50%,-50%) scale(1.05) rotate(10deg)", opacity: 1, offset: 0.75 },
+      { left: "50%", top: "36%", transform: "translate(-50%,-50%) scale(.25)", opacity: 0 }
+    ], 780, function () {
+      wrap.classList.add("eating"); sound();
+      say(lines[Math.floor(Math.random() * lines.length)], 2600);
+      hearts(2); addAura(auraGain); markBusy(2200);
+      setTimeout(function () { wrap.classList.remove("eating"); }, 1300);
+    });
+  }
+  $("btnFood").addEventListener("click", function () {
+    feed(FOODS[Math.floor(Math.random() * FOODS.length)],
+      ["Mmm! Sheru ko khana pasand hai 😋", "Aur lao, pet abhi khaali hai!", "Tadban tadban, swad aa gaya!"],
+      sfx.munch, 9);
+  });
+  $("btnChai").addEventListener("click", function () {
+    feed("☕",
+      ["Chai bina chain kahan ☕", "Kadak chai, kadak aura!", "Ek chai aur, phir araban kharban!"],
+      sfx.slurp, 8);
+  });
+
+  /* ---------- nachna ---------- */
+  var danceTimer = null, danceStep = 0;
+  function setDance(on) {
+    dancing = on;
+    wrap.classList.toggle("dancing", on);
+    $("btnDance").classList.toggle("active", on);
+    if (on) {
+      say("DJ Sheru in the house! 🕺🎵", 2000);
+      danceStep = 0;
+      danceTimer = setInterval(function () {
+        sfx.beat(danceStep++);
+        if (danceStep % 4 === 0) {
+          var el = floater("note", Math.random() > 0.5 ? "♪" : "♫", 30 + Math.random() * 40, 30);
+          animateEl(el, [
+            { transform: "translate(-50%,0)", opacity: 0 },
+            { transform: "translate(-50%,-60px)", opacity: 1, offset: 0.3 },
+            { transform: "translate(-50%,-130px) rotate(16deg)", opacity: 0 }
+          ], 1300);
+        }
+        if (danceStep % 16 === 0) addAura(4);
+      }, 420);
+    } else {
+      clearInterval(danceTimer); danceTimer = null;
+    }
+  }
+  $("btnDance").addEventListener("click", function () {
+    audio();
+    if (!dancing && wakeCheck()) return;
+    setDance(!dancing);
+    if (dancing) markBusy(3000);
+  });
+
+  /* ---------- paisa ---------- */
+  $("btnMoney").addEventListener("click", function () {
+    audio();
+    if (wakeCheck()) return;
+    say("Paisa barsao, aura badhao! 💸", 2600);
+    var total = 0, i;
+    for (i = 0; i < 22; i++) {
+      (function (k) {
+        setTimeout(function () {
+          var isBill = Math.random() > 0.45;
+          var el = floater(isBill ? "bill" : "coinFly", isBill ? "$ 100" : "$", 4 + Math.random() * 88, -6);
+          var sway = Math.random() * 90 - 45;
+          animateEl(el, [
+            { transform: "translate(-50%,0) rotate(0deg)", opacity: 1 },
+            { transform: "translate(calc(-50% + " + sway + "px), 58vh) rotate(" + (Math.random() * 340 - 170) + "deg)", opacity: 1, offset: 0.85 },
+            { transform: "translate(calc(-50% + " + sway + "px), 66vh) rotate(0deg)", opacity: 0 }
+          ], 1700 + Math.random() * 700);
+          if (k % 3 === 0) sfx.coin(0);
+          total += isBill ? 100 : 10;
+          addCoins(isBill ? 100 : 10);
+        }, k * 90);
+      })(i);
+    }
+    addAura(12); markBusy(3000);
+  });
+
+  /* ---------- photo ---------- */
+  $("btnPhoto").addEventListener("click", function () {
+    audio();
+    if (wakeCheck()) return;
+    wrap.classList.add("pose");
+    say("Pose ready… cheese! 📸", 2200);
+    setTimeout(function () {
+      var f = $("flash");
+      f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+      sfx.shutter(); sparkleBurst(8);
+      say("Kya photo aayi hai, full aura! 😎✨", 2600);
+      addAura(8);
+    }, 650);
+    setTimeout(function () { wrap.classList.remove("pose"); }, 1900);
+    markBusy(2600);
+  });
+
+  /* ---------- sona ---------- */
+  var zzzTimer = null;
+  function setSleep(on) {
+    sleeping = on;
+    stage.classList.toggle("sleeping", on);
+    $("sleepLabel").textContent = on ? "Jagao" : "Sulao";
+    $("btnSleep").classList.toggle("active", on);
+    if (on) {
+      if (dancing) setDance(false);
+      if (typeof stopListening === "function") stopListening(false);
+      say("Shubh raatri… araban kharban 😴", 2600);
+      sfx.snore();
+      zzzTimer = setInterval(function () {
+        var el = floater("zzz", "Z", 62, 22);
+        animateEl(el, [
+          { transform: "translate(-50%,0) scale(.7)", opacity: 0 },
+          { transform: "translate(-30%,-55px) scale(1.1)", opacity: 1, offset: 0.35 },
+          { transform: "translate(10%,-120px) scale(1.5)", opacity: 0 }
+        ], 2200);
+        if (Math.random() > 0.5) sfx.snore();
+      }, 1100);
+    } else {
+      clearInterval(zzzTimer); zzzTimer = null;
+      sfx.pop(); sparkleBurst(8);
+      say("Uth gaya Sheru Bhai! ☀️ Aura full charge!", 2600);
+      addAura(6);
+    }
+    markBusy(2000);
+  }
+  $("btnSleep").addEventListener("click", function () { audio(); setSleep(!sleeping); });
+
+  /* ---------- mute ---------- */
+  $("muteBtn").addEventListener("click", function () {
+    muted = !muted;
+    this.textContent = muted ? "🔇" : "🔊";
+    if (master) master.gain.value = muted ? 0 : 0.9;
+    if (muted && window.speechSynthesis) speechSynthesis.cancel();
+  });
+
+  /* ---------- likh ke bulwana ---------- */
+  $("typeToggle").addEventListener("click", function () {
+    var p = $("typePanel");
+    p.classList.toggle("open");
+    if (p.classList.contains("open")) $("typeInput").focus();
+  });
+  function speakText(text) {
+    text = (text || "").trim();
+    if (!text) { say("Kuch likho toh sahi! ✍️"); return; }
+    if (wakeCheck()) return;
+    if (typeof pauseListeningFor === "function") pauseListeningFor(Math.max(2200, text.length * 120));
+    say(text, Math.max(2200, text.length * 95));
+    wrap.classList.add("talking");
+    addAura(8); markBusy(3000);
+    if (!muted && window.speechSynthesis) {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "hi-IN"; u.pitch = 1.85; u.rate = 1.04;
+      var voices = speechSynthesis.getVoices() || [];
+      var hindi = voices.filter(function (v) { return /^hi/i.test(v.lang); })[0];
+      if (hindi) u.voice = hindi;
+      u.onend = u.onerror = function () { wrap.classList.remove("talking"); };
+      speechSynthesis.speak(u);
+      setTimeout(function () { wrap.classList.remove("talking"); }, Math.max(2500, text.length * 130));
+    } else {
+      setTimeout(function () { wrap.classList.remove("talking"); }, 1800);
+    }
+  }
+  $("sayBtn").addEventListener("click", function () { speakText($("typeInput").value); });
+  $("typeInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") speakText(this.value);
+  });
+
+
+  /* ---------- kapde / jagah / dialogue ---------- */
+  var OUTFITS = [
+    { name: "Kaala suit", s1: "#3a3f4a", s2: "#14161c", shirt: "#fffdf4", line: "Kaala suit, kaala chashma — full don! 😎" },
+    { name: "Safed suit", s1: "#ffffff", s2: "#cfc4ab", shirt: "#2b1a0e", line: "Safed suit mein Sheru, mahal ka raja! 👑" },
+    { name: "Sunehra suit", s1: "#ffd34d", s2: "#b97e0a", shirt: "#fffdf4", line: "Sunehra suit! Gop gop dollar wala look ✨" },
+    { name: "Laal suit", s1: "#e0455a", s2: "#7e1226", shirt: "#fff3d6", line: "Laal suit, dil bhi laal — party ready! 🎉" }
+  ];
+  var outfitIdx = 0;
+  $("btnOutfit").addEventListener("click", function () {
+    audio(); if (wakeCheck()) return;
+    outfitIdx = (outfitIdx + 1) % OUTFITS.length;
+    var o = OUTFITS[outfitIdx];
+    $("suitStop1").setAttribute("stop-color", o.s1);
+    $("suitStop2").setAttribute("stop-color", o.s2);
+    $("shirtPath").setAttribute("fill", o.shirt);
+    var ch = $("chainGroup");
+    ch.classList.remove("swing"); void ch.getBoundingClientRect(); ch.classList.add("swing");
+    sparkleBurst(12); sfx.pop(); sfx.coin(0.1);
+    say(o.line, 2600); addAura(6); markBusy(1800);
+  });
+  var BGS = [
+    { id: "mahal", line: "Mahal wapas! Ghar jaisa sukoon 🏰" },
+    { id: "stage", line: "Stage show shuru! Lights, camera, Sheru! 🎤✨" },
+    { id: "gaadi", line: "Shaam ki sair, gaadi ready hai 🚗🌇" }
+  ];
+  var bgIdx = 0;
+  stage.dataset.bg = "mahal";
+  $("btnBg").addEventListener("click", function () {
+    audio(); if (wakeCheck()) return;
+    bgIdx = (bgIdx + 1) % BGS.length;
+    stage.dataset.bg = BGS[bgIdx].id;
+    sparkleBurst(10); sfx.pop();
+    say(BGS[bgIdx].line, 2600); addAura(6); markBusy(1800);
+  });
+  var DIALOGUES = [
+    "Araban kharban, tadban tadban!",
+    "Main hoon Sheru Bhai, mahal mera, marzi meri!",
+    "Gop gop dollar, chain chamke, duniya jhuke!",
+    "Maa, golden card do, showroom kharidna hai!",
+    "SANPWA mera dost hai, usse panga nahi lene ka!",
+    "Chashma kaala, dil sunehra, aura hamesha full!",
+    "Harsh Bhai ke liye, Sheru hamesha ready hai!",
+    "I love you so much, beta!"
+  ];
+  $("btnDialogue").addEventListener("click", function () {
+    audio(); if (wakeCheck()) return;
+    speakText(DIALOGUES[Math.floor(Math.random() * DIALOGUES.length)]);
+    hearts(2);
+  });
+
+  /* ---------- mic: EK BAAR dabao, Sheru sunta-dohrayega ---------- */
+  var micBtn = $("micBtn"), micLabel = $("micLabel");
+  var levelWrap = $("levelWrap"), listenText = $("listenText");
+  var meterBars = levelWrap.querySelectorAll("#levelMeter span");
+  var listening = false;           /* ek baar dabane ke baad chalta rehta hai */
+  var phase = "idle";              /* idle | asking | listening | recording | speaking */
+  var micStream = null, analyser = null, vadTimer = null;
+  var recorder = null, chunks = [], utterStart = 0, lastLoud = 0;
+  var vadIgnoreUntil = 0, discardUtterance = false;
+  var currentSrc = null, currentAudio = null;
+  var HINT_IDLE = "🎤 Ek baar dabao, phir bas bolte jao!";
+  var HINT_LIVE = "🔴 Sheru sun raha hai — bas bolte jao!";
+
+  function setMicUI() {
+    micBtn.classList.toggle("listening", listening && phase !== "speaking");
+    micBtn.classList.toggle("speaking", listening && phase === "speaking");
+    levelWrap.classList.toggle("show", listening || phase === "asking");
+    wrap.classList.toggle("hearing", phase === "recording");
+    if (!listening && phase !== "asking") {
+      micLabel.textContent = "Ek baar dabao — Sheru sunta rahega!";
+      $("hint").textContent = HINT_IDLE;
+    } else if (phase === "asking") {
+      micLabel.textContent = "Mic ki ijazat do… 🎤";
+      listenText.textContent = "Mic ki ijazat do, phir bas bolte jao 🎤";
+    } else if (phase === "recording") {
+      micLabel.textContent = "Sun liya… bolte raho! (band karne ko dabao)";
+      listenText.textContent = "Bolte raho… chup hoge toh Sheru dohrayega 🦁";
+      $("hint").textContent = HINT_LIVE;
+    } else if (phase === "speaking") {
+      micLabel.textContent = "Sheru bol raha hai… 🦁 (band karne ko dabao)";
+      listenText.textContent = "Sheru dohra raha hai, phir khud sunega 👂";
+      $("hint").textContent = HINT_LIVE;
+    } else {
+      micLabel.textContent = "🔴 Sheru sun raha hai… band karne ko dabao";
+      listenText.textContent = "Sheru sun raha hai, bolo babu 👂";
+      $("hint").textContent = HINT_LIVE;
+    }
+  }
+  function setMeter(level) {
+    var i;
+    for (i = 0; i < meterBars.length; i++) {
+      var on = level > (i + 1) / (meterBars.length + 1);
+      meterBars[i].style.transform = "scaleY(" + (on ? 0.35 + level * 0.65 : 0.14) + ")";
+      meterBars[i].style.background = i > 4 ? "#ff7a6b" : "#ffd34d";
+    }
+  }
+  function micFallback(msg) {
+    listening = false; phase = "idle";
+    setMeter(0); setMicUI();
+    $("typePanel").classList.add("open");
+    say(msg, 3800);
+  }
+  /* Sheru ki apni awaaz mic mein na ghuse, isliye kuch der sunna roko */
+  function pauseListeningFor(ms) {
+    vadIgnoreUntil = Math.max(vadIgnoreUntil, Date.now() + ms);
+    if (phase === "recording") cancelUtterance();
+  }
+  function cancelUtterance() {
+    discardUtterance = true;
+    if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch (e) {} }
+    if (listening) { phase = "listening"; setMicUI(); }
+  }
+  function resumeListening(note) {
+    if (!listening) { phase = "idle"; setMicUI(); return; }
+    phase = "listening";
+    vadIgnoreUntil = Date.now() + 420; /* goonj khatm hone do */
+    setMeter(0); setMicUI();
+    if (note) say(note, 1800);
+  }
+  function playRecording(blob) {
+    var ac = audio();
+    phase = "speaking"; setMicUI();
+    wrap.classList.add("talking");
+    say("Sheru bol raha hai… 🦁🎤", 2200);
+    var finished = false;
+    function done() {
+      if (finished) return; finished = true;
+      currentSrc = null; currentAudio = null;
+      wrap.classList.remove("talking");
+      addAura(12); markBusy(1200);
+      resumeListening(listening ? "Phir bolo, sun raha hoon 👂" : null);
+    }
+    if (ac && blob.arrayBuffer) {
+      if (ac.state === "suspended") ac.resume();
+      blob.arrayBuffer().then(function (buf) { return ac.decodeAudioData(buf); }).then(function (decoded) {
+        if (!listening && phase !== "speaking") { done(); return; }
+        var src = ac.createBufferSource();
+        src.buffer = decoded;
+        src.playbackRate.value = 1.55; /* funny unchi awaaz */
+        var g = ac.createGain(); g.gain.value = muted ? 0 : 1;
+        src.connect(g); g.connect(ac.destination);
+        currentSrc = src;
+        src.onended = done;
+        src.start();
+        setTimeout(done, (decoded.duration / 1.55) * 1000 + 700);
+      }).catch(function () { playViaElement(blob, done); });
+    } else {
+      playViaElement(blob, done);
+    }
+  }
+  function playViaElement(blob, done) {
+    var url = URL.createObjectURL(blob);
+    var a = new Audio(url);
+    currentAudio = a;
+    a.playbackRate = 1.55;
+    if ("preservesPitch" in a) a.preservesPitch = false;
+    if ("webkitPreservesPitch" in a) a.webkitPreservesPitch = false;
+    a.muted = muted;
+    a.onended = a.onerror = function () { URL.revokeObjectURL(url); done(); };
+    a.play().catch(function () { done(); });
+  }
+  function startUtterance() {
+    chunks = []; discardUtterance = false;
+    try { recorder = new MediaRecorder(micStream); }
+    catch (e) { vadIgnoreUntil = Date.now() + 1500; return; }
+    recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = function () {
+      var blob = new Blob(chunks, { type: (recorder && recorder.mimeType) || "audio/webm" });
+      var dur = Date.now() - utterStart;
+      if (discardUtterance || !listening) return;
+      if (dur < 380 || blob.size < 900) { resumeListening("Kuch suna nahi… phir bolo! 🎤"); return; }
+      playRecording(blob);
+    };
+    try { recorder.start(120); } catch (e) { vadIgnoreUntil = Date.now() + 1500; return; }
+    utterStart = Date.now(); lastLoud = Date.now();
+    phase = "recording"; setMicUI();
+  }
+  function finishUtterance() {
+    phase = "speaking"; setMicUI();
+    listenText.textContent = "Sheru soch raha hai… 🤔";
+    if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch (e) { resumeListening(null); } }
+    else resumeListening(null);
+  }
+  function vadTick() {
+    if (!analyser || !listening) return;
+    var data = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(data);
+    var sum = 0, i;
+    for (i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+    var rms = Math.sqrt(sum / data.length);
+    setMeter(phase === "speaking" ? 0 : Math.min(1, rms * 7));
+    if (phase === "speaking" || dancing || sleeping) return; /* apni awaaz nahi sunni */
+    var now = Date.now();
+    if (phase === "listening") {
+      if (now < vadIgnoreUntil) return;
+      if (rms > 0.034) startUtterance();
+    } else if (phase === "recording") {
+      if (rms > 0.028) lastLoud = now;
+      if ((now - lastLoud > 950 && now - utterStart > 420) || now - utterStart > 9000) finishUtterance();
+    }
+  }
+  function startListening() {
+    if (sleeping) { say("Zzz… pehle jagao toh sahi 😴"); sfx.snore(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      micFallback("Mic nahi mila 😅 Neeche likh ke bulwao!");
+      return;
+    }
+    phase = "asking"; setMicUI();
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    }).then(function (stream) {
+      micStream = stream;
+      var ac = audio();
+      if (ac) {
+        if (ac.state === "suspended") ac.resume();
+        try {
+          var srcNode = ac.createMediaStreamSource(stream);
+          analyser = ac.createAnalyser(); analyser.fftSize = 512;
+          srcNode.connect(analyser); /* sirf sunna hai, speaker par nahi bhejna */
+        } catch (e) { analyser = null; }
+      }
+      listening = true; phase = "listening";
+      vadIgnoreUntil = Date.now() + 500;
+      clearInterval(vadTimer);
+      vadTimer = setInterval(vadTick, 80);
+      setMicUI();
+      sfx.pop();
+      say("Sheru sun raha hai, bolo babu 👂 Bas bolte jao!", 3200);
+      hearts(2);
+    }).catch(function () {
+      micFallback("Mic band hai 😅 Koi baat nahi, likh ke bulwao!");
+    });
+  }
+  function stopListening(showMsg) {
+    var was = listening || phase === "asking";
+    listening = false; phase = "idle";
+    clearInterval(vadTimer); vadTimer = null;
+    discardUtterance = true;
+    if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch (e) {} }
+    if (currentSrc) { try { currentSrc.stop(); } catch (e) {} currentSrc = null; }
+    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
+    if (micStream) { micStream.getTracks().forEach(function (t) { t.stop(); }); micStream = null; }
+    analyser = null;
+    wrap.classList.remove("talking");
+    setMeter(0); setMicUI();
+    if (showMsg && was) say("Suno band kar diya 👍 Phir dabana jab bolna ho!", 2800);
+  }
+  micBtn.addEventListener("click", function () {
+    audio(); /* iPhone par tap se hi awaaz khulti hai */
+    if (listening || phase === "asking") stopListening(true);
+    else startListening();
+  });
+  /* button dabane ki awaaz Sheru apni baat na samajh le */
+  $("btnGrid").addEventListener("click", function () { pauseListeningFor(1100); });
+  ["tapHead", "tapBelly", "tapChain"].forEach(function (id) {
+    $(id).addEventListener("pointerdown", function () { pauseListeningFor(1100); });
+  });
+
+  /* ---------- khaali baithe Sheru ki baatein + kaan hilna ---------- */
+  setInterval(function () {
+    if (sleeping || dancing || listening) return;
+    if (Date.now() < busyUntil) return;
+    if (Math.random() > 0.45) say(randomLine(), 2400);
+  }, 9000);
+  setInterval(function () {
+    var ear = Math.random() > 0.5 ? $("earL") : $("earR");
+    ear.classList.remove("twitch"); void ear.getBoundingClientRect(); ear.classList.add("twitch");
+  }, 3800);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (listening) stopListening(false);
+      if (AC && AC.state === "running") AC.suspend();
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      wrap.classList.remove("talking");
+    }
+  });
+
+  /* ---------- shuruaat ---------- */
+  addAura(0);
+  setTimeout(function () { say("Sheru Bhai! 🦁 Mic dabao, bolte jao!", 3400); }, 500);
+})();
+</script>
+</body>
+</html>

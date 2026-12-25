@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mandir Daud — Mandir Runner</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#1a0b2e;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none}
+#wrap{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.pill{background:rgba(20,8,40,.65);border:1.5px solid rgba(255,190,80,.7);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;backdrop-filter:blur(4px)}
+.pill small{display:block;font-size:10px;color:#ffd98a;font-weight:700;letter-spacing:.06em}
+.btns{display:flex;gap:8px;pointer-events:auto}
+button{font-family:inherit;cursor:pointer;border:none}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(20,8,40,.7);border:1.5px solid rgba(255,190,80,.7);color:#fff;font-size:19px}
+#turnWarn{position:absolute;top:17%;left:0;right:0;text-align:center;font-size:clamp(26px,7vw,46px);font-weight:900;color:#ffe27a;text-shadow:0 3px 0 #8a3b00,0 6px 18px rgba(0,0,0,.6);z-index:6;pointer-events:none;display:none}
+#msg{position:absolute;top:27%;left:0;right:0;text-align:center;font-size:clamp(16px,4.5vw,24px);font-weight:800;color:#fff;text-shadow:0 2px 10px #000;z-index:6;pointer-events:none}
+#controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;justify-content:space-between;padding:0 14px;z-index:5}
+.ctl{width:64px;height:64px;border-radius:50%;background:rgba(255,150,40,.28);border:2px solid rgba(255,200,110,.85);color:#fff;font-size:26px;font-weight:900}
+.ctl:active{background:rgba(255,150,40,.6)}
+.ctlgrp{display:flex;gap:10px}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,rgba(90,30,120,.55),rgba(10,4,26,.88));z-index:10}
+.overlay h1{font-size:clamp(38px,10vw,64px);margin:0;color:#ffc94d;text-shadow:0 4px 0 #8a3b00,0 8px 26px rgba(0,0,0,.7);letter-spacing:.02em}
+.overlay h2{font-size:clamp(28px,8vw,44px);margin:0;color:#ffc94d}
+.overlay p{max-width:460px;line-height:1.55;font-size:16px;color:#ffe9c4}
+.bigbtn{background:linear-gradient(180deg,#ffb03a,#f07300);color:#fff;font-size:21px;font-weight:900;padding:15px 42px;border-radius:999px;box-shadow:0 6px 0 #9a4a00,0 12px 26px rgba(0,0,0,.5);margin-top:10px}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #9a4a00}
+.hidden{display:none!important}
+.kbd{background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;font-weight:800}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="pill"><small>SCORE</small><span id="score">0</span></div>
+  <div class="pill"><small>🪙 SIKKE</small><span id="coins">0</span></div>
+  <div class="pill"><small>DIL</small><span id="hearts">❤️❤️❤️</span></div>
+  <div class="btns"><button class="iconbtn" id="muteBtn" aria-label="Awaaz band/chalu">🔊</button><button class="iconbtn" id="pauseBtn" aria-label="Ruko">⏸️</button></div>
+</div>
+<div id="turnWarn"></div><div id="msg"></div>
+<div id="controls">
+  <div class="ctlgrp"><button class="ctl" id="btnL">◀</button><button class="ctl" id="btnR">▶</button></div>
+  <div class="ctlgrp"><button class="ctl" id="btnD">▼</button><button class="ctl" id="btnU">▲</button></div>
+</div>
+<div class="overlay" id="startScr">
+  <div style="font-size:52px">🛕</div><h1>MANDIR DAUD</h1>
+  <p>Mandir ke raaste par daudo! Peeche <b>murti rakshak</b> pada hai — takkar khayi toh woh paas aa jayega, 3 takkar aur pakde gaye!<br><br>
+  👉 Swipe / <span class="kbd">◀ ▶</span> lane badlo<br>
+  ⬆️ Swipe up / <span class="kbd">▲</span> kudo &nbsp;·&nbsp; ⬇️ Swipe down / <span class="kbd">▼</span> jhuko<br>
+  🪙 Sikke looto, aur <b>mod (turn)</b> aaye toh teer ki taraf swipe karo!<br>
+  <span id="bestStart"></span></p>
+  <button class="bigbtn" id="startBtn">🏃 DAUD SHURU KARO</button>
+</div>
+<div class="overlay hidden" id="overScr">
+  <div style="font-size:52px">🗿</div><h2>PAKDE GAYE!</h2>
+  <p id="overText"></p>
+  <button class="bigbtn" id="againBtn">🔁 PHIR SE DAUDO</button>
+</div>
+<div class="overlay hidden" id="pauseScr">
+  <h2>⏸️ RUKA HUA HAI</h2><p>Saans le lo, rakshak bhi ruk gaya hai.</p>
+  <button class="bigbtn" id="resumeBtn">▶️ WAPAS DAUDO</button>
+</div>
+</div>
+<script>
+"use strict";
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,1.6);W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);resize();
+// ---------- audio ----------
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,v,slide){if(muted||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+const sCoin=()=>{tone(990,.09,'sine',.14);setTimeout(()=>tone(1320,.14,'sine',.14),60);};
+const sJump=()=>tone(320,.22,'sine',.14,420), sSlide=()=>tone(500,.2,'sine',.1,-300),
+sCrash=()=>{tone(140,.35,'sawtooth',.2,-80);tone(70,.4,'square',.14,-30);},
+sTurn=()=>{tone(523,.12,'triangle',.16);setTimeout(()=>tone(784,.18,'triangle',.16),90);},
+sBell=()=>{tone(1568,.5,'sine',.1);tone(2093,.4,'sine',.06);};
+// ---------- state ----------
+let best=0;try{best=+sessionStorage.getItem('mandirBest')||0;}catch(e){}
+const G={state:'menu',score:0,coins:0,hearts:3,dist:0,speed:26,lane:0,laneX:0,jumpY:0,vy:0,slide:0,invuln:0,guard:0.25,shake:0,turnAnim:0,turnDir:0,bend:0,time:0};
+let obstacles=[],coinArr=[],spawnT=1.2,turnTimer=14,turnPending=0,turnWindow=0,msgT=0,runPhase=0;
+const $=id=>document.getElementById(id);
+function showMsg(t,sec){$('msg').textContent=t;msgT=sec||1.6;}
+function reset(){G.score=0;G.coins=0;G.hearts=3;G.dist=0;G.speed=26;G.lane=0;G.laneX=0;G.jumpY=0;G.vy=0;G.slide=0;G.invuln=0;G.guard=.25;G.shake=0;G.bend=0;obstacles=[];coinArr=[];spawnT=1.4;turnTimer=13+Math.random()*6;turnPending=0;turnWindow=0;$('turnWarn').style.display='none';hud();}
+function hud(){$('score').textContent=Math.floor(G.score);$('coins').textContent=G.coins;$('hearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🖤'.repeat(Math.max(0,3-G.hearts));}
+function startGame(){audio();reset();G.state='play';$('startScr').classList.add('hidden');$('overScr').classList.add('hidden');$('pauseScr').classList.add('hidden');sBell();showMsg('Daudo! Rakshak peeche hai! 🏃',1.8);}
+function gameOver(){G.state='over';sCrash();const sc=Math.floor(G.score);if(sc>best){best=sc;try{sessionStorage.setItem('mandirBest',best);}catch(e){}}
+$('overText').innerHTML='Rakshak ne pakad liya! 🗿<br>Score: <b>'+sc+'</b> · Sikke: <b>'+G.coins+' 🪙</b> · Doori: <b>'+Math.floor(G.dist)+'m</b><br>Session best: <b>'+best+'</b>'+(sc>=best&&sc>0?' 🏆 Naya record!':'');
+$('overScr').classList.remove('hidden');}
+function pauseGame(on){if(on&&G.state==='play'){G.state='pause';$('pauseScr').classList.remove('hidden');$('pauseBtn').textContent='▶️';}
+else if(!on&&G.state==='pause'){G.state='play';$('pauseScr').classList.add('hidden');$('pauseBtn').textContent='⏸️';audio();}}
+// ---------- input ----------
+function doLeft(){if(G.state!=='play')return;if(turnPending){resolveTurn(-1);return;}G.lane=Math.max(-1,G.lane-1);}
+function doRight(){if(G.state!=='play')return;if(turnPending){resolveTurn(1);return;}G.lane=Math.min(1,G.lane+1);}
+function doJump(){if(G.state!=='play')return;if(G.jumpY<=0){G.vy=8.6;G.slide=0;sJump();}}
+function doSlide(){if(G.state!=='play')return;if(G.jumpY>0)G.vy=-14;G.slide=.65;sSlide();}
+function resolveTurn(dir){if(dir===turnPending){G.score+=150;G.turnAnim=1;G.turnDir=dir;sTurn();sBell();showMsg(dir<0?'⬅️ Sahi mod! +150':'➡️ Sahi mod! +150',1.4);}
+else{hit('Galat mod! Rakshak paas aaya! 😱');}
+turnPending=0;turnWindow=0;$('turnWarn').style.display='none';turnTimer=15+Math.random()*8;}
+function hit(why){if(G.invuln>0)return;G.hearts--;G.invuln=1.6;G.shake=.5;G.guard=Math.min(1,G.guard+.38);sCrash();hud();showMsg(why,1.8);if(G.hearts<=0){G.guard=1;setTimeout(gameOver,450);G.state='dying';}}
+let tx=0,ty=0;
+window.addEventListener('touchstart',e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+window.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+if(Math.abs(dx)>Math.abs(dy))(dx>0?doRight:doLeft)();else(dy<0?doJump:doSlide)();},{passive:true});
+window.addEventListener('keydown',e=>{const k=e.key;
+if(k==='ArrowLeft'||k==='a'||k==='A')doLeft();else if(k==='ArrowRight'||k==='d'||k==='D')doRight();
+else if(k==='ArrowUp'||k==='w'||k==='W'||k===' '){e.preventDefault();if(G.state==='menu'||G.state==='over')startGame();else doJump();}
+else if(k==='ArrowDown'||k==='s'||k==='S')doSlide();
+else if(k==='p'||k==='P'||k==='Escape')pauseGame(G.state==='play');
+else if(k==='m'||k==='M')toggleMute();});
+function bindBtn(id,fn){const el=$(id);el.addEventListener('touchstart',e=>{e.preventDefault();fn();},{passive:false});el.addEventListener('mousedown',e=>{e.preventDefault();fn();});}
+bindBtn('btnL',doLeft);bindBtn('btnR',doRight);bindBtn('btnU',doJump);bindBtn('btnD',doSlide);
+$('startBtn').onclick=startGame;$('againBtn').onclick=startGame;
+$('resumeBtn').onclick=()=>pauseGame(false);
+$('pauseBtn').onclick=()=>pauseGame(G.state==='play');
+function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';}
+$('muteBtn').onclick=()=>{audio();toggleMute();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame(true);});
+// ---------- spawning ----------
+function spawn(){const r=Math.random();
+if(r<.34){const lane=[-1,0,1][Math.floor(Math.random()*3)];for(let i=0;i<5;i++)coinArr.push({lane,z:95+i*4,taken:false});return;}
+const types=['low','high','block'];const type=types[Math.floor(Math.random()*3)];
+const lanes=[-1,0,1].sort(()=>Math.random()-.5);
+const n=(G.speed>40&&Math.random()<.45)?2:1; // kabhi 2 lane band, ek hamesha khuli
+for(let i=0;i<n;i++)obstacles.push({lane:lanes[i],z:100,type:types[Math.floor(Math.random()*3)],hitDone:false});
+if(Math.random()<.5){const free=lanes[n];for(let i=0;i<4;i++)coinArr.push({lane:free,z:96+i*4,taken:false});}}
+// ---------- update ----------
+function update(dt){G.time+=dt;if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent='';}
+if(G.state!=='play'&&G.state!=='dying')return;
+G.speed=Math.min(58,26+G.dist*.012);G.dist+=G.speed*dt*.55;G.score+=G.speed*dt*1.4;
+runPhase+=dt*G.speed*.32;
+G.laneX+=(G.lane-G.laneX)*Math.min(1,dt*11);
+if(G.jumpY>0||G.vy>0){G.jumpY+=G.vy*dt;G.vy-=24*dt;if(G.jumpY<=0){G.jumpY=0;G.vy=0;}}
+if(G.slide>0)G.slide-=dt;if(G.invuln>0)G.invuln-=dt;if(G.shake>0)G.shake-=dt;
+G.guard=Math.max(.22,G.guard-dt*.022); // samay ke saath rakshak peeche
+if(G.turnAnim>0){G.turnAnim-=dt*1.4;G.bend=Math.sin(Math.max(0,G.turnAnim)*Math.PI)*G.turnDir;}else G.bend*=.9;
+// turn junction
+if(!turnPending){turnTimer-=dt;if(turnTimer<=0){turnPending=Math.random()<.5?-1:1;turnWindow=2.6;
+$('turnWarn').textContent=turnPending<0?'⬅️ BAAYEIN MODO!':'➡️ DAAYEIN MODO!';$('turnWarn').style.display='block';sBell();}}
+else{turnWindow-=dt;if(turnWindow<=0)resolveTurn(0);}
+spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.75,2.1-G.speed*.02)*(0.85+Math.random()*.5);}
+for(const o of obstacles){o.z-=G.speed*dt;
+if(!o.hitDone&&o.z<3.2&&o.z>-2&&Math.abs(G.laneX-o.lane)<.55){
+let crash=false;
+if(o.type==='low'&&G.jumpY<.75)crash=true;
+if(o.type==='high'&&G.slide<=0&&G.jumpY<1.9)crash=true;
+if(o.type==='block'&&G.jumpY<2.4)crash=true;
+if(crash){o.hitDone=true;hit(o.type==='low'?'Thokar lagi! Koodna tha! 🪨':o.type==='high'?'Sar takraya! Jhukna tha! 🪵':'Deewar se takkar! 🧱');}
+else if(o.z<0)o.hitDone=true;}}
+obstacles=obstacles.filter(o=>o.z>-6);
+for(const c of coinArr){c.z-=G.speed*dt;
+if(!c.taken&&c.z<3&&c.z>-2&&Math.abs(G.laneX-c.lane)<.6&&G.jumpY<1.8){c.taken=true;G.coins++;G.score+=25;sCoin();}}
+coinArr=coinArr.filter(c=>c.z>-6&&!c.taken);
+hud();}
+// ---------- drawing ----------
+function proj(lane,z){const horizon=H*.34;const t=1/(1+z*.055); // 1 paas, 0 door
+const y=horizon+(H*.97-horizon)*Math.pow(t,1.35);
+const roadHalf=W*.46*Math.pow(t,.9)+8;
+const bendX=G.bend*W*.34*(1-t)*(1-t);
+return{x:W/2+bendX+lane*roadHalf*.62,y:y,s:t,roadHalf:roadHalf};}
+function draw(){ctx.clearRect(0,0,W,H);
+const shx=G.shake>0?(Math.random()-.5)*16*G.shake:0,shy=G.shake>0?(Math.random()-.5)*12*G.shake:0;
+ctx.save();ctx.translate(shx,shy);
+// aasmaan
+const sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#2b1055');sky.addColorStop(.55,'#7b2d8b');sky.addColorStop(1,'#ff8c42');
+ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H*.6);
+// suraj + mandir shikhhar door
+ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(W/2+G.bend*W*.2,H*.30,Math.min(W,H)*.075,0,7);ctx.fill();
+ctx.fillStyle='rgba(60,20,80,.85)';
+const cx=W/2+G.bend*W*.25,base=H*.36;
+for(const[off,hh,ww]of[[-.30,.16,.13],[-.16,.24,.15],[0,.34,.19],[.16,.24,.15],[.30,.16,.13]]){
+const x=cx+off*W,h=hh*H,w=ww*W;ctx.beginPath();ctx.moveTo(x-w/2,base);ctx.lineTo(x-w*.28,base-h*.55);ctx.lineTo(x-w*.12,base-h*.8);ctx.lineTo(x,base-h);ctx.lineTo(x+w*.12,base-h*.8);ctx.lineTo(x+w*.28,base-h*.55);ctx.lineTo(x+w/2,base);ctx.closePath();ctx.fill();
+ctx.fillStyle='#ffb03a';ctx.beginPath();ctx.arc(x,base-h-4,3.5,0,7);ctx.fill();ctx.fillStyle='rgba(60,20,80,.85)';}
+// zameen
+ctx.fillStyle='#3a1c4d';ctx.fillRect(-20,H*.36,W+40,H*.66);
+// raasta (segments)
+const segLen=8,off=(G.dist*2.2)%(segLen*2);
+for(let z=104;z>-8;z-=segLen){const zz=z-((G.dist*2.2)%segLen);const a=proj(0,zz),b=proj(0,zz+segLen);
+const idx=Math.floor((G.dist*2.2+zz)/segLen);
+ctx.fillStyle=idx%2?'#8a5a3b':'#9c6a44';
+ctx.beginPath();ctx.moveTo(a.x-a.roadHalf,a.y);ctx.lineTo(a.x+a.roadHalf,a.y);ctx.lineTo(b.x+b.roadHalf,b.y);ctx.lineTo(b.x-b.roadHalf,b.y);ctx.closePath();ctx.fill();
+// lane rekhaayein
+ctx.strokeStyle='rgba(255,220,150,.55)';ctx.lineWidth=Math.max(1,3*a.s);
+for(const l of[-.5,.5]){const p1=proj(l*1.24,zz),p2=proj(l*1.24,zz+segLen);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}
+// khambhe + diye (dono taraf)
+for(let i=0;i<9;i++){let z=((i*13-(G.dist*2.2)%13)+117)%117-6;if(z<0)z+=117;
+for(const side of[-1,1]){const p=proj(side*1.85,z);const ph=H*.30*p.s+6,pw=Math.max(3,W*.035*p.s);
+ctx.fillStyle='#5b2a6e';ctx.fillRect(p.x-pw/2,p.y-ph,pw,ph);
+ctx.fillStyle='#7b3a8f';ctx.fillRect(p.x-pw*.8,p.y-ph,pw*1.6,ph*.09);ctx.fillRect(p.x-pw*.8,p.y-ph*.12,pw*1.6,ph*.09);
+const fl=1+Math.sin(G.time*11+i*2+side)*0.25; // diya
+ctx.fillStyle='rgba(255,170,40,.35)';ctx.beginPath();ctx.arc(p.x,p.y-ph-6*p.s,16*p.s*fl,0,7);ctx.fill();
+ctx.fillStyle='#ffcf5e';ctx.beginPath();ctx.ellipse(p.x,p.y-ph-6*p.s,4.5*p.s+1,7*p.s*fl+1,0,0,7);ctx.fill();}}
+// rakshak rukawaton ke peeche rahe taaki raasta dikhe
+drawGuardian();
+// sikke
+for(const c of[...coinArr].sort((a,b)=>b.z-a.z)){const p=proj(c.lane,c.z);const r=Math.max(2,W*.026*p.s)*(0.75+Math.abs(Math.sin(G.time*5+c.z))*.35);
+ctx.fillStyle='#ffcf3f';ctx.beginPath();ctx.ellipse(p.x,p.y-r*2.1,r*.72,r,0,0,7);ctx.fill();
+ctx.strokeStyle='#c07f00';ctx.lineWidth=Math.max(1,2.4*p.s);ctx.stroke();
+ctx.fillStyle='#c07f00';ctx.font='900 '+(r*1.15)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₹',p.x,p.y-r*2.1);}
+// rukawatein
+for(const o of[...obstacles].sort((a,b)=>b.z-a.z)){const p=proj(o.lane,o.z);const w=W*.30*p.s+4;
+if(o.type==='low'){const h=H*.085*p.s+3;ctx.fillStyle='#6e4a2f';ctx.fillRect(p.x-w/2,p.y-h,w,h);
+ctx.fillStyle='#8a5f3d';ctx.fillRect(p.x-w/2,p.y-h,w,h*.35);
+ctx.fillStyle='#ffd76a';for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(p.x+i*w*.3,p.y-h*.5,Math.max(1.5,4*p.s),0,7);ctx.fill();}}
+else if(o.type==='high'){const top=p.y-H*.30*p.s,beamH=H*.075*p.s+3;
+ctx.fillStyle='#4a2a5e';ctx.fillRect(p.x-w/2,top,w*.09,p.y-top);ctx.fillRect(p.x+w/2-w*.09,top,w*.09,p.y-top);
+ctx.fillStyle='#8a2d2d';ctx.fillRect(p.x-w/2,top,w,beamH);
+ctx.fillStyle='#ffd76a';for(let i=0;i<5;i++){const fx=p.x-w/2+w*(i+.5)/5;ctx.beginPath();ctx.moveTo(fx-w*.07,top+beamH);ctx.lineTo(fx+w*.07,top+beamH);ctx.lineTo(fx,top+beamH+H*.05*p.s);ctx.closePath();ctx.fill();}}
+else{const h=H*.30*p.s+4;ctx.fillStyle='#7a4a8f';ctx.fillRect(p.x-w/2,p.y-h,w,h);
+ctx.strokeStyle='rgba(40,15,60,.6)';ctx.lineWidth=Math.max(1,2.5*p.s);
+for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(p.x-w/2,p.y-h*i/4);ctx.lineTo(p.x+w/2,p.y-h*i/4);ctx.stroke();}
+ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(p.x,p.y-h*.72,Math.max(2,W*.03*p.s),0,7);ctx.fill();
+ctx.fillStyle='#5b2a6e';ctx.font='900 '+Math.max(8,W*.045*p.s)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ॐ',p.x,p.y-h*.72);}}
+// khiladi
+drawPlayer();
+ctx.restore();
+// speed rekhaayein
+if(G.state==='play'&&G.speed>42){ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;
+for(let i=0;i<7;i++){const y=(i*H/7+G.time*900)%H;ctx.beginPath();ctx.moveTo(i%2?W*.04:W*.96,y);ctx.lineTo(i%2?W*.10:W*.90,y+46);ctx.stroke();}}}
+function drawGuardian(){const g=G.guard;const s=.55+g*1.15;const x=W/2+G.laneX*W*.10+(g>.6?Math.sin(G.time*7)*4:0);
+const baseY=H*1.06,h=H*.34*s,w=W*.46*s;ctx.save();ctx.globalAlpha=.88;
+ctx.fillStyle='rgba(26,10,44,.96)'; // vishal murti aakriti
+ctx.beginPath();ctx.ellipse(x,baseY-h*.42,w*.34,h*.46,0,0,7);ctx.fill(); // shareer
+ctx.beginPath();ctx.arc(x,baseY-h*.92,w*.17,0,7);ctx.fill(); // sar
+ctx.beginPath();ctx.moveTo(x-w*.17,baseY-h*1.02);ctx.lineTo(x,baseY-h*1.28);ctx.lineTo(x+w*.17,baseY-h*1.02);ctx.closePath();ctx.fill(); // mukut
+const swing=Math.sin(runPhase*.9)*w*.09; // haath hilte hue
+for(const sd of[-1,1]){ctx.strokeStyle='rgba(26,10,44,.96)';ctx.lineWidth=w*.11;ctx.lineCap='round';
+ctx.beginPath();ctx.moveTo(x+sd*w*.30,baseY-h*.72);ctx.lineTo(x+sd*w*.46,baseY-h*.34+(sd>0?swing:-swing));ctx.stroke();}
+// chamakti aankhein
+const eg=.7+Math.sin(G.time*6)*.3;ctx.fillStyle='rgba(255,70,40,'+eg+')';
+for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(x+sd*w*.065,baseY-h*.94,w*.022+1.5,h*.016+1.5,0,0,7);ctx.fill();}
+ctx.restore();}
+function drawPlayer(){const p=proj(G.laneX,0);const jumpPx=G.jumpY*H*.085;
+const sliding=G.slide>0&&G.jumpY<=0;const bob=G.jumpY>0?0:Math.abs(Math.sin(runPhase))*H*.012;
+const x=p.x,y=H*.965-jumpPx-bob;const u=Math.min(W,H)/100;
+if(G.invuln>0&&Math.floor(G.time*14)%2===0)ctx.globalAlpha=.35;
+// parchhai
+ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,H*.975,u*7*(1-G.jumpY*.12),u*1.7,0,0,7);ctx.fill();
+ctx.save();ctx.translate(x,y);if(sliding)ctx.rotate(-.5);
+const legSwing=G.jumpY>0?.7:Math.sin(runPhase)*1;
+ctx.lineCap='round';
+// taangein
+ctx.strokeStyle='#274b9f';ctx.lineWidth=u*2.6;
+for(const sd of[-1,1]){const sw=sd*legSwing;ctx.beginPath();ctx.moveTo(0,-u*7);ctx.lineTo(sd*u*2.2+sw*u*2.4,-u*3.4);ctx.lineTo(sd*u*2.6+sw*u*4.2,sliding?-u*1.2:0);ctx.stroke();}
+// kurta
+ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(-u*3.6,-u*15.5);ctx.lineTo(u*3.6,-u*15.5);ctx.lineTo(u*4.4,-u*6.2);ctx.lineTo(-u*4.4,-u*6.2);ctx.closePath();ctx.fill();
+ctx.fillStyle='#e05f00';ctx.fillRect(-u*4.4,-u*7.6,u*8.8,u*1.4);
+// baahen
+ctx.strokeStyle='#c97b4a';ctx.lineWidth=u*2.2;
+for(const sd of[-1,1]){const sw=-sd*legSwing;ctx.beginPath();ctx.moveTo(sd*u*3.4,-u*14.6);ctx.lineTo(sd*u*5.4+sw*u*1.6,-u*10.5);ctx.lineTo(sd*u*4.6+sw*u*3.2,-u*7.2);ctx.stroke();}
+// sar + pagdi
+ctx.fillStyle='#c97b4a';ctx.beginPath();ctx.arc(0,-u*18.6,u*3.3,0,7);ctx.fill();
+ctx.fillStyle='#d62828';ctx.beginPath();ctx.ellipse(0,-u*20.6,u*3.9,u*2.1,0,Math.PI,0);ctx.fill();ctx.fillRect(-u*3.9,-u*20.9,u*7.8,u*1.5);
+ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.arc(u*2.6,-u*22.2,u*1.1,0,7);ctx.fill();
+ctx.restore();ctx.globalAlpha=1;}
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(dt>.05)dt=.05;update(dt);draw();}
+$('bestStart').textContent=best>0?'🏆 Session best: '+best:'';
+reset();G.state='menu';requestAnimationFrame(frame);
+// test hooks (builder probes)
+window.__mandir={G,startGame,doLeft,doRight,doJump,doSlide,resolveTurn,get obstacles(){return obstacles;},get turnPending(){return turnPending;},set turnPending(v){turnPending=v;}};
+</script></body></html>

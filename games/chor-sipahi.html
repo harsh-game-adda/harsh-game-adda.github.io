@@ -1,0 +1,249 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Chor Sipahi — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#33200f;background:#120e24;background-image:radial-gradient(circle at 80% 0%,#f5d76e33,transparent 35%),radial-gradient(circle at 10% 90%,#3b2d6b66,transparent 45%),repeating-linear-gradient(45deg,#120e24 0 14px,#161130 14px 28px)}
+#app{max-width:560px;margin:0 auto;padding:10px 10px 18px}
+header{text-align:center;color:#f7e7bd}header .kicker{letter-spacing:.35em;font-size:10px;color:#e8b64c;text-transform:uppercase}h1{margin:2px 0;font-size:clamp(28px,8vw,42px);text-shadow:0 3px 0 #0008}header p{margin:2px 0 8px;color:#d9cdf5;font-style:italic;font-size:14px}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}.chip{background:linear-gradient(#fff6dc,#ecd9a8);border:2px solid #8a5a1d;border-radius:999px;padding:4px 11px;font-weight:bold;font-size:13px;box-shadow:0 2px 0 #0007}.chip b{color:#8b1e1e}
+#stage{position:relative;border:4px double #e8b64c;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px #000a;background:#241b3d}
+canvas{display:block;width:100%;height:min(62vh,560px);min-height:420px;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1b1438aa,#07040fdd);padding:18px;text-align:center;z-index:3}
+.card{background:linear-gradient(#fff8e1,#f0dcab);border:3px double #8a5a1d;border-radius:16px;padding:20px 18px;max-width:420px;box-shadow:0 10px 30px #000a}.card h2{margin:0 0 8px;color:#7c1d1d;font-size:28px}.card p{line-height:1.55;margin:7px 0;font-size:15px}
+.btn{font:inherit;font-weight:bold;cursor:pointer;border:2px solid #5d3510;border-radius:999px;padding:11px 20px;background:linear-gradient(#d94f30,#9c2418);color:#fff8e1;box-shadow:0 4px 0 #4d150c;font-size:15px;margin:5px}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4d150c}.btn.alt{background:linear-gradient(#2e7d6b,#17594b);box-shadow:0 4px 0 #0c352c}
+#controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:4px}.dbtn{font-size:22px;border-radius:14px;border:2px solid #e8b64c;background:linear-gradient(#3b2d6b,#241b3d);color:#ffe9b0;box-shadow:0 4px 0 #000;touch-action:none;user-select:none}.dbtn:active{transform:translateY(3px)}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+.side{display:flex;flex-direction:column;gap:8px}.side .btn{margin:0}
+.hint{text-align:center;color:#cfc2ee;font-size:13px;line-height:1.5}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff8e1ee;border:2px solid #8a5a1d;border-radius:999px;padding:5px 14px;font-weight:bold;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:2}
+</style></head><body><div id="app">
+<header><div class="kicker">Harsh Game Adda Presents</div><h1>🥷 Chor Sipahi</h1><p>Raat ka bazaar, sipahi ki torch — loot uthao, bina dikhe niklo!</p></header>
+<div id="hud"><span class="chip">⭐ Score <b id="score">0</b></span><span class="chip">🏆 Level <b id="level">1</b></span><span class="chip">❤️ Jaan <b id="lives">3</b></span><span class="chip">💰 Loot <b id="loot">0/3</b></span><span class="chip">👁️ Khatra <b id="alert">0%</b></span></div>
+<div id="stage"><canvas id="c"></canvas><div id="toast"></div>
+<div id="overlay"><div class="card"><h2 id="ovTitle">Chor Sipahi</h2><p id="ovText">Sipahi ki <b>peeli torch ki roshni</b> se bacho — usme khade rahoge to khatra meter bharega aur pakde jaoge! Deewaron ke peeche chhupo, saara <b>💰 loot</b> uthao, phir <b>🚪 darwaze</b> se bhaag niklo.<br><br>🎮 Drag / D-pad / Arrow keys. Dheere chalna hai to <b>Shift</b> dabao — khatra dheere bharega.</p><button class="btn" id="startBtn">▶ Raat Shuru Karo</button></div></div></div>
+<div id="controls"><div class="dpad"><button class="dbtn" id="up">▲</button><button class="dbtn" id="left">◀</button><button class="dbtn" id="down">▼</button><button class="dbtn" id="right">▶</button></div>
+<div class="side"><button class="btn" id="pauseBtn">⏸ Pause</button><button class="btn alt" id="restartBtn">↻ Restart</button></div></div>
+<p class="hint">Keyboard: Arrows / WASD • Shift = dabey paon • P = Pause &nbsp;|&nbsp; Touch: drag ya D-pad</p></div>
+<script>
+'use strict';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+let W=420,H=520,DPR=1;
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);
+let AC=null;function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+const sfx={coin(){tone(1318,.09,'triangle',.16);setTimeout(()=>tone(1760,.14,'triangle',.14),60);},
+ alarm(){tone(880,.16,'square',.1);setTimeout(()=>tone(880,.16,'square',.1),190);},
+ good(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.16),i*90));},
+ bad(){tone(233,.4,'sawtooth',.13,-120);},step(){tone(180,.04,'sine',.03);}};
+// Grid maze: 12 x 15 cells. Walls as [x,y,w,h] in cells, per level templates.
+const COLS=12,ROWS=15;
+const LAYOUTS=[
+ [[2,2,4,1],[7,2,3,1],[2,5,1,4],[5,5,4,1],[10,5,1,4],[3,9,4,1],[8,9,3,1],[5,12,1,2],[7,12,4,1]],
+ [[1,3,5,1],[8,1,1,4],[3,6,1,4],[6,6,5,1],[1,10,4,1],[7,9,1,4],[9,12,3,1],[4,12,3,1]],
+ [[3,1,1,5],[6,3,5,1],[1,7,4,1],[8,6,1,5],[3,10,5,1],[10,11,1,3],[1,12,3,1],[6,12,1,2]]];
+let state='menu',score=0,level=1,lives=3,alertM=0,shake=0,particles=[],floaters=[],timeLeft=0;
+let walls=[],loots=[],guards=[],exitDoor={x:11,y:0};
+const P={x:0.5,y:14.5,r:.32,face:1,run:0,moving:false};
+const keys={};let drag=null,stepT=0;
+function cellW(){return W/COLS;}function cellH(){return H/ROWS;}
+function px(gx){return gx*cellW();}function py(gy){return gy*cellH();}
+function isWall(cx,cy){if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return true;
+ return walls.some(w=>cx>=w[0]&&cx<w[0]+w[2]&&cy>=w[1]&&cy<w[1]+w[3]);}
+function collide(x,y,r){ // circle vs wall cells, sample corners
+ const pts=[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r],[x,y-r],[x,y+r],[x-r,y],[x+r,y]];
+ return pts.some(p=>isWall(Math.floor(p[0]),Math.floor(p[1])));}
+let reachable=null;
+function computeReachable(){reachable=new Set();const q=[[Math.floor(P.x),Math.floor(P.y)]];
+ reachable.add(q[0][0]+','+q[0][1]);
+ while(q.length){const[cx,cy]=q.shift();
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,k=nx+','+ny;
+   if(!isWall(nx,ny)&&!reachable.has(k)){reachable.add(k);q.push([nx,ny]);}}}}
+function findPath(sx,sy,tx,ty){ // BFS on grid, returns cell-centre waypoints
+ if(isWall(tx,ty)){let best=null,bd=1e9;
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(!isWall(x,y)){const d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best=[x,y];}}
+  if(!best)return[];tx=best[0];ty=best[1];}
+ const prev=new Map(),q=[[sx,sy]];prev.set(sx+','+sy,null);
+ while(q.length){const[cx,cy]=q.shift();if(cx===tx&&cy===ty)break;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,k=nx+','+ny;
+   if(!isWall(nx,ny)&&!prev.has(k)){prev.set(k,cx+','+cy);q.push([nx,ny]);}}}
+ if(!prev.has(tx+','+ty))return[];
+ const path=[];let k=tx+','+ty;
+ while(k){const[x,y]=k.split(',').map(Number);path.unshift([x+.5,y+.5]);k=prev.get(k);}
+ return path.slice(1);}
+function freeCell(minDistFromPlayer){for(let t=0;t<300;t++){const x=Math.floor(Math.random()*COLS),y=Math.floor(Math.random()*ROWS);
+ if(isWall(x,y))continue;if(reachable&&!reachable.has(x+','+y))continue;
+ if(x===exitDoor.x&&y===exitDoor.y)continue;
+ if(Math.hypot(x+.5-P.x,y+.5-P.y)<(minDistFromPlayer||0))continue;
+ if(loots.some(l=>l.x===x&&l.y===y))continue;return{x,y};}return{x:0,y:ROWS-2};}
+function setupLevel(){
+ walls=LAYOUTS[(level-1)%LAYOUTS.length].map(w=>w.slice());
+ P.x=0.5;P.y=ROWS-0.5;alertM=0;timeLeft=75+level*10;
+ exitDoor={x:COLS-1,y:0};computeReachable();
+ const nLoot=2+Math.min(4,level);loots=[];
+ for(let i=0;i<nLoot;i++){const c=freeCell(4);loots.push({x:c.x,y:c.y,taken:false,phase:Math.random()*6});}
+ const nG=Math.min(2+level,6);guards=[];
+ const routes=[[[1,1],[10,1]],[[10,7],[1,7]],[[1,13],[10,13]],[[6,1],[6,13]],[[1,4],[10,11]],[[10,4],[1,11]]];
+ for(let i=0;i<nG;i++){const r=routes[i%routes.length];
+  // nudge guard start to a free cell near route start
+  let sx=r[0][0],sy=r[0][1];if(isWall(sx,sy)){const c=freeCell(6);sx=c.x;sy=c.y;}
+  guards.push({x:sx+.5,y:sy+.5,wp:r,wi:1,path:[],dir:Math.random()*6.28,speed:.85+level*.13+Math.random()*.25,wait:0,seeing:false,phase:Math.random()*6});}
+ hud();}
+function lootGot(){return loots.filter(l=>l.taken).length;}
+function hud(){$('score').textContent=score;$('level').textContent=level;$('lives').textContent='❤️'.repeat(Math.max(0,lives))||'0';
+ $('loot').textContent=lootGot()+'/'+loots.length;$('alert').textContent=Math.round(alertM*100)+'%';}
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1800);}
+function showOverlay(t,html,btn){$('ovTitle').innerHTML=t;$('ovText').innerHTML=html;$('startBtn').textContent=btn;$('overlay').style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function startGame(){audio();score=0;level=1;lives=3;setupLevel();state='playing';hideOverlay();toast('💰 Loot uthao, torch se bacho!');}
+function gameOver(win){state='over';if(win)sfx.good();else sfx.bad();
+ showOverlay(win?'👑 Choron Ka Raja!':'🚨 Pakde Gaye!','⭐ Score: <b>'+score+'</b> • Level <b>'+level+'</b>'+(win?'<br>Poora bazaar loot liya, sipahi haath malta reh gaya!':'<br>Sipahi ne seeti baja di… agli raat phir koshish!'),'▶ Phir Khelo');}
+function caught(msg){lives--;shake=11;sfx.alarm();setTimeout(()=>sfx.bad(),250);hud();
+ if(lives<=0){gameOver(false);return;}
+ toast(msg+' ❤️ '+lives+' bachi');P.x=0.5;P.y=ROWS-0.5;alertM=0;}
+function losClear(x1,y1,x2,y2){const steps=14;for(let i=1;i<steps;i++){const t=i/steps;
+ if(isWall(Math.floor(x1+(x2-x1)*t),Math.floor(y1+(y2-y1)*t)))return false;}return true;}
+function angleDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
+function update(dt){
+ timeLeft-=dt;if(timeLeft<=0){caught('⏰ Subah ho gayi!');timeLeft=75+level*10;return;}
+ let ax=0,ay=0;
+ if(keys.left)ax-=1;if(keys.right)ax+=1;if(keys.up)ay-=1;if(keys.down)ay+=1;
+ if(drag){const dx=drag.x/cellW()-P.x,dy=drag.y/cellH()-P.y,d=Math.hypot(dx,dy);if(d>.35){ax=dx/d;ay=dy/d;}}
+ const sneak=keys.shift,sp=sneak?1.7:3.1,m=Math.hypot(ax,ay)||1;
+ P.moving=!!(ax||ay);
+ if(P.moving){const nx=P.x+ax/m*sp*dt,ny=P.y+ay/m*sp*dt;
+  if(!collide(nx,P.y,P.r))P.x=nx;
+  if(!collide(P.x,ny,P.r))P.y=ny;
+  if(ax)P.face=Math.sign(ax);P.run+=dt*(sneak?6:11);
+  stepT-=dt;if(stepT<=0){stepT=sneak?.42:.26;sfx.step();}}
+ // loot
+ for(const l of loots){if(!l.taken&&Math.hypot(P.x-(l.x+.5),P.y-(l.y+.5))<.55){l.taken=true;score+=150;sfx.coin();
+  burst(px(l.x+.5),py(l.y+.5),'#ffd94d');floaters.push({x:px(l.x+.5),y:py(l.y+.5)-18,t:'💰 +150',c:'#ffd94d',life:1});
+  toast(lootGot()>=loots.length?'🚪 Saara loot mil gaya — darwaze se bhaago!':'💰 Loot mila! '+lootGot()+'/'+loots.length);hud();}}
+ // exit
+ if(lootGot()>=loots.length&&Math.floor(P.x)===exitDoor.x&&Math.floor(P.y)===exitDoor.y){
+  const bonus=200+Math.ceil(timeLeft)*2;score+=bonus;sfx.good();level++;
+  if(level>6){gameOver(true);return;}
+  toast('🎉 Level '+level+' — aur sipahi, aur loot! (+'+bonus+')');setupLevel();return;}
+ // guards
+ let seen=false;
+ for(const g of guards){
+  if(g.wait>0){g.wait-=dt;g.dir+=Math.sin(performance.now()/600+g.phase)*dt*1.4;}
+  else{
+   if(!g.path.length){const t=g.wp[g.wi];
+    g.path=findPath(Math.floor(g.x),Math.floor(g.y),t[0],t[1]);
+    if(!g.path.length){g.wi=(g.wi+1)%g.wp.length;g.wait=.6;}}
+   if(g.path.length){const tx=g.path[0][0],ty=g.path[0][1];
+    const dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);
+    if(d<.12){g.path.shift();
+     if(!g.path.length){g.wi=(g.wi+1)%g.wp.length;g.wait=.9+Math.random()*.8;}}
+    else{const want=Math.atan2(dy,dx);let diff=want-g.dir;while(diff>Math.PI)diff-=2*Math.PI;while(diff<-Math.PI)diff+=2*Math.PI;
+     g.dir+=Math.max(-3.2*dt,Math.min(3.2*dt,diff));
+     const step=Math.min(d,g.speed*dt);
+     const nx=g.x+dx/d*step,ny=g.y+dy/d*step;
+     if(!collide(nx,g.y,.28))g.x=nx;
+     if(!collide(g.x,ny,.28))g.y=ny;}}}
+  // vision
+  const dx=P.x-g.x,dy=P.y-g.y,dist=Math.hypot(dx,dy),range=3.6;
+  g.seeing=dist<range&&angleDiff(Math.atan2(dy,dx),g.dir)<0.62&&losClear(g.x,g.y,P.x,P.y);
+  if(g.seeing)seen=true;
+  if(dist<.55){caught('👮 Sipahi ne pakad liya!');return;}
+ }
+ if(seen){alertM+=dt*(sneak?0.45:0.85);if(alertM>=1){caught('🔦 Torch mein dikh gaye!');return;}}
+ else alertM=Math.max(0,alertM-dt*0.4);
+ particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=200*dt;return p.life>0;});
+ floaters=floaters.filter(f=>{f.life-=dt;f.y-=28*dt;return f.life>0;});
+ if(shake>0)shake=Math.max(0,shake-dt*26);
+ hud();
+}
+function burst(x,y,c){for(let i=0;i<14;i++){const a=Math.random()*6.28,s=30+Math.random()*90;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-50,life:.55,c});}}
+function person(x,y,r,body,skin,face,run,hat){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,r*.95,r*.85,r*.3,0,0,7);ctx.fill();
+ const sw=Math.sin(run)*r*.45;ctx.strokeStyle='#2b2b3d';ctx.lineWidth=r*.42;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,r*.25);ctx.lineTo(sw,r*1.05);ctx.moveTo(0,r*.25);ctx.lineTo(-sw,r*1.05);ctx.stroke();
+ ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,r*.82,r*.95,0,0,7);ctx.fill();ctx.strokeStyle='#0008';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.strokeStyle=skin;ctx.lineWidth=r*.34;
+ ctx.beginPath();ctx.moveTo(-r*.6,-r*.2);ctx.lineTo(-r*1.02,sw*.7);ctx.moveTo(r*.6,-r*.2);ctx.lineTo(r*1.02,-sw*.7);ctx.stroke();
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-r*1.05,r*.52,0,7);ctx.fill();
+ if(hat==='mask'){ctx.fillStyle='#1c1c2e';ctx.beginPath();ctx.arc(0,-r*1.12,r*.54,Math.PI*.95,Math.PI*2.05);ctx.fill();
+  ctx.fillRect(-r*.54,-r*1.18,r*1.08,r*.34);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(face*r*.2,-r*1.02,2.4,0,7);ctx.fill();}
+ else{ctx.fillStyle='#8a6d1f';ctx.beginPath();ctx.ellipse(0,-r*1.32,r*.72,r*.3,0,0,7);ctx.fill();
+  ctx.fillStyle='#b8860b';ctx.fillRect(-r*.45,-r*1.72,r*.9,r*.44);
+  ctx.fillStyle='#241611';ctx.beginPath();ctx.arc(face*r*.18,-r*1.05,2.2,0,7);ctx.fill();
+  // moustache
+  ctx.strokeStyle='#241611';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(face*r*.1,-r*.86,r*.24,.15*Math.PI,.85*Math.PI);ctx.stroke();}
+ ctx.restore();}
+function draw(){
+ ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ const cw=cellW(),ch=cellH();
+ // night bazaar floor
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=(x+y)%2?'#2b2148':'#261d42';ctx.fillRect(x*cw,y*ch,cw+1,ch+1);}
+ ctx.fillStyle='#ffffff10';for(let i=0;i<30;i++){ctx.beginPath();ctx.arc((i*97)%W,(i*61)%H,1.6,0,7);ctx.fill();}
+ // moon + lanterns glow
+ const mg=ctx.createRadialGradient(W*.88,34,4,W*.88,34,90);mg.addColorStop(0,'#f5d76e55');mg.addColorStop(1,'transparent');ctx.fillStyle=mg;ctx.fillRect(0,0,W,140);
+ ctx.fillStyle='#f7e7bd';ctx.beginPath();ctx.arc(W*.88,34,17,0,7);ctx.fill();ctx.fillStyle='#2b2148';ctx.beginPath();ctx.arc(W*.88+8,29,14,0,7);ctx.fill();
+ // exit door
+ const ex=px(exitDoor.x),ey=py(exitDoor.y),open=lootGot()>=loots.length;
+ ctx.fillStyle=open?'#2e7d6b':'#4a3421';ctx.fillRect(ex+3,ey+2,cw-6,ch-3);
+ ctx.strokeStyle=open?'#7dffc4':'#8a5a1d';ctx.lineWidth=3;ctx.strokeRect(ex+3,ey+2,cw-6,ch-3);
+ ctx.font=Math.round(cw*.62)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(open?'🚪':'🔒',ex+cw/2,ey+ch/2);
+ if(open){ctx.fillStyle='#7dffc4';ctx.font='bold 10px Georgia';ctx.fillText('BHAAGO!',ex+cw/2,ey+ch+9);}
+ // loot
+ for(const l of loots){if(l.taken)continue;const bob=Math.sin(performance.now()/350+l.phase)*3;
+  const gx=px(l.x+.5),gy=py(l.y+.5)+bob;
+  const gl=ctx.createRadialGradient(gx,gy,2,gx,gy,cw*.75);gl.addColorStop(0,'#ffd94d66');gl.addColorStop(1,'transparent');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(gx,gy,cw*.75,0,7);ctx.fill();
+  ctx.font=Math.round(cw*.8)+'px serif';ctx.fillText('💰',gx,gy);}
+ // vision cones (under walls? over floor, clipped by simple range)
+ for(const g of guards){const gx=px(g.x),gy=py(g.y),range=3.6*cw;
+  const grad=ctx.createRadialGradient(gx,gy,6,gx,gy,range);
+  grad.addColorStop(0,g.seeing?'rgba(255,70,50,.5)':'rgba(255,220,110,.42)');grad.addColorStop(1,'rgba(255,220,110,0)');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(gx,gy);ctx.arc(gx,gy,range,g.dir-.62,g.dir+.62);ctx.closePath();ctx.fill();}
+ // walls = shop stalls / houses
+ for(const w of walls){const x=px(w[0]),y=py(w[1]),ww=w[2]*cw,hh=w[3]*ch;
+  ctx.fillStyle='#5d4037';ctx.fillRect(x+1,y+1,ww-2,hh-2);
+  ctx.fillStyle='#7c1d1d'; // awning stripes
+  for(let i=0;i<w[2]*2;i++){if(i%2===0)ctx.fillRect(x+2+i*(ww-4)/(w[2]*2),y+2,(ww-4)/(w[2]*2),Math.min(13,hh*.4));}
+  ctx.strokeStyle='#3a2010';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,ww-2,hh-2);
+  ctx.fillStyle='#ffd94d';ctx.font='11px serif';ctx.textAlign='center';
+  if(ww>cw*1.4)ctx.fillText('🏮',x+ww/2,y+hh-9);}
+ // guards + player
+ for(const g of guards){person(px(g.x),py(g.y),Math.min(cw,ch)*.4,'#8a6d1f','#c68642',Math.cos(g.dir)>=0?1:-1,performance.now()/130+g.phase,'cap');
+  if(g.seeing){ctx.font='bold 20px Georgia';ctx.fillStyle='#ff5040';ctx.textAlign='center';ctx.fillText('!',px(g.x),py(g.y)-Math.min(cw,ch)*.85);}}
+ person(px(P.x),py(P.y),Math.min(cw,ch)*.4,'#23233d','#a66a35',P.face,P.moving?P.run:0,'mask');
+ // alert vignette + timer
+ if(alertM>0.02){ctx.strokeStyle='rgba(255,60,40,'+(0.35+alertM*0.6)+')';ctx.lineWidth=8+alertM*10;ctx.strokeRect(0,0,W,H);
+  ctx.fillStyle='#000a';ctx.fillRect(W/2-80,12,160,12);ctx.fillStyle=alertM>.65?'#ff3b30':'#ffb340';ctx.fillRect(W/2-78,14,156*Math.min(1,alertM),8);
+  ctx.fillStyle='#fff';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('👁️ KHATRA',W/2,36);}
+ ctx.fillStyle='#0009';ctx.fillRect(10,10,86,22);ctx.fillStyle='#ffe9b0';ctx.font='bold 12px Georgia';ctx.textAlign='center';
+ ctx.fillText('⏰ '+Math.max(0,Math.ceil(timeLeft))+'s',53,25);
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life*1.7);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,7);ctx.fill();}
+ ctx.globalAlpha=1;ctx.font='bold 15px Georgia';ctx.textAlign='center';
+ for(const f of floaters){ctx.globalAlpha=Math.max(0,f.life);ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y);}
+ ctx.restore();}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='playing')update(dt);draw();}
+resize();setupLevel();requestAnimationFrame(loop);
+function bindBtn(id,key){const e=$(id);const on=ev=>{ev.preventDefault();audio();keys[key]=true;};const off=ev=>{ev.preventDefault();keys[key]=false;};
+ e.addEventListener('pointerdown',on);e.addEventListener('pointerup',off);e.addEventListener('pointerleave',off);e.addEventListener('pointercancel',off);}
+bindBtn('up','up');bindBtn('down','down');bindBtn('left','left');bindBtn('right','right');
+cv.addEventListener('pointerdown',e=>{audio();const r=cv.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(drag){const r=cv.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drag=null));
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ if(k==='arrowup'||k==='w')keys.up=true;if(k==='arrowdown'||k==='s')keys.down=true;
+ if(k==='arrowleft'||k==='a')keys.left=true;if(k==='arrowright'||k==='d')keys.right=true;
+ if(k==='shift')keys.shift=true;
+ if(k===' '){audio();if(state==='menu'||state==='over')startGame();}
+ if(k==='p'||k==='escape')togglePause();});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowup'||k==='w')keys.up=false;if(k==='arrowdown'||k==='s')keys.down=false;
+ if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false;
+ if(k==='shift')keys.shift=false;});
+function togglePause(){if(state==='playing'){state='paused';showOverlay('⏸ Chhupa Hua Hai','Sipahi idhar-udhar dekh raha hai… saans roko, phir niklo.','▶ Wapas Niklo');}
+ else if(state==='paused'){state='playing';hideOverlay();}}
+$('startBtn').onclick=()=>{audio();if(state==='paused')togglePause();else startGame();};
+$('pauseBtn').onclick=()=>{audio();togglePause();};
+$('restartBtn').onclick=()=>startGame();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
+</script></body></html>

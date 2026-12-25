@@ -1,0 +1,244 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Rangoli Rang — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#3a0d24;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#2a0716;background-image:radial-gradient(#ffd16633 1.2px,transparent 1.7px),radial-gradient(120% 90% at 50% 0,#6d1440,#2a0716 68%);background-size:24px 24px,100% 100%}
+.poster{width:min(96vw,540px);background:linear-gradient(180deg,#fff3d6,#f6ddab);border:3px double #8e1e4f;border-radius:14px;padding:8px 12px 6px;text-align:center;box-shadow:0 10px 30px #000a}
+h1{margin:0;font-size:clamp(26px,7vw,40px);letter-spacing:2px;color:#8e1e4f;text-shadow:2px 2px 0 #ffb03a}
+.sub{font-style:italic;font-size:13px;color:#6d3a12}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;width:min(96vw,540px)}
+.pill{background:#fff3d6;border:2px solid #8e1e4f;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 #8e1e4f}
+.pill b{color:#c2185b}
+#wrap{position:relative;width:min(94vw,500px,calc(100dvh - 330px));min-width:270px}
+canvas{width:100%;display:block;border:3px solid #ffb03a;border-radius:50%;box-shadow:0 18px 44px #000c,0 0 0 6px #571233;background:#3d0a24}
+#timerBar{width:min(94vw,500px);height:11px;background:#ffffff2a;border:1px solid #ffb03a88;border-radius:99px;margin-top:9px;overflow:hidden}
+#timerFill{height:100%;width:100%;background:linear-gradient(90deg,#ff4d8d,#ffb03a,#7bf1a8);transition:width .25s linear}
+#msg{min-height:22px;font-weight:700;color:#ffd98a;margin:6px 0 2px;text-align:center;font-size:15px;text-shadow:1px 1px 0 #000}
+#palette{display:flex;gap:9px;justify-content:center;margin-top:5px;flex-wrap:wrap}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid #fff3d6;cursor:pointer;box-shadow:0 4px 0 #0007,inset -5px -7px 0 #0003,inset 5px 6px 0 #fff5;padding:0}
+.swatch.sel{outline:3px solid #ffd166;transform:scale(1.16)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:9px}
+button{font-family:inherit;background:linear-gradient(180deg,#ff7b54,#d63c6e);color:#fff8e6;border:2px solid #571233;border-radius:999px;padding:10px 17px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #571233}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #571233}
+button.ghost{background:#571233;color:#ffd98a;border-color:#ffb03a;box-shadow:0 4px 0 #000}
+.help{font-size:11.5px;color:#f3c6da;opacity:.9;text-align:center;margin-top:7px;max-width:540px}
+#overlay{position:fixed;inset:0;background:#2a0716d9;display:none;place-items:center;z-index:9;padding:18px}
+.card{background:linear-gradient(180deg,#fff3d6,#f2d49b);border:4px double #8e1e4f;border-radius:20px;padding:24px 22px;text-align:center;max-width:430px;width:100%;box-shadow:0 24px 60px #000}
+.card h2{margin:0 0 8px;font-size:30px;color:#8e1e4f}
+.card p{line-height:1.55;margin:6px 0 14px}
+.stars{font-size:34px;letter-spacing:5px}
+</style></head><body>
+<div class="poster"><h1>🪔 RANGOLI RANG</h1><div class="sub">Design yaad karo, rang bharo — aangan sajao, Diwali manao!</div></div>
+<div id="hud">
+<span class="pill">Round <b id="lvl">1/5</b></span><span class="pill">Score <b id="score">0</b></span>
+<span class="pill">⏰ <b id="time">60</b>s</span><span class="pill">Bhara <b id="filled">0%</b></span>
+<span class="pill">Jhalak <b id="peeks">3</b></span><span class="pill">Best <b id="best">0</b></span></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="timerBar"><div id="timerFill"></div></div>
+<div id="msg">Design ko achhe se yaad kar lo!</div>
+<div id="palette"></div>
+<div class="row">
+<button id="peekBtn" class="ghost">👀 Jhalak</button>
+<button id="checkBtn">✔ Check Karo</button>
+<button id="pauseBtn" class="ghost">⏸ Pause</button>
+<button id="muteBtn" class="ghost">🔊</button>
+<button id="restartBtn">↻ Phir Se</button></div>
+<div class="help">Touch: rang chuno, khaane par tap karo (chaaron taraf khud bhar jayega!)<br>Keyboard: 1-6 rang, arrows se cursor, Enter bharo, C check, P pause</div>
+<div id="overlay"><div class="card"><div class="stars" id="ovStars">🪔</div><h2 id="ovTitle">Rangoli Rang</h2><p id="ovText"></p><button id="ovBtn">🎨 Shuru Karo</button></div></div>
+<script>
+'use strict';
+const W=560,H=560,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let dpr=1;
+function fit(){dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio='1';ctx.setTransform(dpr,0,0,dpr,0,0);}
+fit();addEventListener('resize',fit);
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,v){if(muted||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.11,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}
+const sfx={fill:()=>tone(520+Math.random()*260,.14,'triangle',.1),pick:()=>tone(700,.07,'sine',.08),
+ win:()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.24,'triangle',.13),i*105)),
+ bad:()=>tone(190,.3,'sawtooth',.09),click:()=>tone(660,.07,'triangle',.08),tick:()=>tone(980,.05,'square',.04)};
+const COLORS=[
+ {name:'Gulabi',hex:'#ff4d8d'},{name:'Kesariya',hex:'#ff8c1a'},{name:'Peela',hex:'#ffd11a'},
+ {name:'Hara',hex:'#2fbf71'},{name:'Neela',hex:'#2e9be6'},{name:'Baingani',hex:'#8e44ec'}];
+let state='menu',level=1,score=0,best=0,timeLeft=60,memorizeLeft=0,peeks=3,peeking=0,selColor=0;
+let R=3,S=12,target=[],mine=[],cursor={r:1,s:0},particles=[],sparkle=0,lastTickSec=-1;
+try{best=+localStorage.getItem('rangoliBest')||0;}catch(e){}
+const CX=W/2,CY=H/2,RMAX=252,RMIN=54;
+function orbit(r,s){const set=new Set();[s,(S-s)%S,(s+S/2)%S,(S-s+S/2)%S].forEach(x=>set.add(r+':'+x));return[...set].map(k=>k.split(':').map(Number));}
+function newLevel(){
+  R=level<=2?3:4;S=level===1?8:12;
+  const nColors=Math.min(3+level,6);
+  target=Array.from({length:R},()=>Array(S).fill(0));
+  mine=Array.from({length:R},()=>Array(S).fill(-1));
+  for(let r=0;r<R;r++)for(let s=0;s<S;s++){
+    if(target[r][s]!==0&&!(r===0&&s===0))continue;
+    /* har orbit ko ek hi rang — symmetry pakki */
+    const already=orbit(r,s).some(([or,os])=>target[or][os]!==0);
+    if(already){const src=orbit(r,s).find(([or,os])=>target[or][os]!==0);target[r][s]=target[src[0]][src[1]];continue;}
+    let c;do{c=1+Math.floor(Math.random()*nColors);}while(r>0&&target[r-1][s]===c&&Math.random()<.75);
+    orbit(r,s).forEach(([or,os])=>target[or][os]=c);
+  }
+  /* kuch khaane pehle se bhare = hint (level badhne par kam) */
+  const hints=Math.max(0,4-level);
+  for(let i=0;i<hints;i++){const r=Math.floor(Math.random()*R),s=Math.floor(Math.random()*S);
+    orbit(r,s).forEach(([or,os])=>mine[or][os]=target[or][os]);}
+  timeLeft=52+level*9;memorizeLeft=6;peeks=3;peeking=0;cursor={r:R-1,s:0};particles=[];lastTickSec=-1;
+  buildPalette(nColors);updateHUD();
+}
+function buildPalette(n){
+  const pal=$('palette');pal.innerHTML='';
+  COLORS.slice(0,n).forEach((c,i)=>{
+    const b=document.createElement('button');b.className='swatch'+(i===selColor?' sel':'');
+    b.style.background='radial-gradient(circle at 32% 28%,#ffffffaa,transparent 42%),'+c.hex;
+    b.title=(i+1)+' '+c.name;b.setAttribute('aria-label',c.name);
+    b.onclick=()=>{audio();selColor=i;sfx.pick();buildPalette(n);msg(c.name+' rang chuna 🎨');};
+    pal.appendChild(b);
+  });
+  if(selColor>=n)selColor=0;
+}
+function filledPct(){let f=0,t=0;mine.forEach(row=>row.forEach(v=>{t++;if(v>=0)f++;}));return Math.round(f/t*100);}
+function accuracy(){let ok=0,t=0;for(let r=0;r<R;r++)for(let s=0;s<S;s++){t++;if(mine[r][s]===target[r][s]-1)ok++;}return ok/t;}
+function updateHUD(){$('lvl').textContent=level+'/5';$('score').textContent=score;$('best').textContent=best;
+  $('time').textContent=Math.max(0,Math.ceil(state==='memorize'?memorizeLeft:timeLeft));
+  $('filled').textContent=filledPct()+'%';$('peeks').textContent=peeks;
+  const total=52+level*9;$('timerFill').style.width=(state==='memorize'?memorizeLeft/6*100:Math.max(0,timeLeft/total*100))+'%';}
+function msg(t){$('msg').textContent=t;}
+function showOverlay(t,x,b,s){$('ovTitle').textContent=t;$('ovText').innerHTML=x;$('ovBtn').textContent=b;$('ovStars').textContent=s||'🪔';$('overlay').style.display='grid';}
+function hideOverlay(){$('overlay').style.display='none';}
+let overlayAction=null;
+$('ovBtn').onclick=()=>{audio();sfx.click();hideOverlay();if(overlayAction)overlayAction();};
+function fillCell(r,s){
+  if(state!=='play')return;
+  orbit(r,s).forEach(([or,os])=>mine[or][os]=selColor);
+  sfx.fill();cursor={r,s};
+  const a0=(s/S)*6.283-Math.PI/2,rr=RMIN+(r+.5)*(RMAX-RMIN)/R;
+  for(let i=0;i<10;i++)particles.push({x:CX+Math.cos(a0)*rr,y:CY+Math.sin(a0)*rr,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,life:.7,c:COLORS[selColor].hex});
+  updateHUD();
+  if(filledPct()===100)msg('Poora bhar gaya! ✔ Check Karo dabao!');
+}
+function check(){
+  if(state!=='play')return;
+  const acc=accuracy(),pct=Math.round(acc*100);
+  if(acc>=.8){
+    const gained=Math.round(acc*600)+Math.round(timeLeft)*6+peeks*40;
+    score+=gained;sparkle=1.6;sfx.win();
+    if(score>best){best=score;try{localStorage.setItem('rangoliBest',best);}catch(e){}}
+    updateHUD();
+    if(level>=5){state='over';setTimeout(()=>showOverlay('🏆 Rangoli Rani/Raja!','Aakhri design '+pct+'% sahi!<br>Final Score: <b>'+score+'</b> • Best: <b>'+best+'</b><br>Poora aangan chamak utha! 🪔','↻ Phir Se Khelo','⭐⭐⭐'),700);
+      overlayAction=()=>restart();}
+    else{state='over';setTimeout(()=>showOverlay('🎉 Wah! '+pct+'% Sahi!','+<b>'+gained+'</b> points (time bonus ke saath)<br>Score: <b>'+score+'</b> — agla design bada aur rangeen hoga!','🎨 Agla Round','⭐⭐⭐'),700);
+      overlayAction=()=>{level++;newLevel();state='memorize';msg('👀 Design yaad karo... '+Math.ceil(memorizeLeft)+'s');};}
+  }else{
+    sfx.bad();timeLeft=Math.max(1,timeLeft-6);updateHUD();
+    msg('😬 Sirf '+pct+'% sahi — 80% chahiye! 6s kat gaye, rang badlo!');
+  }
+}
+$('checkBtn').onclick=()=>{audio();check();};
+$('peekBtn').onclick=()=>{audio();if(state!=='play')return;
+  if(peeks<=0){msg('Jhalak khatm! Yaad se bharo 😅');sfx.bad();return;}
+  peeks--;peeking=2.2;sfx.pick();updateHUD();msg('👀 Jhalak! Jaldi dekho...');};
+function cellFromPoint(x,y){
+  const dx=x-CX,dy=y-CY,dist=Math.hypot(dx,dy);
+  if(dist<RMIN-14||dist>RMAX+16)return null;
+  const r=Math.max(0,Math.min(R-1,Math.floor((dist-RMIN)/((RMAX-RMIN)/R))));
+  let a=Math.atan2(dy,dx)+Math.PI/2;if(a<0)a+=6.283;
+  const s=Math.floor(a/6.283*S)%S;return{r,s};
+}
+cv.addEventListener('pointerdown',e=>{audio();const rect=cv.getBoundingClientRect();
+  const x=(e.clientX-rect.left)/rect.width*W,y=(e.clientY-rect.top)/rect.height*H;
+  const cell=cellFromPoint(x,y);if(cell)fillCell(cell.r,cell.s);});
+function ringRadii(r){const step=(RMAX-RMIN)/R;return[RMIN+r*step,RMIN+(r+1)*step];}
+function drawCell(r,s,colorIdx,alpha){
+  const[r0,r1]=ringRadii(r),a0=s/S*6.283-Math.PI/2,a1=(s+1)/S*6.283-Math.PI/2,gap=.018;
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=colorIdx>=0?COLORS[colorIdx].hex:'#4a1230';
+  ctx.beginPath();ctx.arc(CX,CY,r1-3,a0+gap,a1-gap);ctx.arc(CX,CY,r0+3,a1-gap,a0+gap,true);ctx.closePath();ctx.fill();
+  if(colorIdx>=0){ctx.fillStyle='#ffffff38';ctx.beginPath();
+    ctx.arc(CX,CY,(r0+r1)/2-4,a0+gap*2,a1-gap*2);ctx.arc(CX,CY,r0+7,a1-gap*2,a0+gap*2,true);ctx.closePath();ctx.fill();}
+  ctx.globalAlpha=1;
+}
+let time=0;
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createRadialGradient(CX,CY,40,CX,CY,RMAX+30);bg.addColorStop(0,'#5c1740');bg.addColorStop(1,'#2a0716');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  /* bahari sajawat: bindu + diye */
+  for(let i=0;i<36;i++){const a=i/36*6.283;ctx.fillStyle=i%2?'#ffd166':'#ff4d8d';
+    ctx.beginPath();ctx.arc(CX+Math.cos(a)*(RMAX+17),CY+Math.sin(a)*(RMAX+17),4.2,0,6.29);ctx.fill();}
+  const showTarget=state==='memorize'||peeking>0||state==='menu';
+  for(let r=0;r<R;r++)for(let s=0;s<S;s++)
+    drawCell(r,s,showTarget?target[r][s]-1:mine[r][s],1);
+  /* safed rekhaayein */
+  ctx.strokeStyle='#fff3d6';ctx.lineWidth=2.4;
+  for(let r=0;r<=R;r++){const[rr]=ringRadii(r);ctx.beginPath();ctx.arc(CX,CY,r===R?RMAX:rr,0,6.29);ctx.stroke();}
+  for(let s=0;s<S;s++){const a=s/S*6.283-Math.PI/2;ctx.beginPath();
+    ctx.moveTo(CX+Math.cos(a)*RMIN,CY+Math.sin(a)*RMIN);ctx.lineTo(CX+Math.cos(a)*RMAX,CY+Math.sin(a)*RMAX);ctx.stroke();}
+  /* beech mein diya */
+  const flick=1+Math.sin(time*9)*.12;
+  ctx.fillStyle='#8e1e4f';ctx.beginPath();ctx.arc(CX,CY,RMIN-4,0,6.29);ctx.fill();
+  ctx.strokeStyle='#ffd166';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#7a3b12';ctx.beginPath();ctx.ellipse(CX,CY+14,30,13,0,0,Math.PI);ctx.fill();
+  const fg=ctx.createRadialGradient(CX,CY-8,2,CX,CY-4,26*flick);fg.addColorStop(0,'#fff7c0');fg.addColorStop(.5,'#ffb03a');fg.addColorStop(1,'rgba(255,90,30,0)');
+  ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(CX,CY-8,11*flick,21*flick,0,0,6.29);ctx.fill();
+  /* cursor */
+  if(state==='play'){const[r0,r1]=ringRadii(cursor.r),a0=cursor.s/S*6.283-Math.PI/2,a1=(cursor.s+1)/S*6.283-Math.PI/2;
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=3.4;ctx.setLineDash([7,5]);
+    ctx.beginPath();ctx.arc(CX,CY,r1-2,a0,a1);ctx.arc(CX,CY,r0+2,a1,a0,true);ctx.closePath();ctx.stroke();ctx.setLineDash([]);}
+  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,6.29);ctx.fill();});
+  ctx.globalAlpha=1;
+  if(sparkle>0){for(let i=0;i<26;i++){const a=Math.random()*6.283,rr=Math.random()*RMAX;
+    ctx.fillStyle=['#ffd166','#ff4d8d','#7bf1a8','#fff'][i%4];
+    ctx.beginPath();ctx.arc(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr,2.6,0,6.29);ctx.fill();}}
+  if(state==='memorize'){ctx.fillStyle='#00000055';ctx.beginPath();ctx.arc(CX,CY,RMAX+26,0,6.29);ctx.fill();
+    ctx.fillStyle='#ffd166';ctx.font='bold 44px Georgia';ctx.textAlign='center';
+    ctx.fillText('👀 '+Math.ceil(memorizeLeft),CX,CY-RMAX+8);}
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;time+=dt;
+  if(sparkle>0)sparkle-=dt;
+  particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.life>0;});
+  if(state==='memorize'){memorizeLeft-=dt;updateHUD();
+    if(memorizeLeft<=0){state='play';msg('🎨 Ab yaad se rang bharo! Jhalak '+peeks+' baar milegi.');sfx.pick();}}
+  else if(state==='play'){
+    if(peeking>0)peeking-=dt;
+    timeLeft-=dt;
+    const sec=Math.ceil(timeLeft);
+    if(sec!==lastTickSec){lastTickSec=sec;if(sec<=5&&sec>0)sfx.tick();updateHUD();}
+    if(timeLeft<=0){timeLeft=0;state='over';sfx.bad();
+      const pct=Math.round(accuracy()*100);
+      if(score>best){best=score;try{localStorage.setItem('rangoliBest',best);}catch(e){}}
+      showOverlay('⏰ Waqt Khatm!','Design '+pct+'% sahi tha — 80% chahiye tha.<br>Final Score: <b>'+score+'</b> • Best: <b>'+best+'</b>','↻ Phir Se Khelo','🪔');
+      overlayAction=()=>restart();}
+  }
+  draw();requestAnimationFrame(loop);
+}
+function restart(){audio();hideOverlay();level=1;score=0;selColor=0;newLevel();state='memorize';
+  $('pauseBtn').textContent='⏸ Pause';msg('👀 Design yaad karo...');}
+let prevState='play';
+function togglePause(){
+  if(state==='play'||state==='memorize'){prevState=state;state='pause';$('pauseBtn').textContent='▶ Chalu';msg('⏸ Ruka hua hai');}
+  else if(state==='pause'){state=prevState;$('pauseBtn').textContent='⏸ Pause';msg('Chalu! Rang bharo 🎨');}}
+$('pauseBtn').onclick=()=>{audio();sfx.click();togglePause();};
+$('restartBtn').onclick=restart;
+$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted){audio();sfx.click();}};
+addEventListener('keydown',e=>{
+  audio();
+  if(e.key>='1'&&e.key<='6'){const i=+e.key-1;if(i<COLORS.length){selColor=i;buildPalette(Math.min(3+level,6));sfx.pick();}}
+  else if(e.key==='ArrowLeft'){cursor.s=(cursor.s+S-1)%S;e.preventDefault();}
+  else if(e.key==='ArrowRight'){cursor.s=(cursor.s+1)%S;e.preventDefault();}
+  else if(e.key==='ArrowUp'){cursor.r=Math.min(R-1,cursor.r+1);e.preventDefault();}
+  else if(e.key==='ArrowDown'){cursor.r=Math.max(0,cursor.r-1);e.preventDefault();}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(state==='menu')$('ovBtn').click();else fillCell(cursor.r,cursor.s);}
+  else if(e.key==='c'||e.key==='C')check();
+  else if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+  else if(e.key==='r'||e.key==='R')restart();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='play'||state==='memorize'))togglePause();});
+newLevel();updateHUD();
+showOverlay('🪔 Rangoli Rang','Pehle design <b>6 second</b> dikhega — yaad kar lo!<br>Phir rang chun ke khaane bharo; ek tap se <b>chaaron taraf</b> bhar jayega.<br>80% sahi = jeet. 5 round, har round bada design!','🎨 Shuru Karo','🪔🌸🪔');
+overlayAction=()=>{state='memorize';msg('👀 Design yaad karo...');};
+requestAnimationFrame(loop);
+</script></body></html>

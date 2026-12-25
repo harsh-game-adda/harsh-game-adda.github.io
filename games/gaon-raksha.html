@@ -1,0 +1,139 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Gaon Raksha</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#1b2a1b;color:#fff;font-family:system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative;background:#7cb342;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px #0008}
+@media(orientation:portrait){#stage{width:100vh;height:56.25vh;transform:rotate(90deg)}body.flip #stage{transform:rotate(-90deg)}}
+canvas{position:absolute;left:0;top:0;width:78%;height:100%;display:block;touch-action:none}
+#side{position:absolute;right:0;top:0;width:22%;height:100%;background:#263238;padding:10px;overflow-y:auto}
+#side h2{margin:2px 0 8px;color:#ffd23f;font-size:clamp(16px,2.6vw,26px)}
+.stat{font-weight:800;font-size:clamp(12px,1.9vw,18px);margin:5px 0}
+.tcard{display:block;width:100%;text-align:left;margin:7px 0;padding:10px;border-radius:12px;border:3px solid #546e7a;background:#37474f;color:#fff;font-weight:800;cursor:pointer;font-size:clamp(12px,1.8vw,16px)}
+.tcard.sel{border-color:#ffd23f;background:#5d4037}.tcard:disabled{opacity:.45}
+.act{display:block;width:100%;margin:7px 0;padding:11px;border-radius:12px;border:0;font-weight:900;cursor:pointer;font-size:clamp(13px,2vw,18px)}
+#waveBtn{background:#ff9800;color:#111}#speedBtn{background:#29b6f6;color:#111}.small{background:#546e7a;color:#fff}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000c;text-align:center;padding:20px;z-index:5}
+#msg h1{font-size:clamp(32px,7vw,64px);margin:0;color:#ffd23f;text-shadow:3px 3px 0 #2e7d32}
+#msg p{font-size:clamp(14px,2.4vw,20px);max-width:640px;line-height:1.5}
+.big{background:#ff9800;color:#111;border:0;border-radius:16px;padding:14px 28px;font-size:22px;font-weight:900;cursor:pointer}
+#hint{font-size:12px;opacity:.85;line-height:1.4}
+#selBox{background:#1c262b;border-radius:12px;padding:8px;margin-top:8px;display:none}
+</style></head><body><div id="wrap"><div id="stage">
+<canvas id="c" width="748" height="540"></canvas>
+<div id="side"><h2>🏡 Gaon Raksha</h2>
+<div class="stat" id="coins">🪙 200</div><div class="stat" id="hp">❤️ Gaon HP: 20</div><div class="stat" id="wave">🌊 Wave: 0</div><div class="stat" id="best"></div>
+<button class="tcard" data-t="teer">🏹 Teer Tower<br>🪙40 • Tez goli</button>
+<button class="tcard" data-t="top">💣 Top Cannon<br>🪙80 • Splash damage</button>
+<button class="tcard" data-t="barf">❄️ Barf Tower<br>🪙60 • Dushman slow</button>
+<div id="selBox"><div class="stat" id="selInfo"></div><button class="act" id="upBtn" style="background:#66bb6a">⬆ Upgrade</button><button class="act" id="sellBtn" style="background:#ef5350;color:#fff">💰 Becho</button></div>
+<button class="act" id="waveBtn">▶ Wave Bhejo</button>
+<button class="act" id="speedBtn">⏩ Speed: 1x</button>
+<button class="act small" id="pause">⏸ Pause (P)</button>
+<button class="act small" id="mute">🔊 Sound (M)</button>
+<button class="act small" id="flip">🔄 Flip Screen</button>
+<p id="hint">Tower chuno, phir khaali jagah par tap karo. Bane tower par tap = upgrade/sell.<br>Keys: 1/2/3 tower, Space wave, F speed, P pause, M mute.</p>
+</div>
+<div id="msg"><h1>🏡 Gaon Raksha</h1><p>Dushman raste se aakar <b>Panchayat Bhavan</b> (town hall) par hamla karenge! Towers lagao, waves roko, gaon bachao.<br>🪙 Coins se tower banao • Upgrade/Sell karo • Endless waves!</p><button class="big" id="start">▶ Gaon Bachao</button><p id="best2"></p></div>
+</div></div><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const COLS=11,ROWS=8,CELL=68,OX=0,OY=0; // 748x544 approx
+const PATH=[[0,1],[1,1],[2,1],[3,1],[3,2],[3,3],[4,3],[5,3],[6,3],[6,4],[6,5],[7,5],[8,5],[9,5],[9,4],[9,3],[10,3]];
+const pathSet=new Set(PATH.map(p=>p[0]+','+p[1]));
+const TYPES={teer:{name:'Teer Tower',cost:40,range:150,dmg:12,rate:.45,color:'#8d6e63',emoji:'🏹'},
+ top:{name:'Top Cannon',cost:80,range:135,dmg:34,rate:1.15,splash:55,color:'#455a64',emoji:'💣'},
+ barf:{name:'Barf Tower',cost:60,range:130,dmg:5,rate:.7,slow:.45,color:'#4fc3f7',emoji:'❄️'}};
+let state='menu',coins=200,hp=20,wave=0,speed=1,paused=false,muted=false,selectedType='teer',selectedTower=null;
+let towers=[],enemies=[],shots=[],parts=[],spawnQueue=0,spawnT=0,waveActive=false,time=0;
+let best=+sessionStorage.getItem('gaonBest')||0;
+function showBest(){let t=best?('🏆 Best Wave: '+best):'';document.getElementById('best').textContent=t;document.getElementById('best2').textContent=t;}showBest();
+let AC;function beep(f,d=.1,type='square',v=.08){if(muted)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function hud(){document.getElementById('coins').textContent='🪙 '+coins;document.getElementById('hp').textContent='❤️ Gaon HP: '+hp;document.getElementById('wave').textContent='🌊 Wave: '+wave+(waveActive?' (chal rahi hai)':'');
+ document.querySelectorAll('.tcard').forEach(b=>{b.classList.toggle('sel',b.dataset.t==selectedType);b.disabled=coins<TYPES[b.dataset.t].cost;});
+ let sb=document.getElementById('selBox');
+ if(selectedTower){sb.style.display='block';let t=selectedTower;document.getElementById('selInfo').innerHTML=`${TYPES[t.type].emoji} ${TYPES[t.type].name} Lv${t.lvl}<br>Damage ${Math.round(t.dmg)}`;
+  document.getElementById('upBtn').textContent=t.lvl>=3?'⬆ Max Level':`⬆ Upgrade 🪙${40*t.lvl}`;document.getElementById('upBtn').disabled=t.lvl>=3||coins<40*t.lvl;
+  document.getElementById('sellBtn').textContent=`💰 Becho 🪙${Math.floor(t.spent*.7)}`;}else sb.style.display='none';}
+document.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>{selectedType=b.dataset.t;selectedTower=null;beep(700,.07);hud();});
+document.getElementById('start').onclick=()=>{state='play';document.getElementById('msg').style.display='none';beep(660,.15);hud();};
+document.getElementById('flip').onclick=()=>document.body.classList.toggle('flip');
+function togglePause(){paused=!paused;document.getElementById('pause').textContent=paused?'▶ Resume (P)':'⏸ Pause (P)';}
+function toggleMute(){muted=!muted;document.getElementById('mute').textContent=muted?'🔇 Mute (M)':'🔊 Sound (M)';}
+document.getElementById('pause').onclick=togglePause;document.getElementById('mute').onclick=toggleMute;
+document.getElementById('speedBtn').onclick=()=>{speed=speed==1?2:1;document.getElementById('speedBtn').textContent='⏩ Speed: '+speed+'x';};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state=='play'&&!paused)togglePause();});
+addEventListener('keydown',e=>{if(e.code=='Digit1')selectedType='teer';if(e.code=='Digit2')selectedType='top';if(e.code=='Digit3')selectedType='barf';
+ if(e.code=='Space'){e.preventDefault();startWave();}if(e.code=='KeyF')document.getElementById('speedBtn').click();
+ if(e.code=='KeyP')togglePause();if(e.code=='KeyM')toggleMute();hud();});
+cv.addEventListener('pointerdown',e=>{if(state!='play'||paused)return;let r=cv.getBoundingClientRect();
+ let px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
+ let c=Math.floor(px/CELL),rw=Math.floor(py/CELL);if(c<0||rw<0||c>=COLS||rw>=ROWS)return;
+ let tw=towers.find(t=>t.c==c&&t.r==rw);
+ if(tw){selectedTower=tw;beep(800,.07);hud();return;}
+ if(pathSet.has(c+','+rw)){beep(180,.15,'sawtooth');return;}
+ let T=TYPES[selectedType];if(coins<T.cost){beep(180,.2,'sawtooth');return;}
+ coins-=T.cost;let nt={c,r:rw,type:selectedType,lvl:1,dmg:T.dmg,range:T.range,cool:0,spent:T.cost,x:c*CELL+34,y:rw*CELL+34};
+ towers.push(nt);selectedTower=nt;beep(520,.12,'triangle',.14);burst(nt.x,nt.y,'#ffd23f',10);hud();});
+document.getElementById('upBtn').onclick=()=>{let t=selectedTower;if(!t||t.lvl>=3)return;let cost=40*t.lvl;if(coins<cost)return;coins-=cost;t.spent+=cost;t.lvl++;t.dmg*=1.7;t.range+=14;beep(990,.15);burst(t.x,t.y,'#66bb6a',14);hud();};
+document.getElementById('sellBtn').onclick=()=>{let t=selectedTower;if(!t)return;coins+=Math.floor(t.spent*.7);towers=towers.filter(o=>o!=t);selectedTower=null;beep(880,.12);hud();};
+function startWave(){if(state!='play'||waveActive||paused)return;wave++;waveActive=true;spawnQueue=6+wave*2;spawnT=0;beep(440,.2,'sawtooth',.1);hud();}
+document.getElementById('waveBtn').onclick=startWave;
+function burst(px,py,col,n){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.5,col});}
+function spawn(){let hpE=34*Math.pow(1.24,wave-1)*(0.9+Math.random()*.3);let boss=wave%5==0&&spawnQueue==1;
+ enemies.push({seg:0,t:0,x:PATH[0][0]*CELL+34,y:PATH[0][1]*CELL+34,hp:boss?hpE*9:hpE,max:boss?hpE*9:hpE,sp:boss?30:52+Math.random()*16+wave,slowT:0,slowF:1,boss,reward:boss?90:8+wave});}
+function update(dt){if(state!='play'||paused)return;dt*=speed;time+=dt;
+ if(waveActive&&spawnQueue>0){spawnT-=dt;if(spawnT<=0){spawn();spawnQueue--;spawnT=Math.max(.35,1.05-wave*.04);}}
+ if(waveActive&&spawnQueue==0&&enemies.length==0){waveActive=false;let bonus=25+wave*3;coins+=bonus;beep(784,.2);setTimeout(()=>beep(1046,.25),120);
+   if(wave>best){best=wave;sessionStorage.setItem('gaonBest',best);showBest();}hud();}
+ // enemies along path
+ for(let e of enemies){e.slowT-=dt;let f=e.slowT>0?e.slowF:1;let move=e.sp*f*dt;
+   while(move>0&&e.seg<PATH.length-1){let a=PATH[e.seg],b=PATH[e.seg+1];let ax=a[0]*CELL+34,ay=a[1]*CELL+34,bx=b[0]*CELL+34,by=b[1]*CELL+34;
+     let d=Math.hypot(bx-e.x,by-e.y);if(d<=move){e.x=bx;e.y=by;e.seg++;move-=d;}else{e.x+=(bx-e.x)/d*move;e.y+=(by-e.y)/d*move;move=0;}}
+   if(e.seg>=PATH.length-1){e.done=true;hp-=e.boss?5:1;beep(140,.3,'sawtooth',.15);burst(e.x,e.y,'#ef5350',16);
+     if(hp<=0){hp=0;state='over';if(wave>best){best=wave;sessionStorage.setItem('gaonBest',best);}
+       let m=document.getElementById('msg');m.style.display='flex';m.innerHTML=`<h1>💔 Gaon Gir Gaya!</h1><p>Wave <b>${wave}</b> tak tike rahe. Session Best: <b>${best}</b></p><button class="big" onclick="location.reload()">🔄 Phir Khelo</button>`;}
+     hud();}}
+ enemies=enemies.filter(e=>!e.done&&e.hp>0);
+ // towers
+ for(let t of towers){t.cool-=dt;let T=TYPES[t.type];
+   let target=null,bestSeg=-1;for(let e of enemies){let d=Math.hypot(e.x-t.x,e.y-t.y);if(d<=t.range&&e.seg>bestSeg){bestSeg=e.seg;target=e;}}
+   t.target=target;
+   if(target&&t.cool<=0){t.cool=T.rate;shots.push({x:t.x,y:t.y-14,target,dmg:t.dmg,type:t.type,sp:430});beep(t.type=='top'?220:900,.06,'square',.04);}}
+ for(let s of shots){if(!s.target||s.target.hp<=0){s.dead=true;continue;}let d=Math.hypot(s.target.x-s.x,s.target.y-s.y);
+   if(d<16){s.dead=true;let T=TYPES[s.type];
+     let hits=T.splash?enemies.filter(e=>Math.hypot(e.x-s.target.x,e.y-s.target.y)<=T.splash):[s.target];
+     hits.forEach(e=>{e.hp-=s.dmg;if(T.slow){e.slowT=1.6;e.slowF=T.slow;}
+       if(e.hp<=0&&!e.counted){e.counted=true;coins+=e.reward;burst(e.x,e.y,e.boss?'#ffd23f':'#aed581',e.boss?28:10);beep(1200,.08,'triangle',.06);hud();}});
+     if(T.splash)burst(s.target.x,s.target.y,'#ff9800',14);
+   }else{s.x+=(s.target.x-s.x)/d*s.sp*dt;s.y+=(s.target.y-s.y)/d*s.sp*dt;}}
+ shots=shots.filter(s=>!s.dead);enemies=enemies.filter(e=>e.hp>0);
+ parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});parts=parts.filter(p=>p.life>0);
+}
+function draw(){x.fillStyle='#7cb342';x.fillRect(0,0,748,540);
+ for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){if((c+r)%2==0){x.fillStyle='#00000010';x.fillRect(c*CELL,r*CELL,CELL,CELL);}
+   x.strokeStyle='#0002';x.strokeRect(c*CELL+.5,r*CELL+.5,CELL,CELL);}
+ // decorations deterministic
+ x.font='20px system-ui';x.textAlign='center';
+ [[0,4],[1,6],[5,1],[7,1],[10,6],[2,6],[8,0],[5,6]].forEach((p,i)=>{if(!pathSet.has(p[0]+','+p[1])&&!towers.find(t=>t.c==p[0]&&t.r==p[1]))x.fillText(i%2?'🌳':'🏠',p[0]*CELL+34,p[1]*CELL+42);});
+ // path
+ PATH.forEach((p,i)=>{x.fillStyle='#d7a86e';x.fillRect(p[0]*CELL+3,p[1]*CELL+3,CELL-6,CELL-6);x.fillStyle='#0002';x.fillRect(p[0]*CELL+14,p[1]*CELL+30,10,5);x.fillRect(p[0]*CELL+42,p[1]*CELL+18,10,5);});
+ x.font='24px system-ui';x.fillText('🚪',34,PATH[0][1]*CELL+42);
+ // town hall at end
+ let th=PATH[PATH.length-1];x.fillStyle='#fff8e1';x.fillRect(th[0]*CELL+6,th[1]*CELL+18,56,44);x.fillStyle='#c62828';
+ x.beginPath();x.moveTo(th[0]*CELL+2,th[1]*CELL+20);x.lineTo(th[0]*CELL+34,th[1]*CELL-2);x.lineTo(th[0]*CELL+66,th[1]*CELL+20);x.fill();
+ x.font='20px system-ui';x.fillText('🏛️',th[0]*CELL+34,th[1]*CELL+50);
+ if(selectedTower){x.strokeStyle='#ffd23f';x.lineWidth=3;x.beginPath();x.arc(selectedTower.x,selectedTower.y,selectedTower.range,0,7);x.stroke();}
+ towers.forEach(t=>{let T=TYPES[t.type];x.fillStyle='#6d4c41';x.fillRect(t.x-24,t.y+6,48,24);x.fillStyle=T.color;x.fillRect(t.x-20,t.y-26,40,34);
+   x.fillStyle='#37474f';x.fillRect(t.x-24,t.y-32,48,9);x.font='24px system-ui';x.fillText(T.emoji,t.x,t.y+2);
+   x.fillStyle='#ffd23f';x.font='bold 13px system-ui';x.fillText('Lv'+t.lvl,t.x,t.y+44);});
+ enemies.forEach(e=>{let s=e.boss?30:19;x.fillStyle=e.slowT>0?'#81d4fa':'#c62828';x.beginPath();x.arc(e.x,e.y,s,0,7);x.fill();
+   x.fillStyle='#ffcc80';x.beginPath();x.arc(e.x,e.y-4,s*.55,0,7);x.fill();x.fillStyle='#111';
+   x.fillRect(e.x-8,e.y-9,4,4);x.fillRect(e.x+4,e.y-9,4,4);x.font=(e.boss?26:18)+'px system-ui';x.fillText(e.boss?'👹':'😠',e.x,e.y+s+4);
+   x.fillStyle='#0008';x.fillRect(e.x-20,e.y-s-12,40,6);x.fillStyle='#66bb6a';x.fillRect(e.x-20,e.y-s-12,40*Math.max(0,e.hp/e.max),6);});
+ shots.forEach(s=>{x.fillStyle=s.type=='barf'?'#b3e5fc':s.type=='top'?'#212121':'#fff59d';x.beginPath();x.arc(s.x,s.y,s.type=='top'?7:4,0,7);x.fill();});
+ parts.forEach(p=>{x.globalAlpha=Math.max(0,p.life*2);x.fillStyle=p.col;x.fillRect(p.x-3,p.y-3,6,6);x.globalAlpha=1;});
+ if(paused){x.fillStyle='#000a';x.fillRect(0,0,748,540);x.fillStyle='#fff';x.font='900 40px system-ui';x.fillText('⏸ Ruka Hua Hai',374,270);}
+ if(state=='play'&&!waveActive&&wave==0){x.fillStyle='#0009';x.fillRect(120,470,510,44);x.fillStyle='#fff';x.font='bold 19px system-ui';x.fillText('Tower lagao, phir ▶ Wave Bhejo dabao!',375,498);}
+}
+hud();let last=performance.now();
+function loop(t){let dt=Math.min(.033,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+window.__probe={state:()=>state,towers:()=>towers,enemies:()=>enemies,coins:()=>coins,wave:()=>wave,startWave};
+</script></body></html>

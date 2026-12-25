@@ -1,0 +1,276 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Halwai Jalebi — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#4a1e05;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#3a1402;background-image:radial-gradient(#ffb03a33 1.2px,transparent 1.7px),radial-gradient(120% 90% at 50% 0,#8a3b08,#3a1402 68%);background-size:24px 24px,100% 100%}
+.poster{width:min(96vw,540px);background:linear-gradient(180deg,#fff3d6,#f6ddab);border:3px double #a13d05;border-radius:14px;padding:8px 12px 6px;text-align:center;box-shadow:0 10px 30px #000a}
+h1{margin:0;font-size:clamp(26px,7vw,40px);letter-spacing:2px;color:#a13d05;text-shadow:2px 2px 0 #ffb03a}
+.sub{font-style:italic;font-size:13px;color:#7a4a12}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;width:min(96vw,540px)}
+.pill{background:#fff3d6;border:2px solid #a13d05;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 #a13d05}
+.pill b{color:#d35400}
+#order{width:min(96vw,540px);background:#fff8e6;border:2px dashed #a13d05;border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;box-shadow:0 6px 16px #0007}
+#patience{flex:1;height:10px;background:#e8d5ae;border-radius:99px;margin:0 10px;overflow:hidden}
+#patienceFill{height:100%;width:100%;background:linear-gradient(90deg,#ff5a3c,#ffb03a,#2fbf71);transition:width .2s linear}
+#wrap{position:relative;width:min(94vw,480px,calc(100dvh - 365px));min-width:270px;margin-top:8px}
+canvas{width:100%;display:block;border:3px solid #ffb03a;border-radius:22px;box-shadow:0 18px 44px #000c;background:#2a0d02;cursor:crosshair}
+#msg{min-height:22px;font-weight:700;color:#ffd98a;margin:7px 0 2px;text-align:center;font-size:15px;text-shadow:1px 1px 0 #000}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;width:min(96vw,540px)}
+button{font-family:inherit;background:linear-gradient(180deg,#ffb03a,#e8751a);color:#fff8e6;border:2px solid #6d2a03;border-radius:999px;padding:10px 17px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #6d2a03}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #6d2a03}
+button.ghost{background:#4a1e05;color:#ffd98a;border-color:#ffb03a;box-shadow:0 4px 0 #000}
+#serveBtn{flex:1.2;font-size:17px;padding:13px 10px;border-radius:16px;background:linear-gradient(180deg,#2fbf71,#1e8a4c);border-color:#0d4d28;box-shadow:0 4px 0 #0d4d28}
+.help{font-size:11.5px;color:#f3d3a8;opacity:.92;text-align:center;margin-top:7px;max-width:540px}
+#overlay{position:fixed;inset:0;background:#3a1402d9;display:none;place-items:center;z-index:9;padding:18px}
+.card{background:linear-gradient(180deg,#fff3d6,#f2d49b);border:4px double #a13d05;border-radius:20px;padding:24px 22px;text-align:center;max-width:430px;width:100%;box-shadow:0 24px 60px #000}
+.card h2{margin:0 0 8px;font-size:30px;color:#a13d05}
+.card p{line-height:1.55;margin:6px 0 14px}
+.stars{font-size:34px;letter-spacing:5px}
+</style></head><body>
+<div class="poster"><h1>🍥 HALWAI JALEBI</h1><div class="sub">Garam kadhai, ghumavdaar jalebi — grahak khush, jeb garam!</div></div>
+<div id="hud">
+<span class="pill">Score <b id="score">0</b></span><span class="pill">🪙 <b id="coins">0</b></span>
+<span class="pill">Combo <b id="combo">x1</b></span><span class="pill">Grahak <b id="served">0</b></span>
+<span class="pill">Naraz <b id="angry">😡 0/3</b></span><span class="pill">Best <b id="best">0</b></span></div>
+<div id="order"><span id="cust">🧑 Grahak</span><div id="patience"><div id="patienceFill"></div></div><span id="want">🍥 x2</span></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="msg">Sunehri rekha par ungli ghumao — jalebi banao!</div>
+<div class="row">
+<button id="serveBtn">🍥 PAROSO!</button>
+<button id="clearBtn" class="ghost">🧹 Saaf</button>
+<button id="pauseBtn" class="ghost">⏸ Pause</button>
+<button id="muteBtn" class="ghost">🔊</button>
+<button id="restartBtn">↻ Phir Se</button></div>
+<div class="help">Touch: dabaa ke sunehri spiral par ghumao, phir PAROSO • Keyboard: arrows nozzle, Space dabaa ke batter, Enter paroso, P pause<br>Rekha ke jitna paas, utni kurkuri jalebi — zyada tip!</div>
+<div id="overlay"><div class="card"><div class="stars" id="ovStars">🍥</div><h2 id="ovTitle">Halwai Jalebi</h2><p id="ovText"></p><button id="ovBtn">🔥 Kadhai Chalu</button></div></div>
+<script>
+'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
+const W=560,H=560,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let dpr=1;
+function fit(){dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio='1';ctx.setTransform(dpr,0,0,dpr,0,0);}
+fit();addEventListener('resize',fit);
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,v,slide){if(muted||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.11,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}
+function sizzle(){if(muted||!AC)return;const n=AC.sampleRate*.14,b=AC.createBuffer(1,n,AC.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*.5;const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=3800;s.buffer=b;g.gain.value=.045;s.connect(f).connect(g).connect(AC.destination);s.start();}
+const sfx={pour:sizzle,coin:()=>{tone(1318,.09,'square',.07);setTimeout(()=>tone(1760,.16,'square',.07),80);},
+ good:()=>[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.11),i*80)),
+ bad:()=>tone(210,.3,'sawtooth',.08,130),click:()=>tone(660,.07,'triangle',.08),
+ bell:()=>tone(1568,.35,'sine',.1)};
+const CUSTOMERS=[['🧕','Bua Ji'],['👳','Sardar Ji'],['👵','Dadi'],['🧑','Bhaiya'],['👧','Chhutki'],['👴','Baba'],['👩','Didi'],['🧔','Chacha']];
+const CX=W/2,CY=H/2+8;
+let state='menu',score=0,coins=0,combo=1,served=0,angry=0,best=0,time=0;
+let order=null,guide=[],trail=[],bins=new Set(),distSum=0,distN=0,pouring=false;
+let nozzle={x:CX,y:CY},bubbles=[],floaters=[],syrupT=0,lastPourSfx=0;
+const keys={};
+try{best=+localStorage.getItem('jalebiBest')||0;}catch(e){}
+function makeGuide(turns){
+  guide=[];const maxR=196,steps=420;
+  for(let i=0;i<=steps;i++){const t=i/steps,a=t*turns*6.283-Math.PI/2,r=14+t*(maxR-14);
+    guide.push({x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r});}
+}
+function newOrder(){
+  const c=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+  const level=1+Math.floor(served/3);
+  order={face:c[0],name:c[1],want:1+Math.floor(Math.random()*Math.min(2+level,4)),done:0,
+    patience:1,patienceTime:Math.max(34,58-level*4),turns:Math.min(2.4+level*.45+Math.random()*.5,5)};
+  clearPan();updateOrder();updateHUD();
+}
+function clearPan(){makeGuide(order?order.turns:3);trail=[];bins=new Set();distSum=0;distN=0;
+  nozzle={x:guide[0].x,y:guide[0].y};}
+function updateOrder(){
+  if(!order)return;
+  $('cust').textContent=order.face+' '+order.name;
+  $('want').textContent='🍥 '+order.done+'/'+order.want;
+  $('patienceFill').style.width=Math.max(0,order.patience*100)+'%';
+}
+function updateHUD(){$('score').textContent=score;$('coins').textContent=coins;$('combo').textContent='x'+combo;
+  $('served').textContent=served;$('angry').textContent='😡 '+angry+'/3';$('best').textContent=best;}
+function msg(t){$('msg').textContent=t;}
+function showOverlay(t,x,b,s){$('ovTitle').textContent=t;$('ovText').innerHTML=x;$('ovBtn').textContent=b;$('ovStars').textContent=s||'🍥';$('overlay').style.display='grid';}
+function hideOverlay(){$('overlay').style.display='none';}
+let overlayAction=null;
+$('ovBtn').onclick=()=>{audio();sfx.click();hideOverlay();if(overlayAction)overlayAction();};
+function coverage(){return bins.size/40;}
+function accuracy(){if(!distN)return 0;const avg=distSum/distN;return Math.max(0,1-avg/52);}
+function addBatter(x,y){
+  const last=trail[trail.length-1];
+  if(last&&Math.hypot(x-last.x,y-last.y)<5)return;
+  trail.push({x,y});if(trail.length>900)trail.shift();
+  /* sabse paas wala guide point */
+  let bi=0,bd=1e12;
+  for(let i=0;i<guide.length;i+=2){const dx=x-guide[i].x,dy=y-guide[i].y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i;}}
+  distSum+=Math.sqrt(bd);distN++;
+  bins.add(Math.floor(bi/guide.length*40));
+  if(time-lastPourSfx>.16){sfx.pour();lastPourSfx=time;}
+  for(let i=0;i<2;i++)bubbles.push({x:x+(Math.random()-.5)*26,y:y+(Math.random()-.5)*26,r:2+Math.random()*4,life:.8});
+  const cov=Math.round(coverage()*100);
+  if(cov>=55&&cov<100)msg('🍥 '+cov+'% ban gayi — PAROSO dabaa sakte ho!');
+  else if(cov>=100)msg('🌟 Poori jalebi! Ab PAROSO!');
+}
+function serve(){
+  if(state!=='play')return;
+  const cov=coverage();
+  if(cov<.4){msg('😬 Itni chhoti jalebi? Pehle spiral poora ghumao ('+Math.round(cov*100)+'%)');sfx.bad();return;}
+  const quality=cov*.55+accuracy()*.45;
+  const stars=quality>.82?3:quality>.62?2:quality>.45?1:0;
+  if(stars===0){msg('🥴 Jalebi tedhi-medhi hai! Saaf karke phir banao.');sfx.bad();combo=1;clearPan();updateHUD();return;}
+  const tip=stars===3?30:stars===2?15:5;
+  const gained=Math.round((60+quality*140)*combo)+tip;
+  score+=gained;coins+=10*stars+tip;combo=Math.min(5,combo+(stars===3?1:0));
+  order.done++;syrupT=1;sfx.coin();sfx.good();
+  floaters.push({x:CX,y:CY-190,text:'+'+gained+' '+'★'.repeat(stars),life:1.4});
+  msg(order.face+' '+order.name+': "'+(stars===3?'Wah halwai ji, kurkuri! 🌟':stars===2?'Badhi hai! 😋':'Chalegi... 🙂')+'" +'+gained);
+  if(score>best){best=score;try{localStorage.setItem('jalebiBest',best);}catch(e){}}
+  if(order.done>=order.want){
+    served++;const bonus=Math.round(order.patience*80);score+=bonus;sfx.bell();
+    floaters.push({x:CX,y:CY-150,text:'Order poora! Bonus +'+bonus,life:1.6});
+    setTimeout(()=>{if(state==='play'){newOrder();msg('🔔 Agla grahak: '+order.face+' '+order.name+' ko '+order.want+' jalebi chahiye!');}},650);
+    state='serving';setTimeout(()=>{if(state==='serving')state='play';},660);
+  }else{
+    order.turns=Math.min(5,order.turns+.25);clearPan();
+  }
+  updateOrder();updateHUD();
+}
+$('serveBtn').onclick=()=>{audio();serve();};
+$('clearBtn').onclick=()=>{audio();if(state==='play'){clearPan();combo=1;updateHUD();msg('🧹 Kadhai saaf — nayi jalebi shuru!');sfx.click();}};
+function customerLeaves(){
+  angry++;combo=1;sfx.bad();updateHUD();
+  if(angry>=3){
+    state='over';
+    if(score>best){best=score;try{localStorage.setItem('jalebiBest',best);}catch(e){}}
+    showOverlay('😡 Dukaan Band!','Teen grahak naraz hokar chale gaye!<br>Score: <b>'+score+'</b> • 🪙 '+coins+' • Grahak khush: '+served+'<br>Best: <b>'+best+'</b>','↻ Phir Se Dukaan','🍥');
+    overlayAction=()=>restart();
+  }else{
+    msg('😡 '+order.name+' naraz hokar chale gaye! ('+angry+'/3)');
+    newOrder();
+  }
+}
+function step(dt){
+  time+=dt;
+  bubbles=bubbles.filter(b=>{b.life-=dt;b.r+=dt*5;return b.life>0;});
+  floaters=floaters.filter(f=>{f.life-=dt;f.y-=dt*36;return f.life>0;});
+  if(syrupT>0)syrupT-=dt;
+  if(state!=='play'&&state!=='serving')return;
+  if(Math.random()<.5)bubbles.push({x:CX+(Math.random()-.5)*380,y:CY+(Math.random()-.5)*380,r:1.5+Math.random()*3.5,life:.9});
+  /* keyboard nozzle */
+  const ns=300*dt;let moved=false;
+  if(keys.left){nozzle.x-=ns;moved=true;}if(keys.right){nozzle.x+=ns;moved=true;}
+  if(keys.up){nozzle.y-=ns;moved=true;}if(keys.down){nozzle.y+=ns;moved=true;}
+  nozzle.x=Math.max(CX-225,Math.min(CX+225,nozzle.x));
+  nozzle.y=Math.max(CY-225,Math.min(CY+225,nozzle.y));
+  if(moved&&pouring&&state==='play')addBatter(nozzle.x,nozzle.y);
+  if(state==='play'&&order){
+    order.patience-=dt/order.patienceTime;updateOrder();
+    if(order.patience<=0)customerLeaves();
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  /* dukaan ki deewar */
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#6d2a03');bg.addColorStop(1,'#2a0d02');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffb03a22';
+  for(let x=14;x<W;x+=44)for(let y=14;y<H;y+=44){ctx.beginPath();ctx.arc(x,y,3,0,6.29);ctx.fill();}
+  /* aag */
+  for(let i=0;i<9;i++){const fx=CX-150+i*37,fl=26+Math.sin(time*11+i*1.7)*9;
+    const fg=ctx.createLinearGradient(0,H-24,0,H-24-fl-22);fg.addColorStop(0,'#ff5a1a');fg.addColorStop(1,'rgba(255,200,60,0)');
+    ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(fx-13,H-18);ctx.quadraticCurveTo(fx,H-30-fl-24,fx+13,H-18);ctx.closePath();ctx.fill();}
+  /* kadhai */
+  ctx.fillStyle='#1c1c22';ctx.beginPath();ctx.arc(CX,CY,238,0,6.29);ctx.fill();
+  const iron=ctx.createRadialGradient(CX-70,CY-80,40,CX,CY,238);iron.addColorStop(0,'#4a4a55');iron.addColorStop(.75,'#26262e');iron.addColorStop(1,'#101014');
+  ctx.fillStyle=iron;ctx.beginPath();ctx.arc(CX,CY,230,0,6.29);ctx.fill();
+  ctx.strokeStyle='#8a8a96';ctx.lineWidth=5;ctx.beginPath();ctx.arc(CX,CY,230,0,6.29);ctx.stroke();
+  /* kadhai ke kaan */
+  ctx.strokeStyle='#3a3a44';ctx.lineWidth=13;
+  ctx.beginPath();ctx.arc(CX-244,CY,20,1.2,4.4);ctx.stroke();
+  ctx.beginPath();ctx.arc(CX+244,CY,20,-1.4,1.9);ctx.stroke();
+  /* tel */
+  const oil=ctx.createRadialGradient(CX-60,CY-70,30,CX,CY,216);oil.addColorStop(0,'#c97a12');oil.addColorStop(.7,'#9a5608');oil.addColorStop(1,'#6d3a04');
+  ctx.fillStyle=oil;ctx.beginPath();ctx.arc(CX,CY,214,0,6.29);ctx.fill();
+  bubbles.forEach(b=>{if(Math.hypot(b.x-CX,b.y-CY)>208)return;ctx.globalAlpha=Math.max(0,b.life)*.75;
+    ctx.strokeStyle='#ffd98a';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.29);ctx.stroke();});
+  ctx.globalAlpha=1;
+  /* guide spiral */
+  ctx.strokeStyle='rgba(255,240,190,.85)';ctx.lineWidth=5;ctx.setLineDash([2,13]);ctx.lineCap='round';
+  ctx.beginPath();guide.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+  const start=guide[0],end=guide[guide.length-1];
+  ctx.fillStyle='#2fbf71';ctx.beginPath();ctx.arc(start.x,start.y,9,0,6.29);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.fillText('▶',start.x,start.y+4);
+  ctx.fillStyle='#ff5a3c';ctx.beginPath();ctx.arc(end.x,end.y,8,0,6.29);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText('★',end.x,end.y+4);
+  /* batter trail — chamakti jalebi */
+  if(trail.length>1){
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='#8a3b08';ctx.lineWidth=19;ctx.beginPath();
+    trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y+3):ctx.moveTo(p.x,p.y+3));ctx.stroke();
+    const tg=ctx.createLinearGradient(CX-200,CY-200,CX+200,CY+200);
+    tg.addColorStop(0,'#ffb03a');tg.addColorStop(.5,'#f07d0a');tg.addColorStop(1,'#c95a04');
+    ctx.strokeStyle=tg;ctx.lineWidth=16;ctx.beginPath();
+    trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+    ctx.strokeStyle='rgba(255,246,200,.75)';ctx.lineWidth=5;ctx.beginPath();
+    trail.forEach((p,i)=>i?ctx.lineTo(p.x-3,p.y-4):ctx.moveTo(p.x-3,p.y-4));ctx.stroke();
+  }
+  if(syrupT>0){ctx.fillStyle='rgba(255,190,60,'+(syrupT*.22)+')';ctx.beginPath();ctx.arc(CX,CY,214,0,6.29);ctx.fill();}
+  /* nozzle / kapda */
+  ctx.save();ctx.translate(nozzle.x,nozzle.y);
+  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.moveTo(-17,-46);ctx.quadraticCurveTo(0,-58,17,-46);ctx.lineTo(5,-6);ctx.lineTo(-5,-6);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#a13d05';ctx.lineWidth=2.4;ctx.stroke();
+  ctx.fillStyle='#d63c6e';ctx.fillRect(-15,-44,30,8);
+  if(pouring){ctx.fillStyle='#ffb03a';ctx.beginPath();ctx.ellipse(0,3,5,10,0,0,6.29);ctx.fill();}
+  ctx.restore();
+  /* progress ring upar */
+  const cov=coverage();
+  ctx.fillStyle='#000000aa';ctx.beginPath();ctx.roundRect(CX-112,10,224,30,15);ctx.fill();
+  ctx.fillStyle='#5e3d08';ctx.beginPath();ctx.roundRect(CX-104,18,208,14,7);ctx.fill();
+  ctx.fillStyle=cov>=.55?'#2fbf71':'#ffb03a';
+  if(cov>0){ctx.beginPath();ctx.roundRect(CX-104,18,208*Math.min(1,cov),14,7);ctx.fill();}
+  ctx.fillStyle='#fff';ctx.font='bold 12px Georgia';
+  ctx.fillText('Jalebi '+Math.round(cov*100)+'%'+(cov>=.55?' — PAROSO! ✓':''),CX,29);
+  floaters.forEach(f=>{ctx.globalAlpha=Math.max(0,Math.min(1,f.life));ctx.fillStyle='#ffd166';
+    ctx.font='bold 27px Georgia';ctx.strokeStyle='#6d2a03';ctx.lineWidth=4;
+    ctx.strokeText(f.text,f.x,f.y);ctx.fillText(f.text,f.x,f.y);});
+  ctx.globalAlpha=1;
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(state!=='pause')step(dt);draw();requestAnimationFrame(loop);}
+/* input */
+function pointerPos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+cv.addEventListener('pointerdown',e=>{audio();if(state!=='play')return;pouring=true;const p=pointerPos(e);nozzle=p;addBatter(p.x,p.y);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{const p=pointerPos(e);nozzle=p;if(pouring&&state==='play')addBatter(p.x,p.y);});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>pouring=false));
+function togglePause(){if(state==='play'){state='pause';$('pauseBtn').textContent='▶ Chalu';msg('⏸ Kadhai ruki hai');}
+  else if(state==='pause'){state='play';$('pauseBtn').textContent='⏸ Pause';msg('Jalebi banao! 🍥');}}
+$('pauseBtn').onclick=()=>{audio();sfx.click();togglePause();};
+function restart(){audio();hideOverlay();score=0;coins=0;combo=1;served=0;angry=0;newOrder();state='play';
+  $('pauseBtn').textContent='⏸ Pause';msg('🔔 '+order.face+' '+order.name+' ko '+order.want+' jalebi chahiye!');}
+$('restartBtn').onclick=restart;
+$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted){audio();sfx.click();}};
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+  audio();
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;
+  if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')keys.up=true;
+  if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')keys.down=true;
+  if(e.key===' '){if(state==='menu')$('ovBtn').click();else if(!pouring){pouring=true;if(state==='play')addBatter(nozzle.x,nozzle.y);}}
+  if(e.key==='Enter'&&!e.repeat)serve();
+  if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+  if(e.key==='r'||e.key==='R')restart();
+});
+addEventListener('keyup',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false;
+  if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')keys.up=false;
+  if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')keys.down=false;
+  if(e.key===' ')pouring=false;
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
+newOrder();updateHUD();
+showOverlay('🍥 Halwai Jalebi','Sunehri <b>spiral rekha</b> par ungli ghumao — beech (▶) se bahar (★) tak!<br>Rekha ke paas rahoge to ★★★ kurkuri jalebi, zyada tip.<br>Grahak ka sabr khatm hone se pehle order poora karo — 3 naraz = dukaan band!','🔥 Kadhai Chalu','🍥☕🍥');
+overlayAction=()=>{state='play';msg('🔔 '+order.face+' '+order.name+' ko '+order.want+' jalebi chahiye!');};
+requestAnimationFrame(loop);
+</script></body></html>

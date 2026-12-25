@@ -1,0 +1,192 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Bazaar Bhaav — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#3a2410;background:#2b1a0c;background-image:radial-gradient(circle at 15% 0%,#b8860b44,transparent 40%),repeating-linear-gradient(45deg,#2b1a0c 0 14px,#301d0e 14px 28px)}
+#app{max-width:620px;margin:0 auto;padding:10px 10px 20px}
+header{text-align:center;color:#f7e7bd}header .kicker{letter-spacing:.35em;font-size:10px;color:#e8b64c;text-transform:uppercase}h1{margin:2px 0;font-size:clamp(28px,8vw,42px);text-shadow:0 3px 0 #0008}header p{margin:2px 0 8px;color:#f3d9a4;font-style:italic;font-size:14px}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}.chip{background:linear-gradient(#fff6dc,#ecd9a8);border:2px solid #8a5a1d;border-radius:999px;padding:4px 11px;font-weight:bold;font-size:13px;box-shadow:0 2px 0 #0007}.chip b{color:#8b1e1e}
+#goalbar{height:16px;background:#0008;border:2px solid #e8b64c;border-radius:999px;overflow:hidden;margin:4px 2px 8px;position:relative}
+#goalfill{height:100%;width:20%;background:linear-gradient(90deg,#b8860b,#ffd94d,#2e7d6b);transition:width .5s}
+#goalbar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000;line-height:14px}
+#news{background:linear-gradient(#fff8e1,#f0dcab);border:3px double #8a5a1d;border-radius:14px;padding:9px 13px;text-align:center;font-size:14.5px;box-shadow:0 6px 16px #0008;margin-bottom:9px}
+#news b{color:#8b1e1e}
+#board{position:relative;background:linear-gradient(#fdf3d3,#efdbab);border:4px double #8a5a1d;border-radius:18px;padding:10px;box-shadow:0 14px 34px #000a}
+.item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;cursor:pointer;background:#fffaf0;border:2px solid #c9a45c;border-radius:13px;padding:8px 10px;margin:0 0 7px;transition:.15s}
+.item.sel{border-color:#8b1e1e;background:#fff2cf;box-shadow:0 3px 0 #8b1e1e;transform:scale(1.012)}
+.item .emo{font-size:30px;width:40px;text-align:center}
+.item .nm{flex:1;min-width:0}.item .nm b{font-size:16px;display:block}.item .nm small{color:#7a5a30}
+.item .pr{text-align:right}.item .pr b{font-size:17px;display:block}.up{color:#1e7a3c}.down{color:#b03a2e}.flat{color:#8a7a5a}
+.item .own{background:#17594b;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:bold;white-space:nowrap}
+#chartwrap{background:#fffaf0;border:2px solid #c9a45c;border-radius:13px;padding:6px 8px 2px}
+#chartwrap div{font-size:12.5px;color:#7a5a30;text-align:center}
+canvas#chart{display:block;width:100%;height:86px}
+#trade{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center}
+.qty{display:flex;gap:4px}.qbtn{font:inherit;font-weight:bold;cursor:pointer;border:2px solid #8a5a1d;background:#fff6dc;border-radius:999px;padding:8px 13px}.qbtn.sel{background:#8b1e1e;color:#ffe9b0}
+.btn{font:inherit;font-weight:bold;cursor:pointer;border:2px solid #5d3510;border-radius:999px;padding:11px 19px;background:linear-gradient(#2e7d6b,#17594b);color:#fff8e1;box-shadow:0 4px 0 #0c352c;font-size:15px}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c352c}
+.btn.sell{background:linear-gradient(#d94f30,#9c2418);box-shadow:0 4px 0 #4d150c}
+.btn.day{background:linear-gradient(#e8b64c,#b8860b);color:#3a2410;box-shadow:0 4px 0 #6b4a08;font-size:16px;padding:13px 24px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2b1a0caa,#100702dd);padding:18px;text-align:center;z-index:5}
+.card{background:linear-gradient(#fff8e1,#f0dcab);border:3px double #8a5a1d;border-radius:16px;padding:22px 19px;max-width:440px;box-shadow:0 10px 30px #000a}.card h2{margin:0 0 8px;color:#7c1d1d;font-size:28px}.card p{line-height:1.55;margin:7px 0;font-size:15px}
+.hint{text-align:center;color:#e9cf9a;font-size:13px;line-height:1.5}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff8e1;border:2px solid #8a5a1d;border-radius:999px;padding:7px 16px;font-weight:bold;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:6;box-shadow:0 6px 18px #0009}
+</style></head><body><div id="app">
+<header><div class="kicker">Harsh Game Adda Presents</div><h1>🧺 Bazaar Bhaav</h1><p>Sasta khareedo, mehenga becho — 15 din mein Seth bano!</p></header>
+<div id="hud"><span class="chip">📅 Din <b id="day">1/15</b></span><span class="chip">💵 Cash <b id="cash">₹1,000</b></span><span class="chip">📦 Maal <b id="stockval">₹0</b></span><span class="chip">🏦 Kul Daulat <b id="worth">₹1,000</b></span></div>
+<div id="goalbar"><div id="goalfill"></div><span id="goaltext">🎯 Lakshya: ₹3,000</span></div>
+<div id="news">📰 <span id="newstext">Bazaar khul gaya hai!</span></div>
+<div id="board"><div id="items"></div>
+<div id="chartwrap"><div id="charttitle">Bhaav ka graph</div><canvas id="chart"></canvas></div></div>
+<div id="trade">
+<div class="qty" id="qtyrow"></div>
+<button class="btn" id="buyBtn">🛒 Khareedo</button>
+<button class="btn sell" id="sellBtn">💰 Becho</button>
+</div>
+<div id="trade"><button class="btn day" id="dayBtn">🌅 Agla Din →</button>
+<button class="btn" id="pauseBtn" style="background:linear-gradient(#5b3418,#3a2010)">⏸ Pause</button>
+<button class="btn" id="restartBtn" style="background:linear-gradient(#5b3418,#3a2010)">↻ Restart</button></div>
+<p class="hint">Item tap karo, matra chuno, khareedo/becho. Keyboard: ↑↓ item • B khareedo • S becho • N agla din • P pause<br>⚠️ Aakhri din maal apne-aap bazaar bhaav par bik jayega!</p></div>
+<div id="toast"></div>
+<div id="overlay"><div class="card"><h2 id="ovTitle">Bazaar Bhaav</h2><p id="ovText">Tumhare paas <b>₹1,000</b> hain aur <b>15 din</b>. Roz bhaav badalte hain — akhbaar ki khabar padho, <b>sasta khareedo, mehenga becho</b>, aur <b>₹3,000</b> ki daulat bana kar bazaar ke Seth bano!<br><br>🌶️ Mirchi-haldi jaise maal mein utaar-chadhaav zyada, 🥔 aloo safe par slow.</p><button class="btn day" id="startBtn">▶ Dukaan Kholo</button></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const GOAL=3000,DAYS=15,START_CASH=1000;
+const GOODS=[
+ {id:'aloo',emo:'🥔',name:'Aloo',unit:'bori',base:40,vol:.10,own:0,price:40,hist:[]},
+ {id:'tamatar',emo:'🍅',name:'Tamatar',unit:'peti',base:65,vol:.22,own:0,price:65,hist:[]},
+ {id:'mirch',emo:'🌶️',name:'Laal Mirch',unit:'bori',base:180,vol:.34,own:0,price:180,hist:[]},
+ {id:'haldi',emo:'🟡',name:'Haldi',unit:'bori',base:150,vol:.26,own:0,price:150,hist:[]},
+ {id:'chai',emo:'🍵',name:'Chai Patti',unit:'peti',base:260,vol:.20,own:0,price:260,hist:[]},
+ {id:'kesar',emo:'✨',name:'Kesar',unit:'dabba',base:620,vol:.42,own:0,price:620,hist:[]}];
+const NEWS=[
+ {t:'Baarish se fasal kharab! {g} ke bhaav aasmaan par ☔',mul:1.7},
+ {t:'Shaadiyon ka season! {g} ki maang zoron par 💃',mul:1.45},
+ {t:'Bahar se bada truck bhar ke {g} aa gaya, bhaav gira 🚛',mul:.6},
+ {t:'Mandi mein {g} ki bharmaar, khareeddar gayab 📉',mul:.72},
+ {t:'Hotelon ne {g} ka bada order diya! 🏨',mul:1.35},
+ {t:'Afwah hai {g} band hone wala hai — log toot pade! 😱',mul:1.55}];
+let state='menu',day=1,cash=START_CASH,sel=0,qty=5,trend={};
+let AC=null;function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+const sfx={buy(){tone(784,.09,'triangle',.16);setTimeout(()=>tone(1046,.12,'triangle',.15),70);},
+ sell(){[1318,1568,2093].forEach((f,i)=>setTimeout(()=>tone(f,.13,'triangle',.15),i*70));},
+ day(){tone(523,.15,'sine',.14);setTimeout(()=>tone(659,.2,'sine',.14),120);},
+ bad(){tone(220,.25,'sawtooth',.12,-80);},
+ win(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.16),i*110));}};
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1900);}
+function stockValue(){return GOODS.reduce((s,g)=>s+g.own*g.price,0);}
+function worth(){return cash+stockValue();}
+function render(){
+ $('day').textContent=day+'/'+DAYS;$('cash').textContent=fmt(cash);
+ $('stockval').textContent=fmt(stockValue());$('worth').textContent=fmt(worth());
+ const pct=Math.max(0,Math.min(100,worth()/GOAL*100));
+ $('goalfill').style.width=pct+'%';
+ $('goaltext').textContent='🎯 Lakshya '+fmt(GOAL)+' — abhi '+fmt(worth())+' ('+Math.round(pct)+'%)';
+ const box=$('items');box.innerHTML='';
+ GOODS.forEach((g,i)=>{const prev=g.hist.length>1?g.hist[g.hist.length-2]:g.price;
+  const ch=prev?((g.price-prev)/prev*100):0;
+  const b=document.createElement('button');b.className='item'+(i===sel?' sel':'');
+  b.innerHTML='<span class="emo">'+g.emo+'</span><span class="nm"><b>'+g.name+'</b><small>prati '+g.unit+(g.own?' • khareed bhaav ~'+fmt(g.avg||g.price):'')+'</small></span>'+
+   (g.own?'<span class="own">📦 '+g.own+'</span>':'')+
+   '<span class="pr"><b>'+fmt(g.price)+'</b><small class="'+(ch>0.5?'up':ch<-0.5?'down':'flat')+'">'+(ch>0.5?'▲':ch<-0.5?'▼':'■')+' '+Math.abs(ch).toFixed(0)+'%</small></span>';
+  b.onclick=()=>{audio();sel=i;render();};
+  box.appendChild(b);});
+ // qty buttons
+ const qr=$('qtyrow');qr.innerHTML='';
+ [1,5,10,'MAX'].forEach(q=>{const b=document.createElement('button');b.className='qbtn'+(qty===q?' sel':'');b.textContent=q;
+  b.onclick=()=>{audio();qty=q;render();};qr.appendChild(b);});
+ const g=GOODS[sel],n=qty==='MAX'?Math.floor(cash/g.price):qty;
+ $('buyBtn').textContent='🛒 Khareedo ×'+n+' ('+fmt(n*g.price)+')';
+ $('buyBtn').disabled=state!=='playing'||n<1||n*g.price>cash;
+ const ns=qty==='MAX'?g.own:Math.min(qty,g.own);
+ $('sellBtn').textContent='💰 Becho ×'+ns+' ('+fmt(ns*g.price)+')';
+ $('sellBtn').disabled=state!=='playing'||ns<1;
+ $('dayBtn').textContent=day>=DAYS?'🏁 Aakhri Hisab':'🌅 Agla Din →';
+ drawChart();
+}
+function drawChart(){
+ const cv=$('chart'),ctx=cv.getContext('2d'),r=cv.getBoundingClientRect();
+ const DPR=Math.min(2,window.devicePixelRatio||1);
+ cv.width=r.width*DPR;cv.height=86*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+ const W=r.width,H=86,g=GOODS[sel];
+ $('charttitle').textContent=g.emo+' '+g.name+' ka bhaav — pichhle '+g.hist.length+' din';
+ ctx.clearRect(0,0,W,H);
+ if(g.hist.length<2){ctx.fillStyle='#8a7a5a';ctx.font='italic 13px Georgia';ctx.textAlign='center';ctx.fillText('Graph kal se dikhega…',W/2,H/2);return;}
+ const mn=Math.min(...g.hist)*.92,mx=Math.max(...g.hist)*1.08;
+ const X=i=>14+i*(W-28)/(g.hist.length-1),Y=v=>H-14-(v-mn)/(mx-mn)*(H-28);
+ ctx.strokeStyle='#c9a45c';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(10,Y(g.base));ctx.lineTo(W-10,Y(g.base));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#8a7a5a';ctx.font='10px Georgia';ctx.textAlign='left';ctx.fillText('aam bhaav '+fmt(g.base),12,Y(g.base)-4);
+ const up=g.hist[g.hist.length-1]>=g.hist[0];
+ ctx.strokeStyle=up?'#1e7a3c':'#b03a2e';ctx.lineWidth=2.6;ctx.beginPath();
+ g.hist.forEach((v,i)=>i===0?ctx.moveTo(X(i),Y(v)):ctx.lineTo(X(i),Y(v)));ctx.stroke();
+ ctx.lineTo(X(g.hist.length-1),H-10);ctx.lineTo(X(0),H-10);ctx.closePath();
+ ctx.fillStyle=up?'rgba(46,125,107,.16)':'rgba(176,58,46,.14)';ctx.fill();
+ g.hist.forEach((v,i)=>{ctx.fillStyle='#8b1e1e';ctx.beginPath();ctx.arc(X(i),Y(v),3,0,7);ctx.fill();});
+ ctx.fillStyle='#3a2410';ctx.font='bold 12px Georgia';ctx.textAlign='right';
+ ctx.fillText(fmt(g.price),W-8,Y(g.price)-8);
+}
+function showOverlay(t,html,btn){$('ovTitle').innerHTML=t;$('ovText').innerHTML=html;$('startBtn').textContent=btn;$('overlay').style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function startGame(){audio();day=1;cash=START_CASH;sel=0;qty=5;trend={};
+ GOODS.forEach(g=>{g.own=0;g.avg=0;g.price=Math.round(g.base*(0.9+Math.random()*0.2));g.hist=[g.price];trend[g.id]=(Math.random()-.5)*.06;});
+ state='playing';hideOverlay();
+ $('newstext').innerHTML='Bazaar khul gaya! <b>'+fmt(START_CASH)+'</b> se shuruaat — bhaav dekho, daav lagao!';
+ render();toast('🧺 Dukaan khul gayi!');}
+function buy(){if(state!=='playing')return;audio();const g=GOODS[sel];
+ const n=qty==='MAX'?Math.floor(cash/g.price):qty;
+ if(n<1||n*g.price>cash){sfx.bad();toast('💸 Itne paise nahi hain!');return;}
+ g.avg=g.own?((g.avg*g.own)+(g.price*n))/(g.own+n):g.price;
+ cash-=n*g.price;g.own+=n;sfx.buy();toast('🛒 '+n+' '+g.unit+' '+g.name+' khareeda — '+fmt(n*g.price));render();}
+function sell(){if(state!=='playing')return;audio();const g=GOODS[sel];
+ const n=qty==='MAX'?g.own:Math.min(qty,g.own);
+ if(n<1){sfx.bad();toast('📦 Bechne ko maal hi nahi!');return;}
+ const gain=n*(g.price-(g.avg||g.price));
+ cash+=n*g.price;g.own-=n;if(!g.own)g.avg=0;sfx.sell();
+ toast('💰 '+n+' '+g.unit+' '+g.name+' becha — '+fmt(n*g.price)+(gain>=0?' (munafa +'+fmt(gain)+' 🎉)':' (ghata '+fmt(gain)+' 😖)'));render();}
+function nextDay(){if(state!=='playing')return;audio();
+ if(day>=DAYS){finish();return;}
+ day++;sfx.day();
+ // random news event on one good
+ let newsHtml='Aaj bazaar shaant hai, bhaav thode-thode hile.';
+ const ev=Math.random()<0.72?NEWS[Math.floor(Math.random()*NEWS.length)]:null;
+ const evGood=ev?GOODS[Math.floor(Math.random()*GOODS.length)]:null;
+ GOODS.forEach(g=>{
+  trend[g.id]=Math.max(-.09,Math.min(.09,trend[g.id]+(Math.random()-.5)*.05));
+  let mul=1+trend[g.id]+(Math.random()-.5)*2*g.vol;
+  // mean reversion toward base so prices don't run away forever
+  mul*=1+((g.base-g.price)/g.base)*0.18;
+  if(ev&&g===evGood)mul*=ev.mul;
+  g.price=Math.max(5,Math.round(g.price*mul));
+  g.hist.push(g.price);});
+ if(ev)newsHtml=ev.t.replace('{g}','<b>'+evGood.emo+' '+evGood.name+'</b>');
+ $('newstext').innerHTML=newsHtml;
+ toast('🌅 Din '+day+' — naye bhaav aa gaye!');
+ if(day===DAYS)toast('⚠️ Aakhri din! Aaj bech do, kal hisab hoga!');
+ render();}
+function finish(){ // auto-sell everything at market price
+ const sv=stockValue();cash+=sv;GOODS.forEach(g=>g.own=0);
+ state='over';const win=cash>=GOAL;
+ if(win)sfx.win();else sfx.bad();render();
+ const title=cash>=5000?'👑 Bazaar Ke Badshah!':win?'🏆 Seth Ji Ban Gaye!':cash>=START_CASH?'🙂 Munafa Hua, Par Seth Nahi Bane':'📉 Ghata Ho Gaya!';
+ showOverlay(title,(sv>0?'Bacha hua maal bazaar bhaav par bika: <b>'+fmt(sv)+'</b><br>':'')+
+  '🏦 Aakhri daulat: <b>'+fmt(cash)+'</b> &nbsp;(lakshya '+fmt(GOAL)+')<br>'+
+  (win?'Mandi mein tumhara naam chalega ab! 🎉':'Koi baat nahi — khabar padh kar, saste mein khareed kar phir koshish karo!'),'▶ Phir Dukaan Kholo');}
+$('buyBtn').onclick=buy;$('sellBtn').onclick=sell;$('dayBtn').onclick=nextDay;
+$('startBtn').onclick=()=>{audio();if(state==='paused'){state='playing';hideOverlay();render();}else startGame();};
+function togglePause(){if(state==='playing'){state='paused';showOverlay('⏸ Dukaan Band (Thodi Der)','Chai-nashta kar lo. Bhaav wahi rukenge jahan hain — din '+day+', daulat '+fmt(worth())+'.','▶ Dukaan Kholo');}
+ else if(state==='paused'){state='playing';hideOverlay();render();}}
+$('pauseBtn').onclick=()=>{audio();togglePause();};
+$('restartBtn').onclick=()=>startGame();
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowdown'){e.preventDefault();sel=Math.min(GOODS.length-1,sel+1);render();}
+ if(k==='arrowup'){e.preventDefault();sel=Math.max(0,sel-1);render();}
+ if(k==='b')buy();if(k==='s')sell();if(k==='n')nextDay();
+ if(k===' '){e.preventDefault();audio();if(state==='menu'||state==='over')startGame();}
+ if(k==='p'||k==='escape')togglePause();});
+addEventListener('resize',()=>{if(state!=='menu')drawChart();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
+// seed a preview board behind the start card
+GOODS.forEach(g=>{g.price=g.base;g.hist=[g.base];});
+render();
+</script></body></html>

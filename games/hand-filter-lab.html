@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Hand Filter Lab</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden; background: #07080d; color: #f4f6ff;
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  video#cam { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0;
+    pointer-events: none;
+  }
+  .brand { pointer-events: none; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
+  .brand h1 { margin: 0; font-size: 19px; letter-spacing: .14em; font-weight: 800; }
+  .brand h1 span { color: #4dff88; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: #c9d2ff; }
+  .status {
+    pointer-events: none; text-align: right; font-size: 11.5px; line-height: 1.5;
+    background: rgba(8,10,18,.55); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 12px; padding: 6px 10px; backdrop-filter: blur(8px);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .status b { color: #4dff88; }
+  .status .warn { color: #ffd166; }
+
+  #hint {
+    position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 4;
+    background: rgba(8,10,18,.62); border: 1px solid rgba(255,255,255,.18);
+    padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    backdrop-filter: blur(8px); pointer-events: none; opacity: 0; transition: opacity .35s;
+    max-width: 92vw; text-align: center;
+  }
+  #hint.show { opacity: 1; }
+  #trick {
+    position: fixed; left: 50%; top: 30%; transform: translate(-50%,-50%) scale(.9); z-index: 4;
+    font-size: clamp(26px, 7vw, 52px); font-weight: 900; letter-spacing: .06em;
+    color: #fff; text-shadow: 0 0 24px rgba(77,255,136,.9), 0 4px 18px rgba(0,0,0,.7);
+    pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; text-align: center;
+  }
+  #trick.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 8px 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: linear-gradient(transparent, rgba(4,5,10,.82) 34%);
+  }
+  .dock-inner { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+  /* Mobile: filters ek swipe wali row, actions bhi ek row — plane dhakta nahi */
+  #filters, .actions {
+    flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px;
+  }
+  #filters::-webkit-scrollbar, .actions::-webkit-scrollbar { display: none; }
+  #filters button, .actions button { flex: 0 0 auto; }
+  @media (min-width: 760px) {
+    #filters, .actions { flex-wrap: wrap; overflow-x: visible; justify-content: center; }
+  }
+  button {
+    min-height: 42px; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(16,19,32,.78); color: #eef1ff;
+    font: inherit; font-size: 13.5px; font-weight: 650; backdrop-filter: blur(8px);
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid #4dff88; outline-offset: 2px; }
+  button.primary { background: #1ed760; border-color: #1ed760; color: #04150a; font-size: 15px; padding: 11px 22px; }
+  button.primary:disabled { opacity: .55; }
+  button[aria-pressed="true"] { background: #4dff88; border-color: #4dff88; color: #04150a; }
+  button.recording { background: #ff3b57; border-color: #ff3b57; color: #fff; }
+  .modes {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: rgba(8,10,18,.78); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(10px); max-width: 560px; margin: 0 auto; width: 100%;
+  }
+  .modes button {
+    flex: 1 1 0; min-height: 46px; padding: 9px 6px; border-radius: 999px;
+    border-color: transparent; background: transparent; font-size: 14.5px; font-weight: 800;
+    white-space: nowrap;
+  }
+  .modes button[aria-pressed="true"] { background: #4dff88; color: #04150a; border-color: #4dff88; }
+  .modes button small { display: block; font-size: 10.5px; font-weight: 650; opacity: .75; margin-top: 1px; }
+  .chip { min-height: 40px; padding: 8px 12px; font-size: 12.5px; }
+  .chip .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .privacy { text-align: center; font-size: 11px; color: #aab4d8; margin: 0; text-shadow: 0 1px 8px #000; }
+  .privacy a { color: #8fd8ff; }
+
+  #errorPanel {
+    position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 18px;
+    background: rgba(4,5,10,.72); backdrop-filter: blur(6px);
+  }
+  #errorPanel.show { display: grid; }
+  .error-card {
+    max-width: 420px; width: 100%; background: #121627; border: 1px solid rgba(255,255,255,.16);
+    border-radius: 20px; padding: 22px; text-align: center;
+  }
+  .error-card h2 { margin: 0 0 8px; font-size: 20px; }
+  .error-card p { margin: 0 0 16px; color: #c9d2ff; font-size: 14px; line-height: 1.55; }
+  .error-card .row { justify-content: center; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 268px; transform: translateX(-50%); z-index: 9;
+    background: rgba(10,14,24,.92); border: 1px solid rgba(77,255,136,.5); color: #eafff1;
+    padding: 10px 16px; border-radius: 14px; font-size: 13.5px; opacity: 0; pointer-events: none;
+    transition: opacity .3s; max-width: 92vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+  @media (max-height: 560px) {
+    .brand p, .privacy { display: none; }
+    button { min-height: 38px; padding: 7px 11px; }
+    .chip { min-height: 36px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Hand filter canvas. Demo mode mein do virtual haath dikh rahe hain."></canvas>
+<video id="cam" playsinline muted></video>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>HAND <span>FILTER</span> LAB</h1>
+    <p id="brandSub">Dono haath ki do-do ungli dikhao — beech mein rainbow sheet banegi</p>
+  </div>
+  <div class="status" id="status" aria-live="polite"><b>Demo mode</b><br>2 haath · -- fps</div>
+</div>
+
+<div id="hint" role="status"></div>
+<div id="trick" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <div class="modes" role="group" aria-label="Ungli mode chuno">
+      <button id="mode11" aria-pressed="false">1-1 Ungli<small>ek-ek ungli</small></button>
+      <button id="mode22" aria-pressed="true">2-2 Ungli<small>do-do ungli</small></button>
+      <button id="modeFull" aria-pressed="false">Poora Haath<small>full skeleton</small></button>
+    </div>
+    <div class="row" id="filters" role="group" aria-label="Filters — ek time par sirf ek"></div>
+    <div class="row actions">
+      <button class="primary" id="startBtn">Camera Shuru Karo</button>
+      <button id="touchBtn" aria-pressed="false">Touch Mode</button>
+      <button id="recordBtn" aria-pressed="false">● Record</button>
+      <button id="photoBtn">Photo Lo</button>
+      <button id="labelsBtn" aria-pressed="false">Labels</button>
+      <button id="flipBtn">Camera Badlo</button>
+      <button id="mirrorBtn" aria-pressed="true">Mirror</button>
+    </div>
+    <p class="privacy">Video tumhare device par hi rehta hai, kahin upload nahi hota. Camera tracking ke liye internet chahiye (library load hoti hai). Record mein sirf video + effects aata hai, buttons nahi.</p>
+  </div>
+</div>
+
+<div id="errorPanel" role="alertdialog" aria-labelledby="errTitle" aria-describedby="errMsg">
+  <div class="error-card">
+    <h2 id="errTitle">Camera nahi chala</h2>
+    <p id="errMsg">Kuch gadbad ho gayi. Fikar mat karo — touch mode mein bhi poora maza milega.</p>
+    <div class="row">
+      <button class="primary" id="retryBtn">Phir Try Karo</button>
+      <button id="errTouchBtn">Touch Mode Chalao</button>
+      <button id="errDemoBtn">Demo Dekho</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Hand Filter Lab =================
+   No-glitch rules:
+   - Render loop (rAF) alag, MediaPipe results alag — ek slow ho toh doosra nahi rukta.
+   - Landmarks smooth (lerp) hote hain; frame drop par last position thodi der
+     fade ke saath hold hoti hai, flicker/disappear nahi.
+   - DPR cap 1.5, FPS girne par quality auto-down (mesh/particles/pixel-filter).
+   - Camera/CDN fail = Hinglish error panel + demo/touch fallback, kabhi blank nahi.
+*/
+var canvas = document.getElementById("stage");
+var ctx = canvas.getContext("2d", { alpha: false });
+var video = document.getElementById("cam");
+var statusEl = document.getElementById("status");
+var hintEl = document.getElementById("hint");
+var trickEl = document.getElementById("trick");
+var toastEl = document.getElementById("toast");
+
+var W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+}
+var resizeTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 120);
+});
+window.addEventListener("orientationchange", function () { setTimeout(resize, 250); });
+resize();
+
+/* ---------- state ---------- */
+var mode = "demo";            // demo | camera | touch
+var fingerMode = "2-2";       // "1-1" | "2-2" | "full" — ek time par sirf ek
+var filter = "normal";        // ek time par sirf ek filter
+var labelsOn = false;
+var mirror = true;
+var facing = "user";
+var quality = 2;              // 2 high, 1 medium, 0 low (adaptive)
+var fpsEMA = 60, lastFrameT = performance.now(), lowFpsSince = 0, highFpsSince = 0;
+var hands = [];               // [{pts:[{x,y} x21] normalized screen coords, label, gesture, alpha, lastSeen}]
+var particles = [];
+var trails = { "0": [], "1": [] };
+var stream = null, handsModel = null, modelLoading = false, sendBusy = false, cameraStarting = false;
+var prevHandDist = null, lastBurst = 0, lastGestureFxAt = 0;
+var pinchScale = 1;
+
+var BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+var TIPS = [4, 8, 12, 16, 20];
+
+var FILTERS = [
+  { id: "normal",  name: "Normal",       color: "#4dff88" },
+  { id: "neon",    name: "Neon Glow",    color: "#00f5ff" },
+  { id: "thermal", name: "Thermal",      color: "#ff7a18" },
+  { id: "matrix",  name: "Matrix",       color: "#00ff41" },
+  { id: "comic",   name: "Comic",        color: "#ffd166" },
+  { id: "noir",    name: "Noir B&W",     color: "#e8e8e8" },
+  { id: "cyber",   name: "Cyberpunk",    color: "#ff2ec4" },
+  { id: "sparkle", name: "Sparkle",      color: "#ffe66d" },
+  { id: "fire",    name: "Fire Ungli",   color: "#ff5722" },
+  { id: "bubble",  name: "Bubble",       color: "#7dd7ff" }
+];
+var THEMES = {
+  normal:  { bone: "#ff3355", dot: "#39ff6a", glow: 0 },
+  neon:    { bone: "#00f5ff", dot: "#ff2ec4", glow: 14 },
+  thermal: { bone: "#ffffff", dot: "#ffe66d", glow: 8 },
+  matrix:  { bone: "#00ff41", dot: "#baffc9", glow: 10 },
+  comic:   { bone: "#111111", dot: "#ff3355", glow: 0 },
+  noir:    { bone: "#ff2233", dot: "#ffffff", glow: 6 },
+  cyber:   { bone: "#00f5ff", dot: "#ff2ec4", glow: 12 },
+  sparkle: { bone: "#ffd166", dot: "#fff3b0", glow: 10 },
+  fire:    { bone: "#ff7a18", dot: "#ffd166", glow: 10 },
+  bubble:  { bone: "#7dd7ff", dot: "#ffffff", glow: 8 }
+};
+
+/* ---------- finger modes: 1-1 / 2-2 / poora haath ---------- */
+var MODE_INFO = {
+  "1-1":  { name: "1-1 UNGLI", tips: [8],
+            sub: "Dono haath ki ek-ek ungli dikhao — beech mein rainbow ribbon banega",
+            hint: "Dono haath ki ek-ek ungli (index) dikhao",
+            touchHint: "Screen par 2 ungliyan rakho — ribbon kheecho" },
+  "2-2":  { name: "2-2 UNGLI", tips: [8, 12],
+            sub: "Dono haath ki do-do ungli dikhao — beech mein rainbow sheet banegi",
+            hint: "Dono haath ki do-do ungli (index + middle) dikhao",
+            touchHint: "Screen par 4 ungliyan rakho (2+2) — sheet kheecho" },
+  "full": { name: "POORA HAATH", tips: TIPS,
+            sub: "Dono poore haath dikhao — skeleton + rainbow plane banega",
+            hint: "Dono poore haath camera ke saamne dikhao",
+            touchHint: "Screen par do ungliyan rakho aur ghumao" }
+};
+function activeTips() { return MODE_INFO[fingerMode].tips; }
+function clearEffects() {
+  // purana filter/mode ka kuch bhi bacha na rahe — saari ek saath nahi chalegi
+  particles = [];
+  trails = { "0": [], "1": [] };
+  rainCols = [];
+  cachedPixel = null;
+  prevHandDist = null;
+}
+function setFingerMode(m) {
+  if (!MODE_INFO[m] || m === fingerMode) { /* phir bhi UI sync */ }
+  fingerMode = m;
+  clearEffects();
+  document.getElementById("mode11").setAttribute("aria-pressed", m === "1-1" ? "true" : "false");
+  document.getElementById("mode22").setAttribute("aria-pressed", m === "2-2" ? "true" : "false");
+  document.getElementById("modeFull").setAttribute("aria-pressed", m === "full" ? "true" : "false");
+  document.getElementById("brandSub").textContent = MODE_INFO[m].sub;
+  showTrick(MODE_INFO[m].name);
+  toast(MODE_INFO[m].hint);
+}
+document.getElementById("mode11").addEventListener("click", function () { setFingerMode("1-1"); });
+document.getElementById("mode22").addEventListener("click", function () { setFingerMode("2-2"); });
+document.getElementById("modeFull").addEventListener("click", function () { setFingerMode("full"); });
+
+/* ---------- filter chips ---------- */
+var filtersEl = document.getElementById("filters");
+FILTERS.forEach(function (f) {
+  var b = document.createElement("button");
+  b.className = "chip"; b.dataset.filter = f.id;
+  b.setAttribute("aria-pressed", f.id === filter ? "true" : "false");
+  var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = f.color;
+  b.appendChild(dot); b.appendChild(document.createTextNode(f.name));
+  b.addEventListener("click", function () { setFilter(f.id); });
+  filtersEl.appendChild(b);
+});
+function setFilter(id) {
+  if (id === filter) return;
+  filter = id;               // sirf yehi ek filter active rahega
+  clearEffects();            // purane filter ke particles/rain/trails turant saaf
+  Array.prototype.forEach.call(filtersEl.children, function (b) {
+    b.setAttribute("aria-pressed", b.dataset.filter === id ? "true" : "false");
+  });
+  var name = FILTERS.filter(function (f) { return f.id === id; })[0].name;
+  showTrick(name.toUpperCase());
+}
+
+/* ---------- helpers ---------- */
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+function toPx(p) { return { x: p.x * W, y: p.y * H }; }
+
+var toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3200);
+}
+var trickTimer = null;
+function showTrick(text) {
+  trickEl.textContent = text; trickEl.classList.add("show");
+  clearTimeout(trickTimer);
+  trickTimer = setTimeout(function () { trickEl.classList.remove("show"); }, 1300);
+}
+function setHint(text) {
+  if (text) { hintEl.textContent = text; hintEl.classList.add("show"); }
+  else hintEl.classList.remove("show");
+}
+
+/* ---------- virtual (demo / touch) hands ---------- */
+var TEMPLATE = [
+  [0,.55],[-.18,.38],[-.30,.26],[-.38,.14],[-.44,.02],
+  [-.16,-.05],[-.18,-.28],[-.19,-.44],[-.20,-.58],
+  [-.05,-.08],[-.05,-.34],[-.05,-.52],[-.05,-.68],
+  [.07,-.06],[.08,-.30],[.09,-.46],[.10,-.60],
+  [.18,-.02],[.20,-.20],[.21,-.33],[.22,-.45]
+];
+var FINGER_CHAINS = [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+function makeHand(cx, cy, scale, rot, flip, curl, pinch) {
+  var pts = TEMPLATE.map(function (p) { return { x: p[0] * flip, y: p[1] }; });
+  // curl: ungliyon ko mutthi ki taraf modo
+  FINGER_CHAINS.forEach(function (chain, fi) {
+    var base = pts[chain[0]];
+    chain.forEach(function (idx, j) {
+      if (j === 0) return;
+      var amt = curl * (0.35 + 0.2 * j);
+      pts[idx].x = lerp(pts[idx].x, base.x, amt);
+      pts[idx].y = lerp(pts[idx].y, base.y + 0.12, amt);
+    });
+    void fi;
+  });
+  if (pinch > 0) { // angootha + index paas
+    var mx = (pts[4].x + pts[8].x) / 2, my = (pts[4].y + pts[8].y) / 2;
+    pts[4].x = lerp(pts[4].x, mx, pinch); pts[4].y = lerp(pts[4].y, my, pinch);
+    pts[8].x = lerp(pts[8].x, mx, pinch); pts[8].y = lerp(pts[8].y, my, pinch);
+  }
+  var cos = Math.cos(rot), sin = Math.sin(rot);
+  var unit = Math.min(W, H); // pixels mein isotropic — portrait par haath kheenchta nahi
+  return pts.map(function (p) {
+    var x = p.x * scale, y = p.y * scale;
+    return {
+      x: cx + (x * cos - y * sin) * unit / Math.max(W, 1),
+      y: cy + (x * sin + y * cos) * unit / Math.max(H, 1)
+    };
+  });
+}
+function demoHands(t) {
+  var s = t / 1000;
+  var spread = 0.21 + Math.sin(s * 0.55) * 0.065;        // haath paas-door hote rahen
+  var bobL = Math.sin(s * 1.3) * 0.045, bobR = Math.cos(s * 1.15) * 0.045;
+  var waveL = Math.sin(s * 2.1) * 0.16, waveR = Math.cos(s * 1.9) * 0.16;
+  var curl = Math.max(0, Math.sin(s * 0.45)) * 0.55;      // kabhi kabhi halki mutthi
+  var pinch = Math.max(0, Math.sin(s * 0.45 + 2.4)) * 0.8;
+  var sc = 0.54;
+  return [
+    { pts: makeHand(0.5 - spread, 0.44 + bobL, sc, waveL - 0.12, 1, curl, pinch),
+      label: "Left Hand", gesture: "Demo", alpha: 1 },
+    { pts: makeHand(0.5 + spread, 0.44 + bobR, sc, waveR + 0.12, -1, curl * 0.6, pinch),
+      label: "Right Hand", gesture: "Demo", alpha: 1 }
+  ];
+}
+
+/* ---------- touch hands ---------- */
+var pointers = new Map();
+canvas.addEventListener("pointerdown", function (e) {
+  if (mode !== "touch") return;
+  pointers.set(e.pointerId, { x: e.clientX / W, y: e.clientY / H });
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (mode !== "touch" || !pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX / W, y: e.clientY / H });
+});
+function endPointer(e) { pointers.delete(e.pointerId); }
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+function touchHands(t) {
+  var arr = Array.from(pointers.values());
+  if (fingerMode === "full") {
+    var sc = 0.48;
+    return arr.slice(0, 2).map(function (p, i) {
+      var wiggle = Math.sin(t / 300 + i * 2) * 0.08;
+      return { pts: makeHand(p.x, p.y + 0.06, sc, wiggle + (i ? 0.15 : -0.15), i ? -1 : 1, 0.08, 0),
+        label: i ? "Right Hand" : "Left Hand", gesture: "Touch", alpha: 1 };
+    });
+  }
+  // 1-1: 2 touch = dono index tips. 2-2: 4 touch = L index/middle + R index/middle
+  // (sirf 2 touch hon toh middle tip khud thoda side mein ban jati hai)
+  var need = fingerMode === "1-1" ? 2 : 4;
+  var pts4 = arr.slice(0, need);
+  if (fingerMode === "2-2" && pts4.length === 2) {
+    pts4 = [pts4[0], { x: pts4[0].x + 0.07, y: pts4[0].y - 0.03 },
+            pts4[1], { x: pts4[1].x - 0.07, y: pts4[1].y - 0.03 }];
+  }
+  if (pts4.length < 2) return [];
+  function pseudoHand(indexTip, middleTip, label) {
+    var pts = [];
+    for (var i = 0; i < 21; i++) pts.push({ x: indexTip.x, y: indexTip.y + 0.18 });
+    pts[8] = { x: indexTip.x, y: indexTip.y };
+    pts[12] = middleTip ? { x: middleTip.x, y: middleTip.y }
+                        : { x: indexTip.x, y: indexTip.y };
+    pts[0] = { x: indexTip.x, y: indexTip.y + 0.22 };
+    pts[9] = { x: indexTip.x, y: indexTip.y + 0.1 };
+    return { pts: pts, label: label, gesture: "Touch", alpha: 1 };
+  }
+  if (fingerMode === "1-1")
+    return [pseudoHand(pts4[0], null, "Left 1 Ungli"), pseudoHand(pts4[1], null, "Right 1 Ungli")];
+  if (pts4.length < 4) return [pseudoHand(pts4[0], pts4[1], "Left 2 Ungli")];
+  return [pseudoHand(pts4[0], pts4[1], "Left 2 Ungli"),
+          pseudoHand(pts4[2], pts4[3], "Right 2 Ungli")];
+}
+
+/* ---------- camera + MediaPipe ---------- */
+var smoothed = {};   // key -> {pts, label, lastSeen}
+function onResults(results) {
+  try {
+    var now = performance.now();
+    var seen = {};
+    var list = (results && results.multiHandLandmarks) || [];
+    var handed = (results && results.multiHandedness) || [];
+    list.slice(0, 2).forEach(function (lm, i) {
+      var rawLabel = (handed[i] && handed[i].label) || (i ? "Right" : "Left");
+      // MediaPipe un-mirrored frame par label deta hai; mirror display mein ulta karo
+      var label = mirror ? (rawLabel === "Left" ? "Right" : "Left") : rawLabel;
+      var key = label;
+      seen[key] = true;
+      var mapped = lm.map(function (p) { return coverMap(p.x, p.y); });
+      var prev = smoothed[key];
+      if (!prev) {
+        smoothed[key] = { pts: mapped, label: label + " Hand", lastSeen: now };
+      } else {
+        // smoothing: tez movement par zyada follow, slow par zyada smooth (jitter khatm)
+        for (var j = 0; j < 21; j++) {
+          var d = dist(prev.pts[j], mapped[j]);
+          var a = clamp(0.25 + d * 6, 0.25, 0.85);
+          prev.pts[j].x = lerp(prev.pts[j].x, mapped[j].x, a);
+          prev.pts[j].y = lerp(prev.pts[j].y, mapped[j].y, a);
+        }
+        prev.lastSeen = now;
+      }
+    });
+    void seen;
+  } catch (err) { /* ek kharab frame poori app nahi girayega */ }
+}
+function coverMap(nx, ny) {
+  var vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+  var scale = Math.max(W / vw, H / vh);
+  var dw = vw * scale, dh = vh * scale;
+  var ox = (W - dw) / 2, oy = (H - dh) / 2;
+  var x = mirror ? 1 - nx : nx;
+  return { x: (ox + x * dw) / W, y: (oy + ny * dh) / H };
+}
+function cameraHands(now) {
+  var out = [];
+  Object.keys(smoothed).forEach(function (key) {
+    var s = smoothed[key];
+    var age = now - s.lastSeen;
+    if (age > 500) { delete smoothed[key]; return; }   // 500ms hold, phir gayab
+    out.push({ pts: s.pts, label: s.label, gesture: "", alpha: age < 160 ? 1 : 1 - (age - 160) / 340 });
+  });
+  out.sort(function (a, b) { return a.pts[0].x - b.pts[0].x; });
+  return out;
+}
+function loadScript(src, timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    var timer = setTimeout(function () { reject(new Error("timeout")); }, timeoutMs);
+    s.onload = function () { clearTimeout(timer); resolve(); };
+    s.onerror = function () { clearTimeout(timer); reject(new Error("load fail")); };
+    s.src = src; document.head.appendChild(s);
+  });
+}
+var MP_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240";
+function ensureModel() {
+  if (handsModel) return Promise.resolve(handsModel);
+  if (modelLoading) return modelLoading;
+  modelLoading = loadScript(MP_BASE + "/hands.js", 20000).then(function () {
+    if (typeof window.Hands !== "function") throw new Error("Hands missing");
+    var h = new window.Hands({ locateFile: function (f) { return MP_BASE + "/" + f; } });
+    h.setOptions({
+      maxNumHands: 2, modelComplexity: 0,
+      minDetectionConfidence: 0.55, minTrackingConfidence: 0.5
+    });
+    h.onResults(onResults);
+    handsModel = h;
+    return h;
+  }).catch(function (e) { modelLoading = null; throw e; });
+  return modelLoading;
+}
+function stopStream() {
+  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+}
+function startCamera() {
+  if (cameraStarting) return;
+  cameraStarting = true;
+  var btn = document.getElementById("startBtn");
+  btn.disabled = true; btn.textContent = "Camera khul raha hai…";
+  hideError();
+  var gum = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+    ? navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: { ideal: 960 }, height: { ideal: 720 } },
+        audio: false
+      })
+    : Promise.reject(new Error("no camera api"));
+  gum.then(function (s) {
+    stopStream(); stream = s; video.srcObject = s;
+    return video.play();
+  }).then(function () {
+    return ensureModel();
+  }).then(function () {
+    mode = "camera"; smoothed = {}; pointers.clear();
+    document.getElementById("touchBtn").setAttribute("aria-pressed", "false");
+    btn.textContent = "Camera Chal Raha Hai";
+    toast("Camera on! " + MODE_INFO[fingerMode].hint);
+    pumpFrames();
+  }).catch(function (err) {
+    var msg = "Camera nahi khula. Permission allow karke phir try karo, ya touch mode chalao — usmein bhi poora maza hai.";
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError"))
+      msg = "Camera permission nahi mili. Browser ki site settings mein camera allow karo, phir \"Phir Try Karo\" dabao. Tab tak touch mode chalao.";
+    else if (err && err.name === "NotFoundError")
+      msg = "Is device par camera nahi mila. Touch mode chalao — do ungliyon se plane kheench sakte ho.";
+    else if (err && /timeout|load fail|Hands missing/.test(err.message || ""))
+      msg = "Hand-tracking library load nahi hui — internet check karke phir try karo. Tab tak touch mode chal raha hai.";
+    showError(msg);
+    setTouchMode(true);
+  }).then(function () {
+    cameraStarting = false; btn.disabled = false;
+    if (mode !== "camera") btn.textContent = "Camera Shuru Karo";
+  });
+}
+function pumpFrames() {
+  if (mode !== "camera" || !handsModel) return;
+  if (!document.hidden && video.readyState >= 2 && !sendBusy) {
+    sendBusy = true;
+    try {
+      var p = handsModel.send({ image: video });
+      if (p && p.catch) p.catch(function () {});
+      if (p && p.then) p.then(function () { sendBusy = false; }, function () { sendBusy = false; });
+      else sendBusy = false;
+    } catch (err) { sendBusy = false; }
+  }
+  requestAnimationFrame(pumpFrames);
+}
+
+/* ---------- background (video ya demo scene) + filters ---------- */
+var smallCanvas = document.createElement("canvas");
+var smallCtx = smallCanvas.getContext("2d", { willReadFrequently: true });
+var pixelFrame = 0, cachedPixel = null;
+
+function drawDemoScene(c, w, h, t) {
+  var g = c.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#101736"); g.addColorStop(0.55, "#1b0f33"); g.addColorStop(1, "#071a24");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  // soft rang-birange gole
+  var blobs = [[0.22, 0.28, "#ff2ec4"], [0.8, 0.22, "#00c2ff"], [0.65, 0.82, "#ffb300"], [0.3, 0.85, "#00e676"]];
+  blobs.forEach(function (b, i) {
+    var bx = (b[0] + Math.sin(t / 2600 + i * 1.7) * 0.04) * w;
+    var by = (b[1] + Math.cos(t / 3100 + i) * 0.04) * h;
+    var r = Math.min(w, h) * 0.34;
+    var rg = c.createRadialGradient(bx, by, 0, bx, by, r);
+    rg.addColorStop(0, b[2] + "55"); rg.addColorStop(1, b[2] + "00");
+    c.fillStyle = rg; c.fillRect(bx - r, by - r, r * 2, r * 2);
+  });
+  // halki grid
+  c.strokeStyle = "rgba(255,255,255,0.05)"; c.lineWidth = 1;
+  var step = Math.max(36, w / 14);
+  c.beginPath();
+  for (var x = step; x < w; x += step) { c.moveTo(x, 0); c.lineTo(x, h); }
+  for (var y = step; y < h; y += step) { c.moveTo(0, y); c.lineTo(w, y); }
+  c.stroke();
+}
+function drawVideoCover(c, w, h) {
+  var vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+  var scale = Math.max(w / vw, h / vh);
+  var dw = vw * scale, dh = vh * scale;
+  c.save();
+  if (mirror) { c.translate(w, 0); c.scale(-1, 1); }
+  c.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  c.restore();
+}
+var CSS_FILTERS = {
+  normal: "none",
+  neon: "saturate(1.9) contrast(1.18) brightness(1.06)",
+  matrix: "grayscale(0.85) brightness(0.75) contrast(1.25) sepia(1) hue-rotate(62deg) saturate(3.2)",
+  noir: "grayscale(1) contrast(1.32) brightness(0.96)",
+  sparkle: "saturate(1.35) brightness(1.1)",
+  fire: "saturate(1.4) contrast(1.08) hue-rotate(-8deg)",
+  bubble: "saturate(1.25) brightness(1.12) hue-rotate(8deg)"
+};
+var PIXEL_FILTERS = { thermal: true, comic: true, cyber: true };
+
+function applyPixelFilter(kind) {
+  var sw = quality === 0 ? 160 : 220;
+  var sh = Math.max(90, Math.round(sw * H / Math.max(W, 1)));
+  if (smallCanvas.width !== sw || smallCanvas.height !== sh) {
+    smallCanvas.width = sw; smallCanvas.height = sh; cachedPixel = null;
+  }
+  pixelFrame++;
+  var skip = quality === 0 && pixelFrame % 2 === 0 && cachedPixel;
+  if (!skip) {
+    if (mode === "camera" && video.readyState >= 2) drawVideoCover(smallCtx, sw, sh);
+    else drawDemoScene(smallCtx, sw, sh, performance.now());
+    var img = smallCtx.getImageData(0, 0, sw, sh);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i], g = d[i + 1], b = d[i + 2];
+      var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (kind === "thermal") {
+        var c = thermalColor(lum); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+      } else if (kind === "comic") {
+        d[i] = posterize(r); d[i + 1] = posterize(g); d[i + 2] = posterize(b);
+      } else { // cyberpunk duotone
+        var c2 = cyberColor(lum);
+        d[i] = clamp(c2[0] * 0.75 + r * 0.35, 0, 255);
+        d[i + 1] = clamp(c2[1] * 0.75 + g * 0.3, 0, 255);
+        d[i + 2] = clamp(c2[2] * 0.8 + b * 0.4, 0, 255);
+      }
+    }
+    smallCtx.putImageData(img, 0, 0);
+    cachedPixel = true;
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(smallCanvas, 0, 0, W, H);
+}
+function posterize(v) {
+  var levels = 4, step = 255 / (levels - 1);
+  return clamp(Math.round(v / step) * step * 1.08, 0, 255);
+}
+function ramp(stops, t) {
+  for (var i = 1; i < stops.length; i++) {
+    if (t <= stops[i][0]) {
+      var a = stops[i - 1], b = stops[i];
+      var f = (t - a[0]) / Math.max(b[0] - a[0], 0.0001);
+      return [lerp(a[1], b[1], f), lerp(a[2], b[2], f), lerp(a[3], b[3], f)];
+    }
+  }
+  var last = stops[stops.length - 1]; return [last[1], last[2], last[3]];
+}
+function thermalColor(t) {
+  return ramp([[0,8,0,32],[0.25,90,0,140],[0.45,220,30,60],[0.65,255,122,24],[0.85,255,214,64],[1,255,255,240]], t);
+}
+function cyberColor(t) {
+  return ramp([[0,6,0,40],[0.35,90,0,160],[0.6,255,46,196],[0.82,0,245,255],[1,230,255,255]], t);
+}
+
+/* matrix rain */
+var rainCols = [];
+function drawMatrixRain(t) {
+  var chars = "アイウエオカキクケコサシスセソ0123456789ABCDEF";
+  var colW = 22, n = Math.ceil(W / colW);
+  if (rainCols.length !== n) {
+    rainCols = [];
+    for (var i = 0; i < n; i++) rainCols.push({ y: Math.random() * H, speed: 60 + Math.random() * 160, ch: chars[(Math.random() * chars.length) | 0] });
+  }
+  ctx.font = "600 16px monospace"; ctx.textAlign = "center";
+  rainCols.forEach(function (col, i) {
+    col.y += col.speed / 60;
+    if (col.y > H + 60) { col.y = -40; col.speed = 60 + Math.random() * 160; }
+    if (((t / 90) | 0) % 3 === 0) col.ch = chars[(Math.random() * chars.length) | 0];
+    for (var k = 0; k < 5; k++) {
+      ctx.fillStyle = "rgba(0,255,65," + (0.5 - k * 0.1) + ")";
+      ctx.fillText(col.ch, i * colW + colW / 2, col.y - k * 19);
+    }
+  });
+  ctx.textAlign = "left";
+}
+
+/* ---------- gestures ---------- */
+function fingerExtended(pts, tip, pip) {
+  return dist(pts[tip], pts[0]) > dist(pts[pip], pts[0]) * 1.12;
+}
+function detectGesture(pts) {
+  var idx = fingerExtended(pts, 8, 6), mid = fingerExtended(pts, 12, 10);
+  var ring = fingerExtended(pts, 16, 14), pinky = fingerExtended(pts, 20, 18);
+  var thumb = dist(pts[4], pts[0]) > dist(pts[2], pts[0]) * 1.15;
+  var pinchD = dist(pts[4], pts[8]);
+  var palm = dist(pts[0], pts[9]) || 0.1;
+  if (pinchD < palm * 0.32 && idx === false) return "Pinch";
+  if (!idx && !mid && !ring && !pinky && thumb && pts[4].y < pts[0].y - palm * 0.4) return "Thumbs Up";
+  if (!idx && !mid && !ring && !pinky) return "Mutthi";
+  if (idx && mid && !ring && !pinky) return "Peace";
+  if (idx && mid && ring && pinky) return "Khula Haath";
+  if (idx && !mid && !ring && !pinky) return "Point";
+  return "";
+}
+
+/* ---------- particles ---------- */
+function spawn(x, y, opts) {
+  var cap = quality === 2 ? 420 : quality === 1 ? 260 : 140;
+  if (particles.length >= cap) return;
+  particles.push(Object.assign({
+    x: x, y: y, vx: 0, vy: 0, life: 1, decay: 0.012, size: 4,
+    color: "#ffffff", type: "dot", rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.2
+  }, opts || {}));
+}
+function burst(x, y, type, n, colors) {
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 4.5;
+    spawn(x, y, {
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.6,
+      type: type, size: 3 + Math.random() * 6,
+      color: colors[(Math.random() * colors.length) | 0],
+      decay: 0.008 + Math.random() * 0.01
+    });
+  }
+}
+function drawHeart(c, s) {
+  c.beginPath();
+  c.moveTo(0, s * 0.9);
+  c.bezierCurveTo(-s * 1.3, -s * 0.1, -s * 0.7, -s * 1.1, 0, -s * 0.45);
+  c.bezierCurveTo(s * 0.7, -s * 1.1, s * 1.3, -s * 0.1, 0, s * 0.9);
+  c.closePath(); c.fill();
+}
+function drawStar(c, s) {
+  c.beginPath();
+  for (var i = 0; i < 8; i++) {
+    var r = i % 2 ? s * 0.35 : s, a = i * Math.PI / 4;
+    var x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  c.closePath(); c.fill();
+}
+function updateParticles(dt) {
+  var step = clamp(dt / 16.7, 0.4, 2.2);
+  particles = particles.filter(function (p) { return p.life > 0; });
+  particles.forEach(function (p) {
+    p.life -= p.decay * step;
+    p.x += p.vx * step; p.y += p.vy * step; p.rot += p.vr * step;
+    if (p.type === "confetti" || p.type === "heart") p.vy += 0.07 * step;
+    if (p.type === "fire") { p.vy -= 0.12 * step; p.vx += (Math.random() - 0.5) * 0.3; }
+    if (p.type === "bubble") { p.vy -= 0.05 * step; p.x += Math.sin(p.rot * 4) * 0.6; }
+    ctx.save();
+    ctx.globalAlpha = clamp(p.life, 0, 1);
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    if (p.type === "heart") drawHeart(ctx, p.size);
+    else if (p.type === "star") drawStar(ctx, p.size);
+    else if (p.type === "confetti") ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    else if (p.type === "bubble") {
+      ctx.strokeStyle = p.color; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, p.size, 0, 6.29); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      ctx.beginPath(); ctx.arc(-p.size * 0.35, -p.size * 0.35, p.size * 0.22, 0, 6.29); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, p.size * (p.type === "fire" ? p.life : 1), 0, 6.29); ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+
+/* ---------- gradient plane between hands ---------- */
+function drawPlane(a, b, t) {
+  var pa = a.pts.map(toPx), pb = b.pts.map(toPx);
+  var ca = { x: 0, y: 0 }, cb = { x: 0, y: 0 };
+  pa.forEach(function (p) { ca.x += p.x / 21; ca.y += p.y / 21; });
+  pb.forEach(function (p) { cb.x += p.x / 21; cb.y += p.y / 21; });
+  var center = { x: (ca.x + cb.x) / 2, y: (ca.y + cb.y) / 2 };
+  var handDist = dist(ca, cb);
+  var alphaMul = Math.min(a.alpha, b.alpha);
+
+  if (fingerMode === "1-1") {
+    /* sirf dono index tips ke beech rainbow ribbon */
+    var A = pa[8], B = pb[8];
+    var d = Math.max(dist(A, B), 1);
+    var nx = -(B.y - A.y) / d, ny = (B.x - A.x) / d;
+    var width = clamp(d * 0.055, 7, 20);
+    var wave = Math.sin(t / 260) * clamp(d * 0.05, 4, 22);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    for (var sIdx = -3; sIdx <= 3; sIdx++) {
+      var off = sIdx / 3 * width;
+      var hue0 = (t / 24 + sIdx * 26) % 360;
+      var grad = ctx.createLinearGradient(A.x, A.y, B.x, B.y);
+      grad.addColorStop(0, "hsla(" + hue0 + ",100%,64%," + 0.5 * alphaMul + ")");
+      grad.addColorStop(0.5, "hsla(" + ((hue0 + 130) % 360) + ",100%,64%," + 0.55 * alphaMul + ")");
+      grad.addColorStop(1, "hsla(" + ((hue0 + 260) % 360) + ",100%,64%," + 0.5 * alphaMul + ")");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = Math.max(2.5, width * 0.34);
+      ctx.beginPath();
+      ctx.moveTo(A.x + nx * off, A.y + ny * off);
+      ctx.quadraticCurveTo(
+        (A.x + B.x) / 2 + nx * (off + wave), (A.y + B.y) / 2 + ny * (off + wave),
+        B.x + nx * off, B.y + ny * off);
+      ctx.stroke();
+    }
+    ctx.restore();
+    return { ca: ca, cb: cb, handDist: d, center: { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 } };
+  }
+
+  if (fingerMode === "2-2") {
+    /* 4 corners: L-index, R-index, R-middle, L-middle — stretchy rainbow sheet */
+    var L8 = pa[8], L12 = pa[12], R8 = pb[8], R12 = pb[12];
+    function sheetPoint(u, v) {
+      var top = { x: lerp(L8.x, R8.x, u), y: lerp(L8.y, R8.y, u) };
+      var bot = { x: lerp(L12.x, R12.x, u), y: lerp(L12.y, R12.y, u) };
+      var bulge = Math.sin(u * Math.PI) * Math.sin(t / 300) * 10;
+      return { x: lerp(top.x, bot.x, v), y: lerp(top.y, bot.y, v) + bulge * (v - 0.5) };
+    }
+    var cols = quality === 0 ? 8 : 14, rows = quality === 0 ? 4 : 7;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var ci = 0; ci < cols; ci++) {
+      for (var ri = 0; ri < rows; ri++) {
+        var u0 = ci / cols, u1 = (ci + 1) / cols, v0 = ri / rows, v1 = (ri + 1) / rows;
+        var p00 = sheetPoint(u0, v0), p10 = sheetPoint(u1, v0);
+        var p11 = sheetPoint(u1, v1), p01 = sheetPoint(u0, v1);
+        var hue = (u0 * 300 + v0 * 90 + t / 26) % 360;
+        ctx.fillStyle = "hsla(" + hue + ",96%,60%," + 0.5 * alphaMul + ")";
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y); ctx.lineTo(p01.x, p01.y);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    /* chamakti kinari lines: index-index aur middle-middle */
+    [[L8, R8], [L12, R12]].forEach(function (pair, i) {
+      ctx.strokeStyle = "hsla(" + ((i * 140 + t / 20) % 360) + ",100%,74%," + 0.85 * alphaMul + ")";
+      ctx.lineWidth = 2.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(pair[0].x, pair[0].y); ctx.lineTo(pair[1].x, pair[1].y); ctx.stroke();
+    });
+    ctx.restore();
+    return { ca: ca, cb: cb, handDist: handDist, center: center };
+  }
+  // pinch zoom: dono haathon ki pinch jitni band, plane utna bada
+  var pinchA = dist(a.pts[4], a.pts[8]), pinchB = dist(b.pts[4], b.pts[8]);
+  var targetScale = clamp(1.35 - (pinchA + pinchB) * 1.6, 0.75, 1.45);
+  pinchScale = lerp(pinchScale, targetScale, 0.06);
+  function zoom(p) {
+    return { x: center.x + (p.x - center.x) * pinchScale, y: center.y + (p.y - center.y) * pinchScale };
+  }
+  var za = pa.map(zoom), zb = pb.map(zoom);
+  var stretch = clamp(handDist / (Math.min(W, H) * 0.9), 0, 1.4);
+  var baseAlpha = clamp(0.52 - stretch * 0.22, 0.16, 0.52) * Math.min(a.alpha, b.alpha);
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  BONES.forEach(function (bone, bi) {
+    var p1 = za[bone[0]], p2 = za[bone[1]], p3 = zb[bone[1]], p4 = zb[bone[0]];
+    var hue = (bi * 17 + t / 28) % 360;
+    ctx.fillStyle = "hsla(" + hue + ",95%,60%," + baseAlpha + ")";
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "hsla(" + ((hue + 40) % 360) + ",95%,62%," + baseAlpha * 0.85 + ")";
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath(); ctx.fill();
+  });
+  // fingertip-to-fingertip chamakti lines
+  TIPS.forEach(function (tip, i) {
+    var hue = (i * 72 + t / 22) % 360;
+    ctx.strokeStyle = "hsla(" + hue + ",100%,72%," + (baseAlpha + 0.25) + ")";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(za[tip].x, za[tip].y); ctx.lineTo(zb[tip].x, zb[tip].y); ctx.stroke();
+  });
+  ctx.restore();
+  return { ca: ca, cb: cb, handDist: handDist, center: center };
+}
+
+/* ---------- skeleton + dots + trails + labels ---------- */
+function drawHand(hand, idx, t) {
+  var theme = THEMES[filter] || THEMES.normal;
+  var fiery = hand.gesture === "Mutthi";
+  var bone = fiery ? "#ff7a18" : theme.bone;
+  var dot = fiery ? "#ffd166" : theme.dot;
+  var pts = hand.pts.map(toPx);
+
+  // fingertip trails — sirf active mode ki ungliyan
+  var tips = activeTips();
+  var key = String(idx);
+  if (!trails[key]) trails[key] = [];
+  tips.forEach(function (tip) {
+    trails[key].push({ x: pts[tip].x, y: pts[tip].y, life: 1, hue: (tip * 18 + t / 20) % 360 });
+  });
+  var maxTrail = quality === 0 ? 40 : 90;
+  if (trails[key].length > maxTrail) trails[key].splice(0, trails[key].length - maxTrail);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  trails[key].forEach(function (p) {
+    p.life -= 0.045;
+    if (p.life <= 0) return;
+    ctx.fillStyle = "hsla(" + p.hue + ",100%,68%," + p.life * 0.35 * hand.alpha + ")";
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.2 * p.life + 0.6, 0, 6.29); ctx.fill();
+  });
+  trails[key] = trails[key].filter(function (p) { return p.life > 0; });
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = hand.alpha;
+  if (fingerMode === "full") {
+    /* poora skeleton sirf Poora Haath mode mein */
+    if (theme.glow && quality > 0) { ctx.shadowColor = bone; ctx.shadowBlur = theme.glow; }
+    ctx.strokeStyle = bone; ctx.lineWidth = filter === "comic" ? 4.5 : 3;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath();
+    BONES.forEach(function (bonePair) {
+      ctx.moveTo(pts[bonePair[0]].x, pts[bonePair[0]].y);
+      ctx.lineTo(pts[bonePair[1]].x, pts[bonePair[1]].y);
+    });
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    pts.forEach(function (p, i) {
+      var isTip = TIPS.indexOf(i) >= 0;
+      ctx.fillStyle = dot;
+      ctx.beginPath(); ctx.arc(p.x, p.y, isTip ? 5.5 : 4, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.92)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, isTip ? 2.2 : 1.6, 0, 6.29); ctx.fill();
+    });
+  } else {
+    /* 1-1 / 2-2: sirf chuni hui ungliyon ke glow dots, koi skeleton clutter nahi */
+    tips.forEach(function (tip, ti) {
+      var p = pts[tip];
+      var pulse = 1 + Math.sin(t / 220 + ti * 1.6 + idx * 3) * 0.14;
+      var halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 26 * pulse);
+      halo.addColorStop(0, "rgba(255,255,255,.95)");
+      halo.addColorStop(0.35, "hsla(" + ((ti * 130 + idx * 180 + t / 22) % 360) + ",100%,66%,.8)");
+      halo.addColorStop(1, "hsla(" + ((ti * 130 + idx * 180 + t / 22) % 360) + ",100%,66%,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 26 * pulse, 0, 6.29); ctx.fill();
+      ctx.fillStyle = dot;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 6.29); ctx.fill();
+    });
+  }
+  ctx.restore();
+
+  // filter emitters
+  if (filter === "sparkle" || filter === "fire" || filter === "bubble") {
+    tips.forEach(function (tip) {
+      if (Math.random() > (quality === 0 ? 0.25 : 0.55)) return;
+      var p = pts[tip];
+      if (filter === "sparkle")
+        spawn(p.x, p.y, { type: "star", size: 4 + Math.random() * 7, color: "#ffe66d",
+          vx: (Math.random() - 0.5) * 1.4, vy: -0.6 - Math.random(), decay: 0.02 });
+      else if (filter === "fire")
+        spawn(p.x, p.y, { type: "fire", size: 5 + Math.random() * 8,
+          color: ["#ff5722", "#ff9800", "#ffd166"][(Math.random() * 3) | 0],
+          vx: (Math.random() - 0.5) * 1.2, vy: -1.6 - Math.random() * 1.6, decay: 0.028 });
+      else
+        spawn(p.x, p.y, { type: "bubble", size: 5 + Math.random() * 11, color: "rgba(150,220,255,.85)",
+          vx: (Math.random() - 0.5) * 0.8, vy: -0.8 - Math.random(), decay: 0.008 });
+    });
+  }
+
+  if (labelsOn) {
+    var wrist = fingerMode === "full" ? pts[0] : pts[8];
+    var text = hand.label + (fingerMode === "full" && hand.gesture ? " · " + hand.gesture : "");
+    ctx.save();
+    ctx.globalAlpha = hand.alpha;
+    ctx.font = "700 13px system-ui, sans-serif";
+    var tw = ctx.measureText(text).width + 18;
+    var lx = clamp(wrist.x - tw / 2, 6, W - tw - 6);
+    var ly = clamp(wrist.y + 16, 6, H - 40);
+    ctx.fillStyle = "rgba(6,10,16,.78)";
+    ctx.strokeStyle = "#4dff88"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(lx, ly, tw, 26, 8); else ctx.rect(lx, ly, tw, 26);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#eafff1"; ctx.textBaseline = "middle";
+    ctx.fillText(text, lx + 9, ly + 14);
+    ctx.restore();
+  }
+}
+
+/* ---------- gesture reactions ---------- */
+function gestureFx(hand, t) {
+  /* gesture tricks sirf Poora Haath mode mein, aur ek time par sirf EK —
+     doosri trick tab tak nahi chalegi jab tak cooldown khatm na ho */
+  if (fingerMode !== "full") return;
+  var g = hand.gesture;
+  if (!g || g === "Demo" || g === "Touch" || g === "Khula Haath" || g === "Point") return;
+  if (t - lastGestureFxAt < 2200) return;
+  lastGestureFxAt = t;
+  var palm = toPx(hand.pts[9]);
+  if (g === "Peace") {
+    burst(palm.x, palm.y, "confetti", quality === 0 ? 26 : 48,
+      ["#ff2ec4", "#00f5ff", "#ffe66d", "#4dff88", "#ff7a18"]);
+    showTrick("PEACE!");
+  } else if (g === "Thumbs Up") {
+    for (var i = 0; i < (quality === 0 ? 10 : 20); i++)
+      spawn(palm.x + (Math.random() - 0.5) * 70, palm.y + (Math.random() - 0.5) * 30, {
+        type: "heart", size: 6 + Math.random() * 9, color: ["#ff4d7e", "#ff2ec4", "#ff8fab"][(Math.random() * 3) | 0],
+        vx: (Math.random() - 0.5) * 1.6, vy: -1.4 - Math.random() * 1.8, decay: 0.011
+      });
+    showTrick("DIL KHUSH!");
+  } else if (g === "Mutthi") {
+    burst(palm.x, palm.y, "dot", 22, ["#ff7a18", "#ffd166", "#ff5722"]);
+    showTrick("FIRE FIST!");
+  }
+}
+
+/* ---------- main render loop ---------- */
+var statusTick = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  var dt = now - lastFrameT; lastFrameT = now;
+  if (dt > 0 && dt < 250) fpsEMA = lerp(fpsEMA, 1000 / dt, 0.05);
+  // adaptive quality: fps gira toh effects halke, badha toh wapas
+  if (fpsEMA < 26) { if (!lowFpsSince) lowFpsSince = now;
+    if (now - lowFpsSince > 1600 && quality > 0) { quality--; lowFpsSince = now; } }
+  else lowFpsSince = 0;
+  if (fpsEMA > 52 && quality < 2) { if (!highFpsSince) highFpsSince = now;
+    if (now - highFpsSince > 4000) { quality++; highFpsSince = now; } }
+  else if (fpsEMA <= 52) highFpsSince = 0;
+  if (document.hidden) return;
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // background + filter
+  if (PIXEL_FILTERS[filter]) applyPixelFilter(filter);
+  else {
+    try { ctx.filter = CSS_FILTERS[filter] || "none"; } catch (e) {}
+    if (mode === "camera" && video.readyState >= 2) drawVideoCover(ctx, W, H);
+    else drawDemoScene(ctx, W, H, now);
+    try { ctx.filter = "none"; } catch (e) {}
+    if (filter === "matrix") drawMatrixRain(now);
+    if (filter === "neon" || filter === "cyber") {
+      ctx.fillStyle = filter === "neon" ? "rgba(0,40,60,.14)" : "rgba(60,0,70,.16)";
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // hands
+  if (mode === "demo") hands = demoHands(now);
+  else if (mode === "touch") hands = touchHands(now);
+  else hands = cameraHands(now);
+  hands.forEach(function (h) {
+    if (!h.gesture) h.gesture = detectGesture(h.pts);
+  });
+
+  // hint — mode ke hisaab se
+  var mi = MODE_INFO[fingerMode];
+  if (mode === "touch" && hands.length < 2) setHint(mi.touchHint);
+  else if (mode === "camera" && hands.length === 0) setHint(mi.hint);
+  else if (hands.length === 1 && mode !== "demo") setHint("Doosra haath bhi dikhao — " +
+    (fingerMode === "1-1" ? "ribbon" : fingerMode === "2-2" ? "sheet" : "plane") + " banega");
+  else setHint("");
+
+  // plane + energy ball + close-burst
+  if (hands.length >= 2) {
+    var info = drawPlane(hands[0], hands[1], now);
+    var bothOpen = fingerMode === "full" &&
+      (hands[0].gesture === "Khula Haath" && hands[1].gesture === "Khula Haath" || mode === "demo");
+    if (bothOpen && info.handDist < Math.min(W, H) * 0.85) {
+      var closeness = 1 - info.handDist / (Math.min(W, H) * 0.85);
+      var r = 13 + closeness * 44 + Math.sin(now / 160) * 4;
+      var grad = ctx.createRadialGradient(info.center.x, info.center.y, 0, info.center.x, info.center.y, r);
+      grad.addColorStop(0, "rgba(255,255,255,.95)");
+      grad.addColorStop(0.35, "hsla(" + ((now / 18) % 360) + ",100%,65%,.75)");
+      grad.addColorStop(1, "hsla(" + ((now / 18 + 90) % 360) + ",100%,60%,0)");
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(info.center.x, info.center.y, r, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
+    if (fingerMode === "full" && prevHandDist !== null && prevHandDist > 130 && info.handDist <= 130 && now - lastBurst > 1800) {
+      lastBurst = now;
+      burst(info.center.x, info.center.y, "star", quality === 0 ? 20 : 40,
+        ["#ffffff", "#ffe66d", "#4dff88", "#00f5ff"]);
+      showTrick("MAGNETIC BURST!");
+    }
+    prevHandDist = info.handDist;
+  } else prevHandDist = null;
+
+  hands.forEach(function (h, i) { drawHand(h, i, now); gestureFx(h, now); });
+  updateParticles(dt || 16.7);
+
+  // status (har ~300ms)
+  if (now - statusTick > 300) {
+    statusTick = now;
+    var modeName = mode === "camera" ? "Camera on" : mode === "touch" ? "Touch mode" : "Demo mode";
+    var qName = quality === 2 ? "" : quality === 1 ? " · smooth mode" : " · lite mode";
+    var filterName = FILTERS.filter(function (f) { return f.id === filter; })[0].name;
+    statusEl.innerHTML = "<b>" + modeName + "</b> · " + MODE_INFO[fingerMode].name +
+      "<br>Filter: " + filterName + " · " + hands.length + " haath · " +
+      Math.round(fpsEMA) + " fps" + qName +
+      (mode === "camera" && hands.length === 0 ? "<br><span class=\"warn\">haath dhundh raha hai…</span>" : "");
+  }
+}
+requestAnimationFrame(frame);
+
+/* ---------- controls ---------- */
+function setTouchMode(on) {
+  if (on) {
+    mode = "touch"; stopStream(); smoothed = {};
+    document.getElementById("startBtn").textContent = "Camera Shuru Karo";
+    toast("Touch mode: " + MODE_INFO[fingerMode].touchHint);
+  } else if (mode === "touch") {
+    mode = "demo"; pointers.clear();
+  }
+  document.getElementById("touchBtn").setAttribute("aria-pressed", on ? "true" : "false");
+}
+document.getElementById("startBtn").addEventListener("click", startCamera);
+document.getElementById("touchBtn").addEventListener("click", function () {
+  setTouchMode(mode !== "touch");
+});
+document.getElementById("labelsBtn").addEventListener("click", function () {
+  labelsOn = !labelsOn;
+  this.setAttribute("aria-pressed", labelsOn ? "true" : "false");
+  toast(labelsOn ? "Labels on — haath aur gesture ka naam dikhega" : "Labels off");
+});
+document.getElementById("mirrorBtn").addEventListener("click", function () {
+  mirror = !mirror; smoothed = {};
+  this.setAttribute("aria-pressed", mirror ? "true" : "false");
+  toast(mirror ? "Mirror on (selfie jaisa)" : "Mirror off");
+});
+document.getElementById("flipBtn").addEventListener("click", function () {
+  facing = facing === "user" ? "environment" : "user";
+  if (mode === "camera") { stopStream(); smoothed = {}; startCamera(); }
+  else toast(facing === "user" ? "Front camera chuna" : "Back camera chuna — ab Camera Shuru Karo dabao");
+});
+document.getElementById("photoBtn").addEventListener("click", function () {
+  try {
+    canvas.toBlob(function (blob) {
+      if (!blob) { toast("Photo nahi bani, phir try karo"); return; }
+      downloadBlob(blob, "hand-filter-" + Date.now() + ".png");
+      toast("Photo download ho gayi");
+    }, "image/png");
+  } catch (e) { toast("Photo nahi bani, phir try karo"); }
+});
+function downloadBlob(blob, name) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+
+/* ---------- recording (max 15s) ---------- */
+var recorder = null, recChunks = [], recStart = 0, recTimer = null;
+var recordBtn = document.getElementById("recordBtn");
+function stopRecording() {
+  if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch (e) {} }
+}
+recordBtn.addEventListener("click", function () {
+  if (recorder && recorder.state === "recording") { stopRecording(); return; }
+  if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+    toast("Is browser mein recording nahi chalegi — Photo Lo use karo");
+    return;
+  }
+  var mime = "";
+  ["video/mp4", "video/webm;codecs=vp9", "video/webm"].forEach(function (m) {
+    if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m;
+  });
+  try {
+    recorder = new MediaRecorder(canvas.captureStream(30),
+      mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : undefined);
+  } catch (e) { toast("Recording shuru nahi hui, phir try karo"); return; }
+  recChunks = [];
+  recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+  recorder.onstop = function () {
+    clearInterval(recTimer);
+    recordBtn.textContent = "● Record";
+    recordBtn.classList.remove("recording");
+    recordBtn.setAttribute("aria-pressed", "false");
+    var type = (recorder && recorder.mimeType) || mime || "video/webm";
+    var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+    if (recChunks.length) {
+      downloadBlob(new Blob(recChunks, { type: type }), "hand-filter-" + Date.now() + "." + ext);
+      toast("Video download ho gayi — reel mein daal do");
+    }
+    recorder = null;
+  };
+  recorder.start(250);
+  recStart = Date.now();
+  recordBtn.classList.add("recording");
+  recordBtn.setAttribute("aria-pressed", "true");
+  var tick = function () {
+    var left = 15 - Math.floor((Date.now() - recStart) / 1000);
+    if (left <= 0) { stopRecording(); return; }
+    recordBtn.textContent = "■ Roko (" + left + "s)";
+  };
+  tick(); recTimer = setInterval(tick, 250);
+  toast("Recording chal rahi hai — max 15 second");
+});
+
+/* ---------- error panel ---------- */
+var errorPanel = document.getElementById("errorPanel");
+function showError(msg) {
+  document.getElementById("errMsg").textContent = msg;
+  errorPanel.classList.add("show");
+}
+function hideError() { errorPanel.classList.remove("show"); }
+document.getElementById("retryBtn").addEventListener("click", function () { hideError(); startCamera(); });
+document.getElementById("errTouchBtn").addEventListener("click", function () { hideError(); setTouchMode(true); });
+document.getElementById("errDemoBtn").addEventListener("click", function () {
+  hideError(); setTouchMode(false); mode = "demo";
+});
+
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) { lastFrameT = performance.now(); }
+});
+window.addEventListener("error", function () { /* chhoti error par app chalti rahe */ });
+</script>
+</body>
+</html>

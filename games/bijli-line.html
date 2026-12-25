@@ -1,0 +1,300 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bijli Line — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#10233b;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#0a1626;background-image:radial-gradient(#ffd93b2e 1.2px,transparent 1.7px),radial-gradient(120% 90% at 50% 0,#1d3a5f,#0a1626 68%);background-size:24px 24px,100% 100%}
+.poster{width:min(96vw,560px);background:linear-gradient(180deg,#fdf3d0,#f0dcab);border:3px double #b3540e;border-radius:14px;padding:8px 12px 6px;text-align:center;box-shadow:0 10px 30px #000a}
+h1{margin:0;font-size:clamp(26px,7vw,40px);letter-spacing:2px;color:#8a4a05;text-shadow:2px 2px 0 #ffd93b}
+.sub{font-style:italic;font-size:13px;color:#5b4a1a}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;width:min(96vw,560px)}
+.pill{background:#fdf3d0;border:2px solid #b3540e;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;box-shadow:2px 2px 0 #b3540e}
+.pill b{color:#c0392b}
+#wrap{position:relative;width:min(96vw,560px,calc((100dvh - 300px)*1.18));min-width:300px}
+canvas{width:100%;display:block;border:3px solid #ffd93b;border-radius:16px;box-shadow:0 18px 44px #000c;background:#12283f;cursor:pointer}
+#timerBar{width:min(96vw,560px);height:11px;background:#ffffff2a;border:1px solid #ffd93b88;border-radius:99px;margin-top:9px;overflow:hidden}
+#timerFill{height:100%;width:100%;background:linear-gradient(90deg,#ff5a3c,#ffd93b,#2fbf71);transition:width .25s linear}
+#msg{min-height:22px;font-weight:700;color:#ffe9a8;margin:6px 0 2px;text-align:center;font-size:15px;text-shadow:1px 1px 0 #000}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+button{font-family:inherit;background:linear-gradient(180deg,#ffd93b,#e8a00c);color:#4a2a02;border:2px solid #6d4a03;border-radius:999px;padding:10px 17px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #6d4a03}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a03}
+button.ghost{background:#10233b;color:#ffe9a8;border-color:#ffd93b;box-shadow:0 4px 0 #000}
+.help{font-size:11.5px;color:#bcd6f2;opacity:.92;text-align:center;margin-top:7px;max-width:560px}
+#overlay{position:fixed;inset:0;background:#0a1626d9;display:none;place-items:center;z-index:9;padding:18px}
+.card{background:linear-gradient(180deg,#fdf3d0,#eed9a4);border:4px double #b3540e;border-radius:20px;padding:24px 22px;text-align:center;max-width:440px;width:100%;box-shadow:0 24px 60px #000}
+.card h2{margin:0 0 8px;font-size:30px;color:#8a4a05}
+.card p{line-height:1.55;margin:6px 0 14px}
+.stars{font-size:34px;letter-spacing:5px}
+</style></head><body>
+<div class="poster"><h1>💡 BIJLI LINE</h1><div class="sub">Taar ghumao, circuit jodo — poora mohalla roshan karo!</div></div>
+<div id="hud">
+<span class="pill">Level <b id="lvl">1/6</b></span><span class="pill">Score <b id="score">0</b></span>
+<span class="pill">⏰ <b id="time">90</b>s</span><span class="pill">Chaal <b id="moves">0</b></span>
+<span class="pill">💡 <b id="lit">Band</b></span><span class="pill">Best <b id="best">0</b></span></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="timerBar"><div id="timerFill"></div></div>
+<div id="msg">Taar wale khaane par tap karo — ghum jayega!</div>
+<div class="row">
+<button id="hintBtn" class="ghost">💡 Hint</button>
+<button id="pauseBtn" class="ghost">⏸ Pause</button>
+<button id="muteBtn" class="ghost">🔊</button>
+<button id="restartBtn">↻ Phir Se</button></div>
+<div class="help">Touch: khaana tap = taar 90° ghumega • Keyboard: arrows cursor, Enter/Space ghumao, H hint, P pause<br>Battery (baayein) se bulb (daayein) tak bijli pahunchao. Peela taar = bijli aa gayi!</div>
+<div id="overlay"><div class="card"><div class="stars" id="ovStars">💡</div><h2 id="ovTitle">Bijli Line</h2><p id="ovText"></p><button id="ovBtn">⚡ Bijli Chalu</button></div></div>
+<script>
+'use strict';
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
+const W=660,H=560,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let dpr=1;
+function fit(){dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio=W+'/'+H;ctx.setTransform(dpr,0,0,dpr,0,0);}
+fit();addEventListener('resize',fit);
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,v,slide){if(muted||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.11,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}
+const sfx={rot:()=>{tone(340,.07,'square',.05,520);},spark:()=>tone(1800+Math.random()*900,.06,'sawtooth',.035,700),
+ win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.26,'triangle',.13),i*110)),
+ bad:()=>tone(180,.35,'sawtooth',.09,90),click:()=>tone(660,.07,'triangle',.08),tick:()=>tone(980,.05,'square',.04)};
+/* ports: N=1 E=2 S=4 W=8 */
+const DIRS=[{dx:0,dy:-1,bit:1,opp:4},{dx:1,dy:0,bit:2,opp:8},{dx:0,dy:1,bit:4,opp:1},{dx:-1,dy:0,bit:8,opp:2}];
+function rotMask(m){return ((m<<1)|(m>>3))&15;}
+let state='menu',level=1,score=0,best=0,moves=0,timeLeft=90,time=0,glow=0;
+let cols=4,rows=4,grid=[],srcRow=1,bulbRow=1,powered=new Set(),cursor={x:0,y:0},hintCell=null,hintT=0,sparks=[];
+try{best=+localStorage.getItem('bijliBest')||0;}catch(e){}
+const GX=92,GY=64,GW=W-184,GH=H-128;
+function cellSize(){return Math.min(GW/cols,GH/rows);}
+function gridOrigin(){const s=cellSize();return{x:(W-s*cols)/2,y:(H-s*rows)/2+6,s};}
+function genLevel(){
+  cols=Math.min(3+level,7);rows=Math.min(3+level,6);
+  srcRow=Math.floor(Math.random()*rows);
+  /* raasta banao: daayein badho, beech mein upar-neeche */
+  const path=[{x:0,y:srcRow}];let x=0,y=srcRow;
+  while(x<cols-1){
+    if(Math.random()<.62){
+      const dir=Math.random()<.5?-1:1,steps=1+Math.floor(Math.random()*2);
+      for(let i=0;i<steps;i++){const ny=y+dir;if(ny<0||ny>=rows)break;y=ny;path.push({x,y});}
+    }
+    x++;path.push({x,y});
+  }
+  bulbRow=y;
+  grid=Array.from({length:rows},()=>Array(cols).fill(null));
+  const onPath=new Set(path.map(p=>p.x+','+p.y));
+  path.forEach((p,i)=>{
+    let mask=0;
+    if(i===0)mask|=8; /* battery se */
+    if(i===path.length-1)mask|=2; /* bulb tak */
+    if(i>0){const q=path[i-1];DIRS.forEach(d=>{if(p.x+d.dx===q.x&&p.y+d.dy===q.y)mask|=d.bit;});}
+    if(i<path.length-1){const q=path[i+1];DIRS.forEach(d=>{if(p.x+d.dx===q.x&&p.y+d.dy===q.y)mask|=d.bit;});}
+    grid[p.y][p.x]={mask,solution:mask,rot:0,path:true,anim:0};
+  });
+  const decoys=[3,5,6,9,10,12,7,11,13,14]; /* kone, seedhe, tee */
+  for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){
+    if(grid[yy][xx])continue;
+    const m=decoys[Math.floor(Math.random()*decoys.length)];
+    grid[yy][xx]={mask:m,solution:m,rot:0,path:false,anim:0};
+  }
+  /* ghuma ke bigaado — par pehle se solved na ho */
+  for(let attempt=0;attempt<40;attempt++){
+    for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){
+      const cell=grid[yy][xx];let m=cell.solution;const r=Math.floor(Math.random()*4);
+      for(let i=0;i<r;i++)m=rotMask(m);
+      cell.mask=m;cell.rot=r;cell.anim=0;
+    }
+    computePower();
+    if(!isLit())break;
+  }
+  moves=0;timeLeft=70+level*22;cursor={x:0,y:srcRow};hintCell=null;glow=0;sparks=[];
+  computePower();updateHUD();
+}
+function computePower(){
+  powered=new Set();
+  const start=grid[srcRow][0];
+  if(!(start.mask&8))return;
+  const queue=[{x:0,y:srcRow}];powered.add('0,'+srcRow);
+  while(queue.length){
+    const cur=queue.shift(),cell=grid[cur.y][cur.x];
+    DIRS.forEach(d=>{
+      if(!(cell.mask&d.bit))return;
+      const nx=cur.x+d.dx,ny=cur.y+d.dy;
+      if(nx<0||ny<0||nx>=cols||ny>=rows)return;
+      if(powered.has(nx+','+ny))return;
+      if(grid[ny][nx].mask&d.opp){powered.add(nx+','+ny);queue.push({x:nx,y:ny});}
+    });
+  }
+}
+function isLit(){const last=grid[bulbRow][cols-1];return powered.has((cols-1)+','+bulbRow)&&!!(last.mask&2);}
+function updateHUD(){$('lvl').textContent=level+'/6';$('score').textContent=score;$('best').textContent=best;
+  $('time').textContent=Math.max(0,Math.ceil(timeLeft));$('moves').textContent=moves;
+  $('lit').textContent=isLit()?'Jal Gaya! 🌟':'Band';
+  $('timerFill').style.width=Math.max(0,timeLeft/(70+level*22)*100)+'%';}
+function msg(t){$('msg').textContent=t;}
+function showOverlay(t,x,b,s){$('ovTitle').textContent=t;$('ovText').innerHTML=x;$('ovBtn').textContent=b;$('ovStars').textContent=s||'💡';$('overlay').style.display='grid';}
+function hideOverlay(){$('overlay').style.display='none';}
+let overlayAction=null;
+$('ovBtn').onclick=()=>{audio();sfx.click();hideOverlay();if(overlayAction)overlayAction();};
+function rotateCell(x,y){
+  if(state!=='play')return;
+  const cell=grid[y][x];cell.mask=rotMask(cell.mask);cell.rot=(cell.rot+1)%4;cell.anim=1;
+  moves++;cursor={x,y};sfx.rot();
+  computePower();
+  if(powered.has(x+','+y))sfx.spark();
+  updateHUD();
+  if(isLit())levelWin();
+  else if(powered.size>=cols)msg('⚡ Bijli aage badh rahi hai... bulb tak pahunchao!');
+}
+function levelWin(){
+  state='over';glow=1;sfx.win();
+  const gained=400+level*120+Math.round(timeLeft)*5+Math.max(0,220-moves*8);
+  score+=gained;
+  if(score>best){best=score;try{localStorage.setItem('bijliBest',best);}catch(e){}}
+  const o=gridOrigin();
+  for(let i=0;i<42;i++)sparks.push({x:o.x+cols*o.s+34,y:o.y+bulbRow*o.s+o.s/2,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,life:1});
+  updateHUD();
+  setTimeout(()=>{
+    if(level>=6)showOverlay('🏆 Mohalla Roshan!','Saare 6 level poore — bulb jal utha! 💡<br>Final Score: <b>'+score+'</b> • Best: <b>'+best+'</b>','↻ Phir Se Khelo','⭐⭐⭐'),
+      overlayAction=()=>restart();
+    else showOverlay('💡 Bulb Jal Gaya!','Level '+level+' poora — +<b>'+gained+'</b> points ('+moves+' chaal)<br>Score: <b>'+score+'</b> — agla jaal aur bada hoga!','⚡ Agla Level','⭐⭐⭐'),
+      overlayAction=()=>{level++;genLevel();state='play';msg('Level '+level+': taar ghumao, bulb jalao!');};
+  },900);
+}
+$('hintBtn').onclick=()=>{audio();hint();};
+function hint(){
+  if(state!=='play')return;
+  /* raaste ka ek khaana jo abhi galat ghuma hai */
+  const wrong=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)
+    if(grid[y][x].path&&grid[y][x].mask!==grid[y][x].solution)wrong.push({x,y});
+  if(!wrong.length){msg('💡 Raasta sahi hai — bas bijli jodo!');return;}
+  hintCell=wrong[Math.floor(Math.random()*wrong.length)];hintT=2.4;
+  timeLeft=Math.max(1,timeLeft-5);sfx.click();updateHUD();
+  msg('💡 Chamkta khaana ghumao! (5s kate)');
+}
+function step(dt){
+  time+=dt;
+  if(hintT>0)hintT-=dt;
+  sparks=sparks.filter(p=>{p.life-=dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;return p.life>0;});
+  grid.forEach(row=>row.forEach(c=>{if(c.anim>0)c.anim=Math.max(0,c.anim-dt*5);}));
+  if(state!=='play')return;
+  timeLeft-=dt;
+  if(Math.ceil(timeLeft)!==+$('time').textContent){updateHUD();if(timeLeft<=5&&timeLeft>0)sfx.tick();}
+  if(timeLeft<=0){timeLeft=0;state='over';sfx.bad();
+    if(score>best){best=score;try{localStorage.setItem('bijliBest',best);}catch(e){}}
+    updateHUD();
+    showOverlay('🌑 Andhera Ho Gaya!','Waqt khatm — bulb nahi jala.<br>Final Score: <b>'+score+'</b> • Best: <b>'+best+'</b><br>Peela taar dekho, wahi se bijli aage badhao!','↻ Phir Se Khelo','💡');
+    overlayAction=()=>restart();}
+}
+function drawWire(cx,cy,s,mask,hot,anim){
+  const half=s/2;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-anim*Math.PI/2);
+  const ends=DIRS.filter(d=>mask&d.bit);
+  /* taar ki parat */
+  [[s*.21,'#3a2a12'],[s*.15,hot?'#ffd93b':'#b08a4a'],[s*.07,hot?'#fff6c9':'#d9b878']].forEach(layer=>{
+    ctx.strokeStyle=layer[1];ctx.lineWidth=layer[0];ctx.lineCap='round';
+    if(hot){ctx.shadowColor='#ffd93b';ctx.shadowBlur=16;}else ctx.shadowBlur=0;
+    ends.forEach(d=>{ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(d.dx*half,d.dy*half);ctx.stroke();});
+  });
+  ctx.shadowBlur=0;
+  /* beech ka jod */
+  ctx.fillStyle=hot?'#ffe97a':'#8a6a34';ctx.beginPath();ctx.arc(0,0,s*.13,0,6.29);ctx.fill();
+  ctx.strokeStyle='#3a2a12';ctx.lineWidth=2.4;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-s*.04,-s*.04,s*.04,0,6.29);ctx.fill();
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  /* raat ka mohalla */
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#16283f');bg.addColorStop(1,'#0a1626');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){const sx=(i*113)%W,sy=(i*67)%(H*.5);
+    ctx.globalAlpha=.4+.5*Math.abs(Math.sin(time*1.6+i));ctx.fillStyle='#fff6d8';
+    ctx.beginPath();ctx.arc(sx,sy,1.6,0,6.29);ctx.fill();}
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#f2e7c9';ctx.beginPath();ctx.arc(W-52,48,24,0,6.29);ctx.fill();
+  ctx.fillStyle='#16283f';ctx.beginPath();ctx.arc(W-42,42,21,0,6.29);ctx.fill();
+  /* gharo ki kataar neeche */
+  for(let i=0;i<7;i++){const hx=i*98-8,hh=44+((i*37)%26);
+    ctx.fillStyle='#0d1c2e';ctx.fillRect(hx,H-hh,86,hh);
+    ctx.beginPath();ctx.moveTo(hx-4,H-hh);ctx.lineTo(hx+43,H-hh-24);ctx.lineTo(hx+90,H-hh);ctx.fill();
+    ctx.fillStyle=isLit()||glow>0?'#ffd93b':'#2c4258';
+    ctx.fillRect(hx+14,H-hh+14,15,17);ctx.fillRect(hx+52,H-hh+14,15,17);}
+  const o=gridOrigin(),s=o.s;
+  /* board */
+  ctx.fillStyle='#1d3a5f';ctx.beginPath();ctx.roundRect(o.x-16,o.y-16,cols*s+32,rows*s+32,18);ctx.fill();
+  ctx.strokeStyle='#b3540e';ctx.lineWidth=3.4;ctx.stroke();
+  ctx.strokeStyle='#ffd93b55';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.roundRect(o.x-9,o.y-9,cols*s+18,rows*s+18,14);ctx.stroke();
+  /* khaane */
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const px=o.x+x*s,py=o.y+y*s,hot=powered.has(x+','+y);
+    const tile=ctx.createLinearGradient(px,py,px,py+s);
+    tile.addColorStop(0,(x+y)%2?'#fdf3d0':'#f6e3b4');tile.addColorStop(1,(x+y)%2?'#eed9a4':'#e6cf92');
+    ctx.fillStyle=tile;ctx.beginPath();ctx.roundRect(px+3,py+3,s-6,s-6,11);ctx.fill();
+    ctx.strokeStyle=hot?'#e8a00c':'#b3540e88';ctx.lineWidth=hot?3:1.8;ctx.stroke();
+    drawWire(px+s/2,py+s/2,s,grid[y][x].mask,hot,grid[y][x].anim);
+    if(hintCell&&hintT>0&&hintCell.x===x&&hintCell.y===y){
+      ctx.strokeStyle='rgba(47,191,113,'+(0.55+0.45*Math.sin(time*9))+')';ctx.lineWidth=5;
+      ctx.beginPath();ctx.roundRect(px+1,py+1,s-2,s-2,12);ctx.stroke();}
+    if(cursor.x===x&&cursor.y===y&&state==='play'){
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.setLineDash([8,6]);
+      ctx.beginPath();ctx.roundRect(px+1.5,py+1.5,s-3,s-3,12);ctx.stroke();ctx.setLineDash([]);}
+  }
+  /* battery baayein */
+  const bx=o.x-58,by=o.y+srcRow*s+s/2;
+  ctx.strokeStyle='#ffd93b';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.shadowColor='#ffd93b';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(bx+24,by);ctx.lineTo(o.x+2,by);ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='#22384f';ctx.beginPath();ctx.roundRect(bx-24,by-30,48,60,9);ctx.fill();
+  ctx.strokeStyle='#ffd93b';ctx.lineWidth=2.6;ctx.stroke();
+  ctx.fillStyle='#ffd93b';ctx.fillRect(bx-10,by-38,20,9);
+  ctx.font='bold 25px Georgia';ctx.textAlign='center';ctx.fillText('⚡',bx,by+9);
+  ctx.fillStyle='#ffe9a8';ctx.font='bold 11px Georgia';ctx.fillText('BATTERY',bx,by+48);
+  /* bulb daayein */
+  const ux=o.x+cols*s+58,uy=o.y+bulbRow*s+s/2,lit=isLit();
+  ctx.strokeStyle=lit?'#ffd93b':'#8a6a34';ctx.lineWidth=7;
+  if(lit){ctx.shadowColor='#ffd93b';ctx.shadowBlur=14;}
+  ctx.beginPath();ctx.moveTo(o.x+cols*s-2,uy);ctx.lineTo(ux-24,uy);ctx.stroke();ctx.shadowBlur=0;
+  if(lit){const rg=ctx.createRadialGradient(ux,uy,6,ux,uy,96);
+    rg.addColorStop(0,'rgba(255,230,130,.85)');rg.addColorStop(1,'rgba(255,217,59,0)');
+    ctx.fillStyle=rg;ctx.beginPath();ctx.arc(ux,uy,96,0,6.29);ctx.fill();}
+  ctx.font='58px serif';ctx.textBaseline='middle';
+  ctx.globalAlpha=lit?1:.42;ctx.fillText('💡',ux,uy);ctx.globalAlpha=1;ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#ffe9a8';ctx.font='bold 11px Georgia';ctx.fillText(lit?'JAL GAYA!':'BULB',ux,uy+50);
+  sparks.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#ffd93b';
+    ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,6.29);ctx.fill();});
+  ctx.globalAlpha=1;
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(state!=='pause')step(dt);draw();requestAnimationFrame(loop);}
+/* input */
+cv.addEventListener('pointerdown',e=>{
+  audio();if(state!=='play')return;
+  const r=cv.getBoundingClientRect(),o=gridOrigin();
+  const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  const gx=Math.floor((x-o.x)/o.s),gy=Math.floor((y-o.y)/o.s);
+  if(gx>=0&&gy>=0&&gx<cols&&gy<rows)rotateCell(gx,gy);
+});
+function togglePause(){if(state==='play'){state='pause';$('pauseBtn').textContent='▶ Chalu';msg('⏸ Bijli ruki hai');}
+  else if(state==='pause'){state='play';$('pauseBtn').textContent='⏸ Pause';msg('Taar ghumao! ⚡');}}
+$('pauseBtn').onclick=()=>{audio();sfx.click();togglePause();};
+function restart(){audio();hideOverlay();level=1;score=0;genLevel();state='play';
+  $('pauseBtn').textContent='⏸ Pause';msg('Taar ghumao, bulb jalao!');}
+$('restartBtn').onclick=restart;
+$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted){audio();sfx.click();}};
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+  audio();
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')cursor.x=Math.max(0,cursor.x-1);
+  else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')cursor.x=Math.min(cols-1,cursor.x+1);
+  else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')cursor.y=Math.max(0,cursor.y-1);
+  else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')cursor.y=Math.min(rows-1,cursor.y+1);
+  else if(e.key==='Enter'||e.key===' '){if(state==='menu')$('ovBtn').click();else if(!e.repeat)rotateCell(cursor.x,cursor.y);}
+  else if(e.key==='h'||e.key==='H')hint();
+  else if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+  else if(e.key==='r'||e.key==='R')restart();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
+genLevel();updateHUD();
+showOverlay('💡 Bijli Line','Khaane par <b>tap</b> karo — taar 90° ghum jayega.<br><b>Battery ⚡</b> se <b>bulb 💡</b> tak raasta jodo; peela taar matlab bijli aa gayi.<br>6 level, har level bada jaal. Waqt par jalao!','⚡ Bijli Chalu','💡⚡💡');
+overlayAction=()=>{state='play';msg('Taar ghumao, bulb jalao!');};
+requestAnimationFrame(loop);
+</script></body></html>

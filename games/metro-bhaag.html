@@ -1,0 +1,212 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Metro Bhaag — Endless Runner</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(#0b1026,#1b1140);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);overflow:hidden;touch-action:none;user-select:none}
+h1{margin:6px 0 0;font-size:clamp(24px,6vw,36px);background:linear-gradient(90deg,#ffd166,#ff7b54,#4dd8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.85;font-size:13px;margin-bottom:6px}
+#hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.pill{background:#ffffff1c;border:1px solid #ffffff33;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}.pill b{color:#ffd166}
+#wrap{position:relative;width:min(96vw,480px,calc((100dvh - 230px)*.75));aspect-ratio:3/4}
+canvas{width:100%;height:100%;display:block;border:2px solid #4dd8ff66;border-radius:18px;box-shadow:0 18px 50px #0009;background:#141b3d}
+#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(96vw,480px);margin-top:10px}
+button{background:#ffd166;color:#241040;border:0;border-radius:16px;padding:14px 6px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b8860b}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b8860b}
+button.ghost{background:#ffffff22;color:#fff;box-shadow:none;border:1px solid #ffffff44;padding:9px 14px;border-radius:999px;font-size:14px}
+.row{display:flex;gap:8px;margin-top:8px}
+.help{font-size:12px;opacity:.75;text-align:center;margin-top:6px}
+#overlay{position:fixed;inset:0;background:#0b1026d9;display:none;place-items:center;z-index:5;padding:20px}
+.card{background:#1b1140;border:2px solid #ffd166;border-radius:22px;padding:26px;text-align:center;max-width:420px;width:100%}
+.card h2{margin:0 0 8px;font-size:30px}
+</style></head><body>
+<h1>🚇 Metro Bhaag</h1><div class="sub">Ticket checker peeche hai — bhaago, koodo, slide karo!</div>
+<div id="hud"><span class="pill">Score <b id="score">0</b></span><span class="pill">🪙 <b id="coins">0</b></span>
+<span class="pill">Doori <b id="dist">0</b>m</span><span class="pill">❤️ <b id="lives">2</b></span>
+<span class="pill">Best <b id="best">0</b></span></div>
+<div id="wrap"><canvas id="c" width="540" height="720"></canvas></div>
+<div id="controls">
+<button data-act="left">⬅ Baayein</button><button data-act="jump">⬆ Koodo</button>
+<button data-act="slide">⬇ Slide</button><button data-act="right">Daayein ➡</button></div>
+<div class="row"><button class="ghost" id="pauseBtn">⏸ Pause</button>
+<button class="ghost" id="muteBtn">🔊 Awaaz</button>
+<button class="ghost" id="restartBtn">↻ Phir Se</button></div>
+<div class="help">Swipe: ⬅➡ lane badlo, ⬆ koodo, ⬇ slide &nbsp;•&nbsp; Keyboard: arrows / WASD / Space &nbsp;•&nbsp; P pause, M mute<br>Train wali lane se hato! Barrier koodo, board ke neeche slide karo. Paas se bache = Near-Miss bonus!</div>
+<div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><button id="ovBtn">Phir Bhaago ▶</button></div></div>
+<script>
+"use strict";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const W=540,H=720,HORIZON=190;
+let state='ready',lane=1,laneX=1,jumpY=0,jumpV=0,sliding=0,speed=0,dist=0,coins=0,score=0,lives=2,
+ obstacles=[],coinList=[],popups=[],spawnT=0,inspector=1,invuln=0,runT=0,paused=false,muted=false,shake=0,last=0;
+let best=+(sessionStorage.getItem('metroBest')||0);
+let AC=null;function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(muted)return;try{const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+const sJump=()=>tone(380,.18,'sine',.16,420),sSlide=()=>tone(500,.16,'sine',.12,-320),
+sCoin=()=>{tone(990,.09,'square',.1);setTimeout(()=>tone(1320,.14,'square',.1),70)},
+sHit=()=>tone(140,.35,'sawtooth',.22,-70),sNear=()=>tone(760,.15,'triangle',.16,380),
+sWhistle=()=>{tone(2100,.14,'square',.07);setTimeout(()=>tone(2100,.2,'square',.07),170)};
+/* perspective helpers: z 0=player, 100=far */
+function proj(lanePos,z){const t=1-z/110,scale=.25+.75*t*t; // far small
+ const groundY=HORIZON+(H-70-HORIZON)*(t*t);
+ const laneSpread=150*scale+30;
+ return{x:W/2+(lanePos-1)*laneSpread*1.55,y:groundY,scale}}
+function reset(){lane=1;laneX=1;jumpY=0;jumpV=0;sliding=0;speed=26;dist=0;coins=0;score=0;lives=2;
+ obstacles=[];coinList=[];popups=[];spawnT=1.2;inspector=1;invuln=0;shake=0;paused=false;
+ state='playing';$('overlay').style.display='none';sWhistle();popup('Checker peeche hai — BHAAGO! 🏃',W/2,300,'#ffd166');sync()}
+function sync(){$('score').textContent=Math.floor(score);$('coins').textContent=coins;
+ $('dist').textContent=Math.floor(dist);$('lives').textContent=lives;$('best').textContent=best}
+function popup(t,x,y,c){popups.push({t,x,y,c:c||'#fff',l:1})}
+function act(a){if(state==='ready'){reset();return}if(state!=='playing'||paused)return;audio();
+ if(a==='left'&&lane>0){lane--;tone(500,.07,'sine',.1,-150)}
+ if(a==='right'&&lane<2){lane++;tone(500,.07,'sine',.1,150)}
+ if(a==='jump'&&jumpY===0){jumpV=980;sliding=0;sJump()}
+ if(a==='slide'){if(jumpY>0)jumpV=-1400;sliding=.65;sSlide()}}
+function spawn(){const r=Math.random();
+ if(r<.34){ // train blocks one lane (sometimes two at high speed, always leave a gap)
+   const blocked=new Set([Math.floor(Math.random()*3)]);
+   if(speed>46&&Math.random()<.4)blocked.add(([...blocked][0]+1+Math.floor(Math.random()*2))%3);
+   blocked.forEach(l=>obstacles.push({type:'train',lane:l,z:105,passed:false}));
+ }else if(r<.62){const l=Math.floor(Math.random()*3);obstacles.push({type:'barrier',lane:l,z:105,passed:false})}
+ else if(r<.85){const l=Math.floor(Math.random()*3);obstacles.push({type:'board',lane:l,z:105,passed:false})}
+ else{const l=Math.floor(Math.random()*3);for(let i=0;i<5;i++)coinList.push({lane:l,z:100-i*5,got:false})}
+ if(Math.random()<.45){const l=Math.floor(Math.random()*3);for(let i=0;i<4;i++)coinList.push({lane:l,z:96-i*5,got:false})}}
+function hit(kind){if(invuln>0)return;lives--;shake=14;sHit();sync();
+ if(lives<=0){gameOver()}else{invuln=1.6;inspector=1;speed=Math.max(24,speed*.62);
+  popup('Thokar lagi! Checker paas aa gaya! 😱',W/2,280,'#ff7b54');sWhistle()}}
+function gameOver(){state='over';score=Math.floor(score);
+ if(score>best){best=score;sessionStorage.setItem('metroBest',best)}
+ $('ovTitle').textContent='🎫 Pakde Gaye!';
+ $('ovText').innerHTML='Checker ne pakad liya!<br>Score <b>'+score+'</b> • Doori '+Math.floor(dist)+'m • Sikkey 🪙 '+coins+'<br>Best: '+best;
+ $('overlay').style.display='grid';sync();tone(300,.6,'sawtooth',.14,-180)}
+function update(dt){if(state!=='playing'||paused)return;runT+=dt;
+ speed=Math.min(68,speed+dt*.85);dist+=speed*dt*.55;score+=speed*dt*1.4;
+ laneX+=(lane-laneX)*Math.min(1,dt*11);
+ if(jumpY>0||jumpV>0){jumpY+=jumpV*dt;jumpV-=2600*dt;if(jumpY<=0){jumpY=0;jumpV=0;tone(180,.06,'sine',.06)}}
+ if(sliding>0)sliding-=dt;
+ if(inspector>0&&invuln<=0)inspector=Math.max(0,inspector-dt*.16);
+ if(invuln>0)invuln-=dt;
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.62,1.55-speed/55)*(0.85+Math.random()*.4)}
+ for(const o of obstacles){o.z-=speed*dt;
+  if(!o.passed&&o.z<2){o.passed=true;
+   const sameLane=Math.round(laneX)===o.lane;
+   if(sameLane&&invuln<=0){
+     if(o.type==='train')hit('train');
+     else if(o.type==='barrier'&&jumpY<70)hit('barrier');
+     else if(o.type==='board'&&sliding<=0)hit('board');
+     else if(o.type!=='train'){score+=25;popup('Kya style! +25',W/2,320,'#7bf1a8')}}
+   else if(!sameLane&&Math.abs(Math.round(laneX)-o.lane)===1&&(o.type==='train'||o.type==='barrier')){
+     score+=50;popup('Near-Miss! +50 😎',W/2,320,'#4dd8ff');sNear()}}}
+ obstacles=obstacles.filter(o=>o.z>-8);
+ for(const c of coinList){c.z-=speed*dt;
+  if(!c.got&&c.z<3&&c.z>-2&&Math.round(laneX)===c.lane&&jumpY<190){c.got=true;coins++;score+=20;sCoin()}}
+ coinList=coinList.filter(c=>!c.got&&c.z>-6);
+ if(shake>0)shake=Math.max(0,shake-dt*40);
+ sync()}
+/* drawing — all code-drawn */
+function drawRunner(x,y,s,opts){const o=opts||{};const bob=o.slide?0:Math.abs(Math.sin(runT*13+(o.phase||0)))*7*s;
+ const leg=o.slide?0:Math.sin(runT*13+(o.phase||0))*20*s;
+ ctx.save();ctx.translate(x,y-bob);ctx.scale(s,s);
+ if(o.slide){ctx.rotate(-.5);ctx.translate(0,16)}
+ // legs
+ ctx.strokeStyle=o.pants;ctx.lineWidth=11;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(leg,-4);ctx.moveTo(0,-38);ctx.lineTo(-leg,-4);ctx.stroke();
+ // shoes
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(leg,-3,7,0,7);ctx.arc(-leg,-3,7,0,7);ctx.fill();
+ // body
+ ctx.strokeStyle=o.shirt;ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(0,-78);ctx.stroke();
+ // arms
+ ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,-72);ctx.lineTo(-leg*.8,-48);ctx.moveTo(0,-72);ctx.lineTo(leg*.8,-48);ctx.stroke();
+ // head
+ ctx.fillStyle=o.skin;ctx.beginPath();ctx.arc(0,-95,15,0,7);ctx.fill();
+ ctx.fillStyle=o.hair;ctx.beginPath();ctx.arc(0,-101,15,Math.PI,0);ctx.fill();
+ if(o.cap){ctx.fillStyle='#123a7a';ctx.fillRect(-16,-112,32,9);ctx.fillRect(-6,-122,22,11);
+  ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(5,-116,4,0,7);ctx.fill()}
+ if(o.bag){ctx.fillStyle='#ff4d8d';roundRect(-24,-82,17,30,6);ctx.fill()}
+ ctx.restore()}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ // sky / station
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1a5e');g.addColorStop(.35,'#7a2a6e');g.addColorStop(.5,'#ff8c5a');g.addColorStop(.52,'#3a3f5e');g.addColorStop(1,'#22263f');
+ ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(W/2,HORIZON-38,34,0,7);ctx.fill();
+ ctx.fillStyle='#1b1140';for(let i=0;i<9;i++){const bw=44,bh=50+((i*37)%70);ctx.fillRect(i*62-6,HORIZON-bh,bw,bh)}
+ // platform sides + track bed
+ ctx.fillStyle='#4a4f6e';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*.30,HORIZON);ctx.lineTo(W*.70,HORIZON);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#5d6284';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*.30,HORIZON);ctx.lineTo(W*.36,HORIZON);ctx.lineTo(W*.16,H);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(W,H);ctx.lineTo(W*.70,HORIZON);ctx.lineTo(W*.64,HORIZON);ctx.lineTo(W*.84,H);ctx.closePath();ctx.fill();
+ // sleepers rushing by
+ ctx.strokeStyle='#33384f';for(let i=0;i<14;i++){const z=((i*8+ (dist*3.2)%8));const a=proj(0,z),b=proj(2,z);
+  ctx.lineWidth=Math.max(1,7*a.scale);ctx.beginPath();ctx.moveTo(a.x-46*a.scale,a.y);ctx.lineTo(b.x+46*b.scale,b.y);ctx.stroke()}
+ // rails
+ ctx.strokeStyle='#c9cede';ctx.lineWidth=3;
+ for(let l=0;l<3;l++)for(const off of[-.24,.24]){const a=proj(l+off,0),b=proj(l+off,105);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ // overhead wires + poles
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;
+ for(const off of[-1.15,1.15]){const a=proj(1+off,0),b=proj(1+off,105);ctx.beginPath();ctx.moveTo(a.x,HORIZON-90);ctx.lineTo(b.x,HORIZON-14);ctx.stroke()}
+ // coins
+ for(const c of[...coinList].sort((a,b)=>b.z-a.z)){const p=proj(c.lane,c.z),r=17*p.scale;
+  const sq=Math.abs(Math.sin(runT*6+c.z));ctx.fillStyle='#ffd166';ctx.beginPath();ctx.ellipse(p.x,p.y-34*p.scale,Math.max(2,r*sq),r,0,0,7);ctx.fill();
+  ctx.strokeStyle='#b8860b';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#8a5a00';
+  ctx.font='bold '+Math.max(6,r)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₹',p.x,p.y-34*p.scale)}
+ // obstacles far to near
+ for(const o of[...obstacles].sort((a,b)=>b.z-a.z)){const p=proj(o.lane,o.z),s=p.scale;
+  if(o.type==='train'){const w=190*s,h=250*s,x=p.x-w/2,y=p.y-h;
+   ctx.fillStyle='#0f5f8a';roundRect(x,y,w,h,16*s);ctx.fill();
+   ctx.fillStyle='#e8f4ff';roundRect(x+8*s,y+14*s,w-16*s,h*.34,10*s);ctx.fill();
+   ctx.fillStyle='#123a5e';roundRect(x+w*.14,y+h*.06,w*.3,h*.24,6*s);ctx.fill();roundRect(x+w*.56,y+h*.06,w*.3,h*.24,6*s);ctx.fill();
+   ctx.fillStyle='#ffd166';ctx.fillRect(x,y+h*.52,w,h*.09);
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+w*.18,y+h*.78,11*s,0,7);ctx.arc(x+w*.82,y+h*.78,11*s,0,7);ctx.fill();
+   ctx.fillStyle='#ff3355';ctx.beginPath();ctx.arc(x+w*.18,y+h*.9,6*s,0,7);ctx.arc(x+w*.82,y+h*.9,6*s,0,7);ctx.fill();
+   ctx.fillStyle='#0a3d5c';ctx.fillRect(x+6*s,y+h-16*s,w-12*s,16*s)}
+  else if(o.type==='barrier'){const w=150*s,h=64*s,x=p.x-w/2,y=p.y-h;
+   for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#fff':'#ff7b1c';ctx.fillRect(x+i*w/6,y,w/6,h*.55)}
+   ctx.strokeStyle='#8a4a00';ctx.lineWidth=3*s;ctx.strokeRect(x,y,w,h*.55);
+   ctx.fillStyle='#444';ctx.fillRect(x+8*s,y+h*.55,10*s,h*.45);ctx.fillRect(x+w-18*s,y+h*.55,10*s,h*.45);
+   ctx.fillStyle='#241040';ctx.font='bold '+Math.max(7,19*s)+'px system-ui';ctx.textAlign='center';ctx.fillText('⚠',p.x,y+h*.3)}
+  else{const w=160*s,h=150*s,x=p.x-w/2,y=p.y-h; // overhead board: slide under
+   ctx.fillStyle='#444';ctx.fillRect(x+4*s,y,9*s,h);ctx.fillRect(x+w-13*s,y,9*s,h);
+   ctx.fillStyle='#123a7a';roundRect(x,y,w,h*.42,10*s);ctx.fill();
+   ctx.strokeStyle='#ffd166';ctx.lineWidth=3*s;roundRect(x,y,w,h*.42,10*s);ctx.stroke();
+   ctx.fillStyle='#fff';ctx.font='bold '+Math.max(7,21*s)+'px system-ui';ctx.textAlign='center';
+   ctx.fillText('METRO ↓',p.x,y+h*.2);ctx.font='bold '+Math.max(6,15*s)+'px system-ui';ctx.fillText('slide karo!',p.x,y+h*.35)}}
+ // inspector chasing (behind, offset lane)
+ if(inspector>0.02&&state==='playing'){const p=proj(laneX-.55,0);
+  drawRunner(p.x,p.y+34*inspector,1.05*inspector+.25,{shirt:'#123a7a',pants:'#22263f',skin:'#c68642',hair:'#222',cap:true,phase:2})}
+ // player
+ const pp=proj(laneX,0);
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(pp.x,pp.y+4,42,11,0,0,7);ctx.fill();
+ if(!(invuln>0&&Math.floor(runT*12)%2===0))
+  drawRunner(pp.x,pp.y-jumpY,1.25,{shirt:'#ff4d4d',pants:'#1b3a8a',skin:'#e0a878',hair:'#1a1a1a',bag:true,slide:sliding>0&&jumpY===0});
+ // popups
+ popups=popups.filter(p=>p.l>0);for(const p of popups){p.y-=0.7;p.l-=.012;
+  ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.font='bold 24px system-ui';ctx.textAlign='center';
+  ctx.strokeStyle='#000a';ctx.lineWidth=4;ctx.strokeText(p.t,p.x,p.y);ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;
+ if(state==='ready'){ctx.fillStyle='#0009';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';
+  ctx.font='bold 40px system-ui';ctx.fillText('🚇 Metro Bhaag',W/2,280);
+  ctx.font='20px system-ui';ctx.fillText('Tap karo ya koi button dabao —',W/2,330);
+  ctx.fillText('checker peeche padne wala hai!',W/2,360);
+  ctx.font='17px system-ui';ctx.fillStyle='#ffd166';
+  ctx.fillText('⬅➡ lane • ⬆ koodo • ⬇ slide • 🪙 sikkey lo',W/2,410)}
+ if(paused&&state==='playing'){ctx.fillStyle='#000a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';
+  ctx.font='bold 40px system-ui';ctx.textAlign='center';ctx.fillText('⏸ Ruka Hua Hai',W/2,350)}
+ ctx.restore()}
+/* input */
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();act(b.dataset.act)}));
+let tx=0,ty=0;
+cv.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;if(state==='ready')act('jump')});
+cv.addEventListener('pointerup',e=>{const dx=e.clientX-tx,dy=e.clientY-ty;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+ act(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'slide':'jump'))});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'jump',w:'jump',' ':'jump',arrowdown:'slide',s:'slide'};
+ if(map[k]){e.preventDefault();act(map[k])}
+ if(k==='p')togglePause();if(k==='m')toggleMute();if(k==='enter'&&state!=='playing')reset()});
+function togglePause(){if(state!=='playing')return;paused=!paused;$('pauseBtn').textContent=paused?'▶ Chalao':'⏸ Pause'}
+function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇 Band':'🔊 Awaaz'}
+$('pauseBtn').onclick=togglePause;$('muteBtn').onclick=toggleMute;$('restartBtn').onclick=reset;$('ovBtn').onclick=reset;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing'&&!paused)togglePause()});
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
+sync();requestAnimationFrame(loop);
+window.__probe={reset,act,get state(){return state},get score(){return score},get lane(){return lane},get obstacles(){return obstacles}};
+</script></body></html>

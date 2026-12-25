@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ludo Adda — Bots ke Saath Ludo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(160deg,#241047,#12062b 60%,#2b0a3a);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:manipulation;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
+header{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(20px,5.5vw,28px);margin:0;color:#ffc94d;text-shadow:0 2px 0 #8a3b00}
+.iconbtn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,200,110,.7);color:#fff;font-size:18px;cursor:pointer;font-family:inherit}
+#players{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.pcard{border-radius:12px;padding:5px 4px;text-align:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.08);border:2px solid transparent;opacity:.75}
+.pcard.active{border-color:#ffe27a;opacity:1;box-shadow:0 0 14px rgba(255,210,80,.55)}
+.pcard .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px;vertical-align:-1px;border:1.5px solid #fff}
+.pcard small{display:block;font-weight:700;color:#ffe9c4;font-size:10px}
+#boardBox{position:relative;width:min(96vw,56vh,560px);aspect-ratio:1}
+canvas#board{width:100%;height:100%;display:block;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#bar{width:100%;max-width:560px;display:flex;align-items:center;gap:12px;margin-top:10px}
+#dice{width:74px;height:74px;flex:0 0 74px;border-radius:16px;background:linear-gradient(145deg,#ffffff,#e8e2f5);border:3px solid #ffc94d;cursor:pointer;position:relative;box-shadow:0 6px 0 #9a4a00,0 10px 22px rgba(0,0,0,.5);padding:0}
+#dice:active{transform:translateY(3px);box-shadow:0 3px 0 #9a4a00}
+#dice:disabled{opacity:.55;cursor:default}
+#dice.rolling{animation:shake .12s infinite}
+@keyframes shake{0%{transform:rotate(-7deg) translateY(-2px)}50%{transform:rotate(7deg)}100%{transform:rotate(-7deg) translateY(2px)}}
+.pip{position:absolute;width:15px;height:15px;border-radius:50%;background:#2b1055;transform:translate(-50%,-50%)}
+#status{flex:1;min-height:52px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,200,110,.45);border-radius:14px;padding:8px 12px;font-size:15px;font-weight:700;line-height:1.35}
+#log{width:100%;max-width:560px;margin-top:7px;font-size:12px;color:#d9c8ff;height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,rgba(90,30,120,.6),rgba(10,4,26,.92));z-index:10;border-radius:14px}
+.overlay h2{font-size:clamp(28px,8vw,42px);margin:4px 0;color:#ffc94d}
+.overlay p{max-width:440px;line-height:1.55;font-size:15px;color:#ffe9c4}
+.bigbtn{background:linear-gradient(180deg,#ffb03a,#f07300);color:#fff;border:none;font-family:inherit;font-size:20px;font-weight:900;padding:14px 38px;border-radius:999px;box-shadow:0 6px 0 #9a4a00;cursor:pointer;margin-top:8px}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<header><h1>🎲 LUDO ADDA</h1><div>
+<button class="iconbtn" id="muteBtn" aria-label="Awaaz">🔊</button>
+<button class="iconbtn" id="pauseBtn" aria-label="Ruko">⏸️</button>
+<button class="iconbtn" id="restartBtn" aria-label="Naya game">🔁</button></div></header>
+<div id="players"></div>
+<div id="boardBox">
+<canvas id="board"></canvas>
+<div class="overlay" id="startScr"><div style="font-size:46px">🎲👑</div><h2>LUDO ADDA</h2>
+<p>Tum <b style="color:#ff6b6b">Laal</b> ho, saamne 3 bot dost — Hara, Peela, Neela!<br>
+6 aaye tabhi goti bahar niklegi. Dusre ki goti <b>kaato</b>, ⭐ safe jagah par bacho, 6 / kaatne / ghar pahuchne par <b>ek aur chaal</b>!<br>
+Chaaron gotiyan beech wale ghar tak pahunchao aur jeeto 🏆<br><span id="bestStart"></span></p>
+<button class="bigbtn" id="startBtn">▶️ KHEL SHURU KARO</button></div>
+<div class="overlay hidden" id="winScr"><div style="font-size:52px" id="winEmoji">🏆</div><h2 id="winTitle"></h2>
+<p id="winText"></p><button class="bigbtn" id="againBtn">🔁 PHIR KHELO</button></div>
+<div class="overlay hidden" id="pauseScr"><h2>⏸️ RUKA HUA HAI</h2><p>Chai pee lo, bots intezaar kar rahe hain ☕</p>
+<button class="bigbtn" id="resumeBtn">▶️ WAPAS KHELO</button></div>
+</div>
+<div id="bar"><button id="dice" aria-label="Paasa phenko"></button><div id="status">Khel shuru karo!</div></div>
+<div id="log"></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// ===== board geometry (15x15, standard 52-square track) =====
+const PATH=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+const HOME_COL=[[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,1],[7,2],[7,3],[7,4],[7,5]],[[13,7],[12,7],[11,7],[10,7],[9,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]]];
+const START=[0,13,26,39];                 // track index of each colour's start square
+const SAFE=new Set([0,8,13,21,26,34,39,47]); // start squares + star squares
+const PLAYERS=[
+ {name:'Tum',colorName:'Laal',main:'#e63946',dark:'#9d1c28',light:'#ffd6da',yard:[0,0],bot:false},
+ {name:'Hara Bot',colorName:'Hara',main:'#2aab4a',dark:'#166b2c',light:'#cdf3d8',yard:[9,0],bot:true},
+ {name:'Peela Bot',colorName:'Peela',main:'#f4b400',dark:'#9a7200',light:'#fff0c2',yard:[9,9],bot:true},
+ {name:'Neela Bot',colorName:'Neela',main:'#2470d8',dark:'#14457f',light:'#d2e6ff',yard:[0,9],bot:true}];
+// progress: -1 = base, 0..50 = main track, 51..55 = home column, 56 = finished (exact roll)
+let tokens,turn,diceVal,phase,movable,consecSix,paused=false,gameOn=false,animating=false,wins=0,played=0;
+try{wins=+sessionStorage.getItem('ludoWins')||0;played=+sessionStorage.getItem('ludoPlayed')||0;}catch(e){}
+function trackIdx(p,prog){return (START[p]+prog)%52;}
+function cellOf(p,tok){const pr=tokens[p][tok];
+ if(pr===-1){const[yx,yy]=PLAYERS[p].yard;const spots=[[1.7,1.7],[4.3,1.7],[1.7,4.3],[4.3,4.3]];return[yx+spots[tok][0],yy+spots[tok][1]];}
+ if(pr<=50)return PATH[trackIdx(p,pr)];
+ if(pr<=55)return HOME_COL[p][pr-51];
+ const c=[[6.6,7.5],[7.5,6.6],[8.4,7.5],[7.5,8.4]][p];return[c[0]+(tok%2-.5)*.42,c[1]+(Math.floor(tok/2)-.5)*.42];}
+function legalMoves(p,d){const out=[];
+ for(let t=0;t<4;t++){const pr=tokens[p][t];if(pr===56)continue;
+  if(pr===-1){if(d===6)out.push(t);}
+  else if(pr+d<=56)out.push(t);}
+ return out;}
+// ===== audio =====
+let AC=null,muted=false;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,v,slide){if(muted||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v||.13,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+const sDice=()=>{for(let i=0;i<5;i++)setTimeout(()=>tone(300+Math.random()*500,.05,'square',.05),i*80);};
+const sStep=()=>tone(620,.06,'sine',.09), sOut=()=>{tone(523,.12,'triangle',.15);setTimeout(()=>tone(784,.16,'triangle',.15),90);},
+sCut=()=>tone(880,.3,'sawtooth',.16,-620), sHome=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.15),i*110));},
+sBad=()=>tone(220,.25,'sine',.12,-70);
+// ===== UI helpers =====
+function setStatus(t){$('status').innerHTML=t;}
+function setLog(t){$('log').textContent=t;}
+function renderPlayers(){$('players').innerHTML=PLAYERS.map((pl,i)=>{
+ const home=tokens?tokens[i].filter(v=>v===56).length:0;
+ return '<div class="pcard'+(gameOn&&turn===i?' active':'')+'"><span class="dot" style="background:'+pl.main+'"></span>'+pl.name+'<small>'+pl.colorName+' · ghar: '+home+'/4</small></div>';}).join('');}
+const PIPS={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.28,.22],[.72,.22],[.28,.5],[.72,.5],[.28,.78],[.72,.78]]};
+function drawDice(v){$('dice').innerHTML=(PIPS[v]||[]).map(p=>'<span class="pip" style="left:'+(p[0]*100)+'%;top:'+(p[1]*100)+'%"></span>').join('');}
+drawDice(6);
+// ===== drawing board =====
+const cv=$('board'),ctx=cv.getContext('2d');let BS=0,cell=0,pulse=0;
+function resize(){const box=$('boardBox').getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);
+ BS=box.width;cell=BS/15;cv.width=BS*dpr;cv.height=BS*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+window.addEventListener('resize',resize);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function draw(){if(!BS)return;ctx.clearRect(0,0,BS,BS);
+ ctx.fillStyle='#fff8ec';rr(0,0,BS,BS,14);ctx.fill();
+ // yards
+ PLAYERS.forEach(pl=>{const[yx,yy]=pl.yard;ctx.fillStyle=pl.main;rr(yx*cell+2,yy*cell+2,6*cell-4,6*cell-4,12);ctx.fill();
+  ctx.fillStyle='#fff8ec';rr((yx+1)*cell,(yy+1)*cell,4*cell,4*cell,10);ctx.fill();
+  [[1.7,1.7],[4.3,1.7],[1.7,4.3],[4.3,4.3]].forEach(s=>{ctx.beginPath();ctx.arc((yx+s[0])*cell,(yy+s[1])*cell,cell*.52,0,7);
+   ctx.fillStyle=pl.light;ctx.fill();ctx.strokeStyle=pl.main;ctx.lineWidth=2;ctx.stroke();});});
+ // track + home columns
+ const homeSet={};HOME_COL.forEach((col,p)=>col.forEach(c=>homeSet[c[0]+','+c[1]]=p));
+ for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+  const inYard=(c<6||c>8)&&(r<6||r>8);if(inYard)continue;
+  if(c>=6&&c<=8&&r>=6&&r<=8)continue; // centre
+  const key=c+','+r;let fill='#ffffff';
+  if(key in homeSet)fill=PLAYERS[homeSet[key]].main;
+  const ti=PATH.findIndex(p=>p[0]===c&&p[1]===r);
+  if(ti>=0&&START.includes(ti))fill=PLAYERS[START.indexOf(ti)].main;
+  ctx.fillStyle=fill;ctx.fillRect(c*cell+1,r*cell+1,cell-2,cell-2);
+  ctx.strokeStyle='rgba(60,40,90,.35)';ctx.lineWidth=1;ctx.strokeRect(c*cell+.5,r*cell+.5,cell-1,cell-1);
+  if(ti>=0&&SAFE.has(ti)&&!START.includes(ti)){ctx.fillStyle='#8a6d00';ctx.font='900 '+(cell*.62)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',(c+.5)*cell,(r+.54)*cell);}
+  if(ti>=0&&START.includes(ti)){ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='900 '+(cell*.55)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',(c+.5)*cell,(r+.54)*cell);}}
+ // centre home triangles
+ const ctr=[[6,7.5,7.5,7.5,6,9],[6,6,9,6,7.5,7.5],[9,6,9,9,7.5,7.5],[6,9,9,9,7.5,7.5]];
+ const ctrCol=[0,1,2,3];
+ ctr.forEach((t,i)=>{ctx.fillStyle=PLAYERS[ctrCol[i]].main;ctx.beginPath();ctx.moveTo(t[0]*cell,t[1]*cell);ctx.lineTo(t[2]*cell,t[3]*cell);ctx.lineTo(t[4]*cell,t[5]*cell);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.stroke();});
+ ctx.fillStyle='#fff';ctx.font='900 '+(cell*.8)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏠',7.5*cell,7.5*cell);
+ if(!tokens)return;
+ // tokens (stack offsets)
+ const groups={};
+ for(let p=0;p<4;p++)for(let t=0;t<4;t++){const c=cellOf(p,t);const k=c[0].toFixed(1)+','+c[1].toFixed(1);(groups[k]=groups[k]||[]).push([p,t,c]);}
+ const offs=[[0,0],[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22],[0,-.28],[0,.28],[-.28,0]];
+ for(const k in groups){const g=groups[k];g.forEach(([p,t,c],i)=>{
+  const o=g.length>1?offs[i%offs.length]:[0,0];const shrink=g.length>1?.72:1;
+  const x=(c[0]+.5+o[0])*cell,y=(c[1]+.5+o[1])*cell,r=cell*.40*shrink;
+  const canMove=phase==='move'&&turn===0&&p===0&&movable.includes(t);
+  if(canMove){const pr=r+4+Math.sin(pulse*6)*2.5;ctx.beginPath();ctx.arc(x,y,pr,0,7);ctx.strokeStyle='#ffe27a';ctx.lineWidth=3.5;ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,pr+4,0,7);ctx.strokeStyle='rgba(255,180,0,.45)';ctx.lineWidth=2;ctx.stroke();}
+  ctx.beginPath();ctx.arc(x,y+2,r,0,7);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
+  const grad=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.2,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.35,PLAYERS[p].main);grad.addColorStop(1,PLAYERS[p].dark);
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,r*.42,0,7);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fill();
+  ctx.fillStyle=PLAYERS[p].dark;ctx.font='900 '+(r*.72)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(t+1),x,y+1);});}
+}
+(function loop(){requestAnimationFrame(loop);pulse+=.016;if(phase==='move'&&turn===0)draw();})();
+// ===== game flow =====
+function newGame(){tokens=[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]];
+ turn=0;diceVal=0;phase='roll';movable=[];consecSix=0;gameOn=true;animating=false;paused=false;
+ $('startScr').classList.add('hidden');$('winScr').classList.add('hidden');$('pauseScr').classList.add('hidden');
+ drawDice(6);renderPlayers();draw();
+ setStatus('🎲 <b>Tumhari chaal!</b> Paasa dabao (ya Space). 6 aaya toh goti bahar!');
+ setLog('Laal = Tum · Hara, Peela, Neela = Bots');updateDiceBtn();}
+function updateDiceBtn(){$('dice').disabled=!(gameOn&&!paused&&turn===0&&phase==='roll'&&!animating);}
+function wait(ms){return new Promise(res=>{const t0=Date.now();(function chk(){
+ if(!paused&&Date.now()-t0>=ms)return res();setTimeout(chk,60);})();});}
+async function rollDice(){if(animating||!gameOn||paused)return;audio();animating=true;updateDiceBtn();
+ $('dice').classList.add('rolling');sDice();
+ for(let i=0;i<7;i++){drawDice(1+Math.floor(Math.random()*6));await wait(75);}
+ diceVal=1+Math.floor(Math.random()*6);drawDice(diceVal);$('dice').classList.remove('rolling');
+ const pl=PLAYERS[turn];
+ if(diceVal===6)consecSix++;else consecSix=0;
+ if(consecSix>=3){setStatus('😅 <b>'+pl.name+'</b> ko lagatar teen 6! Chaal gayi.');setLog('Teen 6 = chaal cancel');sBad();await wait(1100);animating=false;nextTurn(false);return;}
+ movable=legalMoves(turn,diceVal);
+ if(!movable.length){setStatus('🎲 <b>'+pl.name+'</b> ko '+diceVal+' aaya — koi goti nahi chal sakti'+(tokens[turn].every(v=>v===-1)?' (6 chahiye bahar nikalne ko)':'')+'.');
+  sBad();await wait(1150);animating=false;nextTurn(diceVal===6);return;}
+ if(pl.bot){setStatus('🎲 <b>'+pl.name+'</b> ko '+diceVal+' aaya…');await wait(650);
+  const t=botChoose(turn,diceVal,movable);animating=false;await doMove(t);}
+ else{phase='move';animating=false;
+  setStatus('🎲 <b>'+diceVal+'</b> aaya! Chamkati hui goti par tap karo'+(diceVal===6?' — ya nayi goti bahar nikalo':'')+'.');
+  draw();updateDiceBtn();}}
+async function doMove(t){if(animating)return;animating=true;phase='anim';movable=[];draw();updateDiceBtn();
+ const p=turn,pl=PLAYERS[p];let extra=(diceVal===6),note='';
+ if(tokens[p][t]===-1){tokens[p][t]=0;sOut();note=pl.name+' ki goti bahar nikli! 🚪';draw();await wait(420);}
+ else{for(let s=0;s<diceVal;s++){tokens[p][t]++;sStep();draw();await wait(190);}}
+ const pr=tokens[p][t];
+ if(pr===56){extra=true;sHome();note='🏠 '+pl.name+' ki goti ghar pahuchi! Ek aur chaal!';}
+ else if(pr<=50){const ti=trackIdx(p,pr);
+  if(!SAFE.has(ti)){for(let q=0;q<4;q++){if(q===p)continue;
+    for(let qt=0;qt<4;qt++){const qp=tokens[q][qt];
+     if(qp>=0&&qp<=50&&trackIdx(q,qp)===ti){tokens[q][qt]=-1;extra=true;sCut();
+      note='⚔️ '+pl.name+' ne '+PLAYERS[q].name+' ki goti kaat di! Ek aur chaal!';}}}}
+  else if(!note)note='⭐ '+pl.name+' safe jagah par hai.';}
+ if(note){setStatus(note);setLog(note);}
+ draw();renderPlayers();await wait(note?950:420);
+ animating=false;
+ if(tokens[p].every(v=>v===56)){endGame(p);return;}
+ nextTurn(extra);}
+function nextTurn(extra){if(!gameOn)return;
+ if(!extra){turn=(turn+1)%4;consecSix=0;}
+ phase='roll';movable=[];renderPlayers();draw();updateDiceBtn();
+ const pl=PLAYERS[turn];
+ if(pl.bot){setStatus('🤖 <b>'+pl.name+'</b> ki chaal…');setTimeout(()=>{if(gameOn&&turn===PLAYERS.indexOf(pl)&&phase==='roll')rollDice();},750);}
+ else setStatus(extra?'✨ <b>Ek aur chaal tumhari!</b> Paasa dabao.':'🎲 <b>Tumhari chaal!</b> Paasa dabao (ya Space).');}
+function endGame(p){gameOn=false;phase='over';played++;
+ if(p===0)wins++;try{sessionStorage.setItem('ludoWins',wins);sessionStorage.setItem('ludoPlayed',played);}catch(e){}
+ sHome();renderPlayers();draw();updateDiceBtn();
+ $('winEmoji').textContent=p===0?'🏆🎉':'🤖🏆';
+ $('winTitle').textContent=p===0?'TUM JEET GAYE!':' '+PLAYERS[p].name+' JEET GAYA!';
+ $('winText').innerHTML=(p===0?'Chaaron gotiyan ghar! Adda ke raja tum hi ho 👑':'Koi baat nahi, agli baar badla lena! 💪')+
+ '<br>Session: '+wins+' jeet / '+played+' khel';
+ $('winScr').classList.remove('hidden');}
+// ===== bot AI =====
+function dangerAt(p,prog){if(prog<0||prog>50)return false;const ti=trackIdx(p,prog);if(SAFE.has(ti))return false;
+ for(let q=0;q<4;q++){if(q===p)continue;for(let qt=0;qt<4;qt++){const qp=tokens[q][qt];
+  if(qp>=0&&qp<=50){const d=(ti-trackIdx(q,qp)+52)%52;if(d>=1&&d<=6)return true;}}}
+ return false;}
+function botChoose(p,d,moves){let bestT=moves[0],bestScore=-1e9;
+ for(const t of moves){const pr=tokens[p][t];let sc=Math.random()*4;
+  if(pr===-1)sc+=55;                                   // goti bahar nikalo
+  const np=pr===-1?0:pr+d;
+  if(np===56)sc+=90;                                   // ghar pahunchao
+  if(np>50&&np<56)sc+=28;                              // home column safe hai
+  if(np>=0&&np<=50){const ti=trackIdx(p,np);
+   if(SAFE.has(ti))sc+=26;                             // safe jagah
+   if(!SAFE.has(ti))for(let q=0;q<4;q++){if(q===p)continue;
+    for(let qt=0;qt<4;qt++){const qp=tokens[q][qt];
+     if(qp>=0&&qp<=50&&trackIdx(q,qp)===ti)sc+=80+(q===0?15:0);}} // kaato (khaas kar tumhe!)
+   if(dangerAt(p,np))sc-=30;                           // khatre wali jagah se bacho
+  }
+  if(pr>=0&&dangerAt(p,pr))sc+=24;                     // khatre se bhaago
+  sc+=np*.35;                                          // aage wali goti ko thoda faayda
+  if(sc>bestScore){bestScore=sc;bestT=t;}}
+ return bestT;}
+// ===== input =====
+$('dice').onclick=()=>{if(turn===0&&phase==='roll')rollDice();};
+cv.addEventListener('pointerdown',e=>{if(!(gameOn&&turn===0&&phase==='move'&&!paused))return;
+ const r=cv.getBoundingClientRect();const gx=(e.clientX-r.left)/r.width*15,gy=(e.clientY-r.top)/r.height*15;
+ let bestT=-1,bestD=1.15;
+ for(const t of movable){const c=cellOf(0,t);const d=Math.hypot(gx-(c[0]+.5),gy-(c[1]+.5));if(d<bestD){bestD=d;bestT=t;}}
+ if(bestT>=0)doMove(bestT);});
+window.addEventListener('keydown',e=>{
+ if(e.key===' '){e.preventDefault();audio();
+  if(!gameOn)newGame();else if(turn===0&&phase==='roll')rollDice();}
+ else if(phase==='move'&&turn===0&&['1','2','3','4'].includes(e.key)){const t=+e.key-1;if(movable.includes(t))doMove(t);}
+ else if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+ else if(e.key==='m'||e.key==='M')toggleMute();});
+function togglePause(){if(!gameOn)return;paused=!paused;
+ $('pauseScr').classList.toggle('hidden',!paused);$('pauseBtn').textContent=paused?'▶️':'⏸️';updateDiceBtn();
+ if(!paused&&PLAYERS[turn].bot&&phase==='roll'&&!animating)setTimeout(()=>{if(gameOn&&phase==='roll')rollDice();},600);}
+function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';}
+$('pauseBtn').onclick=togglePause;$('resumeBtn').onclick=togglePause;
+$('muteBtn').onclick=()=>{audio();toggleMute();};
+$('restartBtn').onclick=()=>{audio();newGame();};
+$('startBtn').onclick=()=>{audio();newGame();};
+$('againBtn').onclick=()=>{audio();newGame();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameOn&&!paused)togglePause();});
+$('bestStart').textContent=played>0?'🏆 Session: '+wins+' jeet / '+played+' khel':'';
+tokens=[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]];turn=0;phase='menu';movable=[];
+renderPlayers();resize();setTimeout(resize,60);
+// test hooks (builder probes)
+window.__ludo={get tokens(){return tokens;},set tokens(v){tokens=v;},legalMoves,botChoose,trackIdx,cellOf,PATH,SAFE,START,
+ get turn(){return turn;},set turn(v){turn=v;},get phase(){return phase;}};
+</script></body></html>

@@ -1,0 +1,173 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mithaas Match — Desi Match-3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(120% 100% at 50% 0,#5b1030,#2a0716 60%,#17030d);color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);overflow:hidden;touch-action:none;user-select:none}
+h1{margin:8px 0 2px;font-size:clamp(24px,6vw,38px);letter-spacing:.5px;background:linear-gradient(90deg,#ffd166,#ff7b54,#ff4d8d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.85;font-size:13px;margin-bottom:8px;text-align:center}
+#hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;width:min(96vw,520px)}
+.pill{background:#ffffff1c;border:1px solid #ffffff33;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.pill b{color:#ffd166}
+#wrap{position:relative;width:min(96vw,520px,calc(100dvh - 210px));aspect-ratio:1}
+canvas{width:100%;height:100%;display:block;background:linear-gradient(160deg,#3d0a24,#571233);border:2px solid #ffd16666;border-radius:18px;box-shadow:0 18px 50px #0009}
+#bar{width:min(96vw,520px);height:12px;background:#ffffff22;border-radius:99px;margin:10px 0 4px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff7b54,#ffd166,#7bf1a8);transition:width .3s}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+button{background:#ffd166;color:#3d0a24;border:0;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b8860b}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b8860b}
+button.ghost{background:#ffffff22;color:#fff;box-shadow:none;border:1px solid #ffffff44}
+#msg{min-height:22px;font-weight:800;color:#ffd166;margin-top:6px;text-align:center}
+#overlay{position:fixed;inset:0;background:#17030dd9;display:none;place-items:center;z-index:5;padding:20px}
+.card{background:#3d0a24;border:2px solid #ffd166;border-radius:22px;padding:26px;text-align:center;max-width:420px;width:100%}
+.card h2{margin:0 0 8px;font-size:30px}.stars{font-size:44px;letter-spacing:6px;color:#ffd166}
+.help{font-size:12px;opacity:.75;text-align:center;margin-top:6px;max-width:520px}
+</style></head><body>
+<h1>🍬 Mithaas Match</h1><div class="sub">Laddu, jalebi, barfi — 3 ya zyada milao, dhamaka karo!</div>
+<div id="hud">
+<span class="pill">Level <b id="level">1</b></span><span class="pill">Score <b id="score">0</b></span>
+<span class="pill">Target <b id="target">0</b></span><span class="pill">Chaal <b id="moves">0</b></span>
+<span class="pill">Best <b id="best">0</b></span></div>
+<div id="wrap"><canvas id="c" width="640" height="640"></canvas></div>
+<div id="bar"><div id="fill"></div></div><div id="msg">Do mithaas swap karo!</div>
+<div class="row">
+<button id="hintBtn" class="ghost">💡 Hint</button>
+<button id="pauseBtn" class="ghost">⏸ Pause</button>
+<button id="muteBtn" class="ghost">🔊 Awaaz</button>
+<button id="restartBtn">↻ Phir Se</button></div>
+<div class="help">Touch: swipe ya tap-tap &nbsp;•&nbsp; Keyboard: arrows + Enter, phir arrow se swap &nbsp;•&nbsp; P = pause, M = mute<br>4 match = Line Bomb (row+column) • 5 match = Bada Bomb (3×3 dhamaka)</div>
+<div id="overlay"><div class="card"><h2 id="ovTitle"></h2><div class="stars" id="ovStars"></div><p id="ovText"></p>
+<button id="ovBtn">Aage Badho ▶</button></div></div>
+<script>
+"use strict";
+const N=8, cv=document.getElementById('c'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const NAMES=['Laddu','Jalebi','Barfi','Gulab Jamun','Peda','Kaju Katli'];
+let board=[],score=0,moves=0,target=0,level=1,selected=null,cursor={x:0,y:0},busy=false,paused=false,muted=false,hint=null,particles=[],pops=[];
+let best=+(sessionStorage.getItem('mithaasBest')||0);
+let AC=null;function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d=.12,type='sine',v=.16,slide=0){if(muted)return;try{const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+const sSwap=()=>tone(420,.08,'sine',.12,180),sBad=()=>tone(160,.15,'square',.08,-60),
+sPop=c=>{tone(520+c*90,.14,'triangle',.2,320);setTimeout(()=>tone(780+c*90,.12,'sine',.14,200),50)},
+sBoom=()=>tone(110,.4,'sawtooth',.22,-60),sWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.2),i*120));
+const rnd=n=>Math.floor(Math.random()*n);
+const cell=(x,y)=>board[y]&&board[y][x];
+function levelCfg(l){return{moves:18+Math.min(10,l*2),target:900+l*650,types:l<2?5:6}}
+function newBoard(types){do{board=[];for(let y=0;y<N;y++){board[y]=[];for(let x=0;x<N;x++){let t;do{t=rnd(types)}while((x>1&&board[y][x-1].t===t&&board[y][x-2].t===t)||(y>1&&board[y-1][x].t===t&&board[y-2][x].t===t));board[y][x]={t,s:0,dy:0}}}}while(!findMove())}
+function startLevel(l){level=l;const cfg=levelCfg(l);moves=cfg.moves;target=cfg.target;score=0;selected=null;hint=null;busy=false;paused=false;$('overlay').style.display='none';newBoard(cfg.types);msg('Level '+l+' — '+target+' score banao, '+moves+' chaal mein!');sync()}
+function msg(t){$('msg').textContent=t}
+function sync(){$('level').textContent=level;$('score').textContent=score;$('target').textContent=target;$('moves').textContent=moves;$('best').textContent=best;$('fill').style.width=Math.min(100,score/target*100)+'%'}
+function findMatches(){const groups=[];for(let y=0;y<N;y++){let run=[{x:0,y}];for(let x=1;x<=N;x++){if(x<N&&cell(x,y)&&cell(x-1,y)&&cell(x,y).t===cell(x-1,y).t)run.push({x,y});else{if(run.length>=3)groups.push(run);run=[{x,y}]}}}
+for(let x=0;x<N;x++){let run=[{x,y:0}];for(let y=1;y<=N;y++){if(y<N&&cell(x,y)&&cell(x,y-1)&&cell(x,y).t===cell(x,y-1).t)run.push({x,y});else{if(run.length>=3)groups.push(run);run=[{x,y}]}}}return groups}
+function findMove(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(const[dx,dy]of[[1,0],[0,1]]){const x2=x+dx,y2=y+dy;if(x2>=N||y2>=N)continue;[board[y][x],board[y2][x2]]=[board[y2][x2],board[y][x]];const ok=findMatches().length>0;[board[y][x],board[y2][x2]]=[board[y2][x2],board[y][x]];if(ok)return[{x,y},{x:x2,y:y2}]}return null}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function trySwap(a,b){if(busy||paused)return;if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)!==1)return;busy=true;hint=null;sSwap();
+[board[a.y][a.x],board[b.y][b.x]]=[board[b.y][b.x],board[a.y][a.x]];draw();await wait(160);
+let groups=findMatches();
+// swapping a bomb into anything also fires it
+const bombSwap=[a,b].filter(p=>cell(p.x,p.y)&&cell(p.x,p.y).s>0);
+if(!groups.length&&!bombSwap.length){[board[a.y][a.x],board[b.y][b.x]]=[board[b.y][b.x],board[a.y][a.x]];sBad();msg('Arre! Match nahi bana — dusri chaal try karo');draw();await wait(140);busy=false;return}
+moves--;selected=null;await resolve(groups,bombSwap,b);sync();
+if(score>=target)return levelDone(true);
+if(moves<=0)return levelDone(false);
+if(!findMove()){msg('Koi chaal nahi bachi — board shuffle ho gaya!');newBoard(levelCfg(level).types);draw()}
+busy=false}
+async function resolve(groups,extraBombs,focus){let cascade=0;
+while(groups.length||(extraBombs&&extraBombs.length)){cascade++;
+ const clear=new Map(),key=p=>p.x+','+p.y;let makeSpecial=null;
+ for(const g of groups){for(const p of g)clear.set(key(p),p);
+   if(g.length>=4){const f=g.find(p=>focus&&p.x===focus.x&&p.y===focus.y)||g[Math.floor(g.length/2)];
+     makeSpecial={x:f.x,y:f.y,t:cell(f.x,f.y).t,s:g.length>=5?2:1};clear.delete(key(f))}}
+ // fire bombs caught in the clear (chain)
+ const queue=[...clear.values(),...(extraBombs||[])];extraBombs=null;const fired=new Set();
+ while(queue.length){const p=queue.shift(),c=cell(p.x,p.y);if(!c)continue;clear.set(key(p),p);
+   if(c.s>0&&!fired.has(key(p))){fired.add(key(p));sBoom();
+     const blast=[];if(c.s===1){for(let i=0;i<N;i++)blast.push({x:i,y:p.y},{x:p.x,y:i})}
+     else for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=p.x+dx,y=p.y+dy;if(x>=0&&y>=0&&x<N&&y<N)blast.push({x,y})}
+     for(const q of blast)if(!clear.has(key(q)))queue.push(q)}}
+ if(makeSpecial)clear.delete(key(makeSpecial));
+ const pts=clear.size*30*cascade+(fired.size?150:0);score+=pts;
+ if(score>best){best=score;sessionStorage.setItem('mithaasBest',best)}
+ msg(cascade>1?('Cascade x'+cascade+'! +'+pts+' 🔥'):('+'+pts+' — shabash!'));
+ sPop(cascade);
+ for(const p of clear.values()){burst(p);pops.push({x:p.x,y:p.y,t:0});board[p.y][p.x]=null}
+ if(makeSpecial){board[makeSpecial.y][makeSpecial.x]={t:makeSpecial.t,s:makeSpecial.s,dy:0};msg(makeSpecial.s===2?'💥 BADA BOMB bana! Match karke phodo!':'💣 Line Bomb bana! Row+column saaf karega!');tone(300,.25,'triangle',.2,500)}
+ draw();sync();await wait(240);gravity();draw();await wait(220);
+ groups=findMatches();focus=null}}
+function gravity(){const types=levelCfg(level).types;for(let x=0;x<N;x++){let write=N-1;for(let y=N-1;y>=0;y--)if(board[y][x]){board[write][x]=board[y][x];if(write!==y)board[y][x]=null;write--}
+ for(let y=write;y>=0;y--)board[y][x]={t:rnd(types),s:0,dy:0}}}
+function burst(p){const cols=['#ff9f1c','#ff7b54','#ffd166','#8d3b12','#f4e1c1','#e8e8f0'];const t=cell(p.x,p.y)?cell(p.x,p.y).t:0;
+ for(let i=0;i<8;i++)particles.push({x:(p.x+.5)*80,y:(p.y+.5)*80,vx:(Math.random()-.5)*7,vy:(Math.random()-.7)*7,l:1,c:cols[t]})}
+function levelDone(won){busy=true;const stars=won?(score>=target*1.6?3:score>=target*1.25?2:1):0;
+ if(won)sWin();else tone(220,.5,'sawtooth',.12,-120);
+ $('ovTitle').textContent=won?'🎉 Level Poora!':'😢 Chaal Khatam!';
+ $('ovStars').textContent=won?'★'.repeat(stars)+'☆'.repeat(3-stars):'';
+ $('ovText').textContent=won?('Score '+score+' / Target '+target+' — mithaas party pakki!'):('Score '+score+' / Target '+target+' — koi baat nahi, ek baar aur!');
+ $('ovBtn').textContent=won?'Agla Level ▶':'Phir Try Karo ↻';
+ $('overlay').style.display='grid';
+ $('ovBtn').onclick=()=>startLevel(won?level+1:level)}
+/* drawing mithaas — all code-drawn */
+function drawSweet(c,cx,cy,r){ctx.save();ctx.translate(cx,cy);
+ if(c.t===0){ctx.fillStyle='#ff9f1c';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle='#e07b00';
+  [[-.4,-.3],[.3,-.5],[.5,.3],[-.2,.45],[0,0],[-.55,.15]].forEach(p=>{ctx.beginPath();ctx.arc(p[0]*r,p[1]*r,r*.14,0,7);ctx.fill()});
+  ctx.fillStyle='#2e9e4f';ctx.beginPath();ctx.ellipse(0,-r*.95,r*.28,r*.13,-.5,0,7);ctx.fill()}
+ else if(c.t===1){ctx.strokeStyle='#ff7b1c';ctx.lineWidth=r*.34;ctx.lineCap='round';ctx.beginPath();
+  for(let a=0;a<Math.PI*5;a+=.25){const rr=r*(.15+.16*a/Math.PI),x=Math.cos(a)*rr,y=Math.sin(a)*rr;a===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
+  ctx.strokeStyle='#ffb35c';ctx.lineWidth=r*.12;ctx.stroke()}
+ else if(c.t===2){ctx.fillStyle='#fff3e0';diamond(r);ctx.fill();ctx.fillStyle='#ff8fab';diamond(r*.62);ctx.fill();
+  ctx.fillStyle='#2e9e4f';ctx.beginPath();ctx.arc(0,0,r*.14,0,7);ctx.fill()}
+ else if(c.t===3){ctx.fillStyle='#6b2d0c';ctx.beginPath();ctx.ellipse(0,r*.08,r*.82,r*.95,0,0,7);ctx.fill();
+  ctx.fillStyle='#8d4517';ctx.beginPath();ctx.ellipse(-r*.25,-r*.25,r*.3,r*.42,-.4,0,7);ctx.fill();
+  ctx.fillStyle='#f4e1c1';[[-.2,-.75],[.25,-.6],[0,-.45]].forEach(p=>{ctx.beginPath();ctx.arc(p[0]*r,p[1]*r,r*.09,0,7);ctx.fill()})}
+ else if(c.t===4){ctx.fillStyle='#f7dfae';ctx.beginPath();ctx.arc(0,0,r*.92,0,7);ctx.fill();
+  ctx.fillStyle='#eec987';ctx.beginPath();ctx.arc(0,0,r*.6,0,7);ctx.fill();
+  ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(0,0,r*.16,0,7);ctx.fill()}
+ else{ctx.fillStyle='#e9e9f2';diamond(r);ctx.fill();ctx.fillStyle='#c9c9d9';diamond(r*.7);ctx.fill();
+  ctx.strokeStyle='#9a9ab0';ctx.lineWidth=2;diamond(r*.7);ctx.stroke()}
+ if(c.s>0){ctx.strokeStyle=c.s===2?'#ff3355':'#ffd166';ctx.lineWidth=4;ctx.setLineDash([7,5]);
+  ctx.beginPath();ctx.arc(0,0,r*1.12,0,7);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='bold '+(r*.8)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.s===2?'💥':'💣',r*.75,-r*.75)}
+ ctx.restore()}
+function diamond(r){ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.78,0);ctx.lineTo(0,r);ctx.lineTo(-r*.78,0);ctx.closePath()}
+function draw(){ctx.clearRect(0,0,640,640);const S=80;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){ctx.fillStyle=(x+y)%2?'#ffffff14':'#ffffff08';
+  roundRect(x*S+3,y*S+3,S-6,S-6,14);ctx.fill();
+  const c=cell(x,y);if(c)drawSweet(c,x*S+S/2,y*S+S/2,27)}
+ const ring=(p,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;roundRect(p.x*S+4,p.y*S+4,S-8,S-8,14);ctx.stroke()};
+ if(hint)hint.forEach(p=>ring(p,'#7bf1a8',4));
+ ring(cursor,'#ffffff55',2);
+ if(selected)ring(selected,'#ffd166',5);
+ particles=particles.filter(p=>p.l>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l-=.05;
+  ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill()}ctx.globalAlpha=1;
+ if(paused){ctx.fillStyle='#000a';ctx.fillRect(0,0,640,640);ctx.fillStyle='#fff';ctx.font='bold 44px system-ui';
+  ctx.textAlign='center';ctx.fillText('⏸ Ruka Hua Hai',320,320)}}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+(function loop(){draw();requestAnimationFrame(loop)})();
+/* input */
+function posFromEvent(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);
+ return(x>=0&&y>=0&&x<N&&y<N)?{x,y}:null}
+let downAt=null,downPos=null;
+cv.addEventListener('pointerdown',e=>{audio();downAt=posFromEvent(e);downPos={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',e=>{if(!downAt)return;const dx=e.clientX-downPos.x,dy=e.clientY-downPos.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>24){const d=Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)};
+  const b={x:downAt.x+d.x,y:downAt.y+d.y};if(b.x>=0&&b.y>=0&&b.x<N&&b.y<N)trySwap(downAt,b)}
+ else{const p=posFromEvent(e);if(p){cursor=p;
+   if(selected&&Math.abs(selected.x-p.x)+Math.abs(selected.y-p.y)===1){trySwap(selected,p);selected=null}
+   else{selected=p;tone(600,.06,'sine',.08)}}}
+ downAt=null});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='p')return togglePause();if(k==='m')return toggleMute();
+ const dirs={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+ if(dirs[k]){e.preventDefault();const[dx,dy]=dirs[k];
+  if(selected){const b={x:selected.x+dx,y:selected.y+dy};
+    if(b.x>=0&&b.y>=0&&b.x<N&&b.y<N){trySwap(selected,b);cursor=b;selected=null}return}
+  cursor.x=Math.max(0,Math.min(N-1,cursor.x+dx));cursor.y=Math.max(0,Math.min(N-1,cursor.y+dy))}
+ if(k==='enter'||k===' '){e.preventDefault();selected={...cursor};tone(600,.06,'sine',.08)}});
+function togglePause(){paused=!paused;$('pauseBtn').textContent=paused?'▶ Chalao':'⏸ Pause';msg(paused?'Game ruka hai — chai pee lo ☕':'Chalo, phir se!')}
+function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇 Band':'🔊 Awaaz'}
+$('pauseBtn').onclick=togglePause;$('muteBtn').onclick=toggleMute;
+$('restartBtn').onclick=()=>startLevel(level);
+$('hintBtn').onclick=()=>{hint=findMove();if(hint){msg('Hint: hare wale do mithaas swap karo!');tone(880,.15,'sine',.12)}else msg('Koi chaal nahi — shuffle hoga!')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)togglePause()});
+startLevel(1);
+window.__probe={get board(){return board},findMove,findMatches,trySwap,startLevel,get score(){return score},get moves(){return moves}};
+</script></body></html>

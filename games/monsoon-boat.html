@@ -1,0 +1,237 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Monsoon Boat — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#33200f;background:#0f2430;background-image:radial-gradient(circle at 80% 0%,#7fb3c833,transparent 40%),repeating-linear-gradient(0deg,#0f2430 0 16px,#122a38 16px 32px)}
+#app{max-width:560px;margin:0 auto;padding:10px 10px 18px}
+header{text-align:center;color:#eaf6fb}header .kicker{letter-spacing:.35em;font-size:10px;color:#9fd8e8;text-transform:uppercase}h1{margin:2px 0;font-size:clamp(28px,8vw,42px);text-shadow:0 3px 0 #0008}header p{margin:2px 0 8px;color:#c4e6f2;font-style:italic;font-size:14px}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}.chip{background:linear-gradient(#fff6dc,#ecd9a8);border:2px solid #8a5a1d;border-radius:999px;padding:4px 11px;font-weight:bold;font-size:13px;box-shadow:0 2px 0 #0007}.chip b{color:#8b1e1e}
+#stage{position:relative;border:4px double #9fd8e8;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px #000a;background:#1d5a73}
+canvas{display:block;width:100%;height:min(64vh,580px);min-height:440px;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#12303faa,#050f16dd);padding:18px;text-align:center;z-index:3}
+.card{background:linear-gradient(#fff8e1,#f0dcab);border:3px double #8a5a1d;border-radius:16px;padding:20px 18px;max-width:420px;box-shadow:0 10px 30px #000a}.card h2{margin:0 0 8px;color:#17594b;font-size:28px}.card p{line-height:1.55;margin:7px 0;font-size:15px}
+.btn{font:inherit;font-weight:bold;cursor:pointer;border:2px solid #5d3510;border-radius:999px;padding:11px 20px;background:linear-gradient(#2e7d6b,#17594b);color:#fff8e1;box-shadow:0 4px 0 #0c352c;font-size:15px;margin:5px}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c352c}.btn.alt{background:linear-gradient(#d94f30,#9c2418);box-shadow:0 4px 0 #4d150c}
+#controls{display:flex;gap:9px;margin-top:10px}
+.rowbtn{flex:1;font:inherit;font-weight:bold;cursor:pointer;border:3px solid #9fd8e8;border-radius:16px;padding:17px 8px;background:linear-gradient(#1d5a73,#123a4d);color:#eaf6fb;box-shadow:0 5px 0 #000;font-size:19px;touch-action:none;user-select:none}.rowbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #000}
+#controls2{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.hint{text-align:center;color:#b9dcea;font-size:13px;line-height:1.5}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff8e1ee;border:2px solid #8a5a1d;border-radius:999px;padding:5px 14px;font-weight:bold;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:2}
+</style></head><body><div id="app">
+<header><div class="kicker">Harsh Game Adda Presents</div><h1>⛵ Monsoon Boat</h1><p>Baarish, baadh aur tumhari naav — sawari bachao, patthar se bacho!</p></header>
+<div id="hud"><span class="chip">⭐ Score <b id="score">0</b></span><span class="chip">🏆 Level <b id="level">1</b></span><span class="chip">🛶 Naav <b id="hull">3</b></span><span class="chip">🧑 Sawari <b id="saved">0</b></span><span class="chip">📏 Doori <b id="dist">0m</b></span></div>
+<div id="stage"><canvas id="c"></canvas><div id="toast"></div>
+<div id="overlay"><div class="card"><h2 id="ovTitle">Monsoon Boat</h2><p id="ovText">Nadi mein baadh hai! <b>Bayein-dayein chappu</b> chala kar naav sambhalo, <b>🪨 patthar aur lakdi</b> se bacho, aur kinare par fase <b>🧑 sawariyon</b> ko utha kar bachao.<br><br>🎮 Screen ke bayein/dayein hisse ko tap karo, swipe karo, ya ← → keys. Tez chappu = tez naav, zyada score!</p><button class="btn" id="startBtn">▶ Naav Chalao</button></div></div></div>
+<div id="controls"><button class="rowbtn" id="rowL">🚣 ◀ Bayein Chappu</button><button class="rowbtn" id="rowR">Dayein Chappu ▶ 🚣</button></div>
+<div id="controls2"><button class="btn alt" id="pauseBtn">⏸ Pause</button><button class="btn" id="restartBtn">↻ Restart</button></div>
+<p class="hint">Keyboard: ← → ya A / D = chappu • P = Pause &nbsp;|&nbsp; Touch: tap sides / swipe / buttons</p></div>
+<script>
+'use strict';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+let W=420,H=540,DPR=1;
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);
+let AC=null;function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
+function noise(d=.18,v=.12,fq=700){if(!AC)return;const n=AC.sampleRate*d,buf=AC.createBuffer(1,n,AC.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);
+ const s=AC.createBufferSource();s.buffer=buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;
+ const g=AC.createGain();g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start();}
+const sfx={row(){noise(.16,.10,600);},splash(){noise(.25,.16,900);},
+ save(){[659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.15),i*80));},
+ hit(){tone(110,.3,'sawtooth',.16,-50);noise(.3,.18,400);},
+ thunder(){noise(.7,.10,180);},
+ good(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.15),i*100));}};
+let state='menu',score=0,level=1,hull=3,saved=0,dist=0,speed=0,shake=0,invuln=0,spawnT=1,passT=3.5,scroll=0,thunderT=7,flash=0;
+let rocks=[],people=[],particles=[],floaters=[],rain=[];
+const boat={x:.5,vx:0,tilt:0,rowPhase:0,rowSide:0};
+const keys={};
+function riverL(){return W*0.13;}function riverR(){return W*0.87;}
+function hud(){$('score').textContent=Math.floor(score);$('level').textContent=level;
+ $('hull').textContent='🛶'.repeat(Math.max(0,hull))||'0';$('saved').textContent=saved;$('dist').textContent=Math.floor(dist)+'m';}
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,1700);}
+function showOverlay(t,html,btn){$('ovTitle').innerHTML=t;$('ovText').innerHTML=html;$('startBtn').textContent=btn;$('overlay').style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function startGame(){audio();score=0;level=1;hull=3;saved=0;dist=0;rocks=[];people=[];particles=[];floaters=[];
+ boat.x=.5;boat.vx=0;spawnT=1;passT=3;invuln=0;state='playing';hideOverlay();hud();sfx.splash();
+ toast('🌧️ Baarish shuru! Sawari bachao!');}
+function gameOver(){state='over';sfx.hit();showOverlay('🌊 Naav Doob Gayi!',
+ '⭐ Score: <b>'+Math.floor(score)+'</b> • 🧑 Sawari bachayi: <b>'+saved+'</b><br>📏 Doori: <b>'+Math.floor(dist)+'m</b> • Level <b>'+level+'</b><br>Kinare wale tumhe yaad rakhenge, kaptan! 🫡','▶ Phir Naav Chalao');}
+function row(side){if(state!=='playing')return;audio();
+ boat.vx+=side*0.85;boat.rowSide=side;boat.rowPhase=1;speedBoost=Math.min(1,speedBoost+0.25);sfx.row();
+ splash(boat.x*W-side*34,H*0.78+16,7);}
+let speedBoost=0;
+function splash(x,y,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*130,vy:-40-Math.random()*90,life:.5,c:'#cfeef8',r:2+Math.random()*2.5});}
+function update(dt){
+ const base=150+level*22;
+ speed=base*(1+speedBoost*0.55);speedBoost=Math.max(0,speedBoost-dt*0.35);
+ scroll+=speed*dt;dist+=speed*dt/22;score+=speed*dt*0.045;
+ const newLevel=1+Math.floor(dist/420);
+ if(newLevel>level){level=newLevel;toast('🎉 Level '+level+' — dhaara aur tez!');sfx.good();}
+ // steering: keys give continuous push, taps give impulse
+ if(keys.left)boat.vx-=2.6*dt;if(keys.right)boat.vx+=2.6*dt;
+ boat.vx*=Math.pow(0.12,dt); // water drag
+ boat.x+=boat.vx*dt;
+ const minX=(riverL()+26)/W,maxX=(riverR()-26)/W;
+ if(boat.x<minX){boat.x=minX;boat.vx=Math.abs(boat.vx)*0.4;splash(riverL()+8,H*0.78,5);}
+ if(boat.x>maxX){boat.x=maxX;boat.vx=-Math.abs(boat.vx)*0.4;splash(riverR()-8,H*0.78,5);}
+ boat.tilt+=((boat.vx*0.32)-boat.tilt)*Math.min(1,dt*7);
+ boat.rowPhase=Math.max(0,boat.rowPhase-dt*3.2);
+ if(invuln>0)invuln-=dt;
+ // wake
+ if(Math.random()<.7)particles.push({x:boat.x*W+(Math.random()-.5)*22,y:H*0.78+34,vx:(Math.random()-.5)*24,vy:60,life:.7,c:'#ffffff',r:2.4});
+ // spawn rocks/logs
+ spawnT-=dt;
+ if(spawnT<=0){spawnT=Math.max(.55,1.25-level*.09)*(0.75+Math.random()*.6);
+  const x=riverL()+30+Math.random()*(riverR()-riverL()-60);
+  rocks.push({x,y:-50,r:17+Math.random()*17,log:Math.random()<.35,rot:Math.random()*6.28,spin:(Math.random()-.5)*.7,hit:false});}
+ passT-=dt;
+ if(passT<=0){passT=3.4+Math.random()*2.6;
+  const side=Math.random()<.5?0:1;
+  people.push({x:side?riverR()-16:riverL()+16,y:-40,side,phase:Math.random()*6,saved:false,
+   emo:['🧑','👵','👧','👳','🧕'][Math.floor(Math.random()*5)]});}
+ const bx=boat.x*W,by=H*0.78;
+ for(const r of rocks){r.y+=speed*dt;r.rot+=r.spin*dt;
+  if(!r.hit&&invuln<=0&&Math.hypot(bx-r.x,by-r.y)<r.r+24){r.hit=true;hull--;invuln=1.4;shake=13;sfx.hit();
+   splash(bx,by,22);floaters.push({x:bx,y:by-52,t:'💥 TAKKAR!',c:'#ff5040',life:1.2});
+   toast(hull>0?'🪨 Patthar se takkar! Naav mein '+hull+' jaan bachi':'');
+   if(hull<=0){hud();gameOver();return;}
+   hud();}}
+ rocks=rocks.filter(r=>r.y<H+70);
+ for(const p of people){p.y+=speed*dt;
+  if(!p.saved&&Math.hypot(bx-p.x,by-p.y)<62){p.saved=true;saved++;score+=200;sfx.save();
+   floaters.push({x:p.x,y:p.y-34,t:'🧑 +200 BACH GAYA!',c:'#7dffc4',life:1.3});
+   splash(p.x,p.y+12,12);toast('🙏 Sawari bach gayi! Kul '+saved);hud();}}
+ people=people.filter(p=>!p.saved&&p.y<H+60);
+ // rain + thunder
+ thunderT-=dt;if(thunderT<=0){thunderT=6+Math.random()*8;flash=.14;sfx.thunder();}
+ if(flash>0)flash-=dt;
+ particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=(p.vy+speed*.35)*dt;p.vy+=320*dt;return p.life>0;});
+ floaters=floaters.filter(f=>{f.life-=dt;f.y-=30*dt;return f.life>0;});
+ if(shake>0)shake=Math.max(0,shake-dt*28);
+ hud();
+}
+function drawBoat(){
+ const bx=boat.x*W,by=H*0.78,bob=Math.sin(performance.now()/300)*2.5;
+ ctx.save();ctx.translate(bx,by+bob);ctx.rotate(boat.tilt);
+ if(invuln>0&&Math.floor(performance.now()/110)%2===0)ctx.globalAlpha=.45;
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,16,34,40,0,0,7);ctx.fill();
+ // hull
+ const g=ctx.createLinearGradient(-30,0,30,0);g.addColorStop(0,'#7c4a21');g.addColorStop(.5,'#a5682f');g.addColorStop(1,'#7c4a21');
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-52);ctx.quadraticCurveTo(30,-24,27,22);ctx.quadraticCurveTo(24,44,0,48);
+ ctx.quadraticCurveTo(-24,44,-27,22);ctx.quadraticCurveTo(-30,-24,0,-52);ctx.fill();
+ ctx.strokeStyle='#4d2c10';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#c98a4b';ctx.beginPath();ctx.moveTo(0,-40);ctx.quadraticCurveTo(20,-18,18,20);ctx.quadraticCurveTo(15,34,0,37);
+ ctx.quadraticCurveTo(-15,34,-18,20);ctx.quadraticCurveTo(-20,-18,0,-40);ctx.fill();
+ // benches + saved passengers aboard
+ ctx.fillStyle='#8a5a2b';[-16,4,22].forEach(y=>ctx.fillRect(-17,y,34,7));
+ const aboard=Math.min(saved,4);
+ for(let i=0;i<aboard;i++){ctx.font='17px serif';ctx.textAlign='center';ctx.fillText('🧑',i%2?9:-9,-6+Math.floor(i/2)*19);}
+ // boatman with oars
+ const rowSwing=Math.sin(boat.rowPhase*Math.PI)*(boat.rowSide||1);
+ ctx.strokeStyle='#5d3a17';ctx.lineWidth=4.5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-12,8);ctx.lineTo(-46,20+rowSwing*13);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(12,8);ctx.lineTo(46,20-rowSwing*13);ctx.stroke();
+ ctx.fillStyle='#8a5a2b';ctx.beginPath();ctx.ellipse(-48,21+rowSwing*13,5,10,.6,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(48,21-rowSwing*13,5,10,-.6,0,7);ctx.fill();
+ ctx.fillStyle='#c0392b';ctx.beginPath();ctx.ellipse(0,6,13,15,0,0,7);ctx.fill();
+ ctx.fillStyle='#a66a35';ctx.beginPath();ctx.arc(0,-13,9.5,0,7);ctx.fill();
+ ctx.fillStyle='#e8b64c';ctx.beginPath();ctx.ellipse(0,-19,15,5,0,0,7);ctx.fill(); // topi / hat brim
+ ctx.fillStyle='#b8860b';ctx.fillRect(-8,-27,16,9);
+ // lantern at bow
+ const lg=ctx.createRadialGradient(0,-44,2,0,-44,42);lg.addColorStop(0,'rgba(255,210,90,.75)');lg.addColorStop(1,'transparent');
+ ctx.fillStyle=lg;ctx.beginPath();ctx.arc(0,-44,42,0,7);ctx.fill();
+ ctx.font='16px serif';ctx.textAlign='center';ctx.fillText('🏮',0,-38);
+ ctx.restore();}
+function draw(){
+ ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ // banks
+ ctx.fillStyle='#3f6b35';ctx.fillRect(-12,-12,W+24,H+24);
+ ctx.fillStyle='#355c2c';for(let i=0;i<26;i++){const y=((i*97+scroll*0.9)%(H+40))-20;
+  ctx.beginPath();ctx.arc(i%2?riverL()-26-(i*13)%34:riverR()+26+(i*17)%34,y,17+(i%4)*5,0,7);ctx.fill();}
+ ctx.font='21px serif';ctx.textAlign='center';
+ for(let i=0;i<9;i++){const y=((i*173+scroll)%(H+70))-35;
+  ctx.fillText(i%3?'🌴':'🌳',i%2?riverL()/2:riverR()+(W-riverR())/2,y);}
+ // river
+ const g=ctx.createLinearGradient(riverL(),0,riverR(),0);
+ g.addColorStop(0,'#175a73');g.addColorStop(.5,'#237a99');g.addColorStop(1,'#175a73');
+ ctx.fillStyle=g;ctx.fillRect(riverL(),-12,riverR()-riverL(),H+24);
+ // flowing current streaks
+ ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=2.4;ctx.lineCap='round';
+ for(let i=0;i<34;i++){const x=riverL()+14+((i*67)%Math.max(40,riverR()-riverL()-28));
+  const y=((i*113+scroll*1.25)%(H+50))-25,len=16+(i%4)*8;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+4,y+len/2,x,y+len);ctx.stroke();}
+ // muddy edges
+ ctx.fillStyle='#6b4a2a';ctx.fillRect(riverL()-5,-12,7,H+24);ctx.fillRect(riverR()-2,-12,7,H+24);
+ // people waiting on rafts at edges
+ for(const p of people){const bob=Math.sin(performance.now()/280+p.phase)*3;
+  ctx.fillStyle='#7c4a21';ctx.beginPath();ctx.ellipse(p.x,p.y+15+bob,24,9,0,0,7);ctx.fill();
+  ctx.strokeStyle='#4d2c10';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(p.x,p.y+17+bob,31+Math.sin(performance.now()/300+p.phase)*4,12,0,0,7);ctx.stroke();
+  ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(p.emo,p.x,p.y+bob);
+  ctx.font='bold 15px Georgia';ctx.fillStyle='#ffd94d';ctx.fillText('🆘',p.x,p.y-30+bob);
+  // waving arm hint
+  ctx.fillStyle='#fff';ctx.font='13px serif';ctx.fillText('👋',p.x+19,p.y-12+bob+Math.sin(performance.now()/160+p.phase)*3);}
+ // rocks & logs
+ for(const r of rocks){ctx.save();ctx.translate(r.x,r.y);
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.ellipse(0,4,r.r+9+Math.sin(performance.now()/260+r.rot)*3,(r.r+9)*.55,0,0,7);ctx.stroke();
+  ctx.rotate(r.rot);
+  if(r.log){ctx.fillStyle='#6b4a2a';ctx.beginPath();ctx.ellipse(0,0,r.r+9,r.r*.48,0,0,7);ctx.fill();
+   ctx.strokeStyle='#4d2c10';ctx.lineWidth=2.4;ctx.stroke();
+   ctx.strokeStyle='#8a6238';ctx.beginPath();ctx.moveTo(-r.r,0);ctx.lineTo(r.r,0);ctx.stroke();
+   ctx.fillStyle='#c9a45c';ctx.beginPath();ctx.arc(r.r+4,0,r.r*.4,0,7);ctx.fill();}
+  else{ctx.fillStyle='#5d6670';ctx.beginPath();
+   for(let i=0;i<7;i++){const a=i/7*6.283,rr=r.r*(0.78+((i*37)%10)/34);
+    const x=Math.cos(a)*rr,y=Math.sin(a)*rr*.82;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+   ctx.closePath();ctx.fill();ctx.strokeStyle='#39414a';ctx.lineWidth=2.4;ctx.stroke();
+   ctx.fillStyle='#7d8791';ctx.beginPath();ctx.ellipse(-r.r*.3,-r.r*.34,r.r*.42,r.r*.24,-.5,0,7);ctx.fill();
+   ctx.fillStyle='#4a7a4a';ctx.beginPath();ctx.ellipse(r.r*.34,-r.r*.5,r.r*.3,r.r*.14,.4,0,7);ctx.fill();}
+  ctx.restore();}
+ drawBoat();
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life*1.5);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
+ ctx.globalAlpha=1;ctx.font='bold 16px Georgia';ctx.textAlign='center';
+ for(const f of floaters){ctx.globalAlpha=Math.max(0,Math.min(1,f.life));ctx.fillStyle=f.c;ctx.fillText(f.t,f.x,f.y);}
+ ctx.restore();
+ // rain overlay (screen space)
+ ctx.strokeStyle='rgba(190,225,245,.5)';ctx.lineWidth=1.4;ctx.beginPath();
+ const t=performance.now()/9;
+ for(let i=0;i<70;i++){const x=((i*61+t*0.55)%(W+30))-15,y=((i*97+t*2.6)%(H+30))-15;
+  ctx.moveTo(x,y);ctx.lineTo(x-4,y+13);}
+ ctx.stroke();
+ if(flash>0){ctx.fillStyle='rgba(255,255,240,'+Math.min(.5,flash*3)+')';ctx.fillRect(0,0,W,H);}
+ // speedometer-ish current meter
+ if(state==='playing'){ctx.fillStyle='#0009';ctx.fillRect(W-104,12,92,24);
+  ctx.fillStyle='#9fd8e8';ctx.font='bold 12px Georgia';ctx.textAlign='center';
+  ctx.fillText('🌊 Dhaara '+Math.round(speed/14)+' km/h',W-58,28);}}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='playing')update(dt);draw();}
+resize();hud();requestAnimationFrame(loop);
+// input: tap sides, swipe, buttons, keys
+let touchStart=null;
+cv.addEventListener('pointerdown',e=>{audio();const r=cv.getBoundingClientRect();
+ touchStart={x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()};});
+cv.addEventListener('pointerup',e=>{if(!touchStart)return;const r=cv.getBoundingClientRect();
+ const x=e.clientX-r.left,dx=x-touchStart.x;
+ if(Math.abs(dx)>34)row(dx>0?1:-1);            // swipe
+ else row(x<W/2?-1:1);                          // tap side
+ touchStart=null;});
+function holdBtn(id,side){const e=$(id);let iv=null;
+ const start=ev=>{ev.preventDefault();audio();row(side);clearInterval(iv);iv=setInterval(()=>row(side),300);};
+ const stop=ev=>{ev.preventDefault();clearInterval(iv);};
+ e.addEventListener('pointerdown',start);e.addEventListener('pointerup',stop);
+ e.addEventListener('pointerleave',stop);e.addEventListener('pointercancel',stop);}
+holdBtn('rowL',-1);holdBtn('rowR',1);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(['arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ if((k==='arrowleft'||k==='a')&&!keys.left){keys.left=true;row(-1);}
+ if((k==='arrowright'||k==='d')&&!keys.right){keys.right=true;row(1);}
+ if(k===' '){audio();if(state==='menu'||state==='over')startGame();}
+ if(k==='p'||k==='escape')togglePause();});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')keys.left=false;
+ if(k==='arrowright'||k==='d')keys.right=false;});
+function togglePause(){if(state==='playing'){state='paused';showOverlay('⏸ Kinare Ruke Hain','Baarish thamne ka intezaar karo, kaptan. Sawari ab bhi tumhara intezaar kar rahi hai.','▶ Phir Chalao');}
+ else if(state==='paused'){state='playing';hideOverlay();}}
+$('startBtn').onclick=()=>{audio();if(state==='paused')togglePause();else startGame();};
+$('pauseBtn').onclick=()=>{audio();togglePause();};
+$('restartBtn').onclick=()=>startGame();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
+</script></body></html>
