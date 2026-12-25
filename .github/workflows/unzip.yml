@@ -1,0 +1,27 @@
+name: Unzip
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip over site files
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo 'No zip found'; exit 1; fi
+          for z in "${zips[@]}"; do echo "Unpacking $z"; unzip -o "$z" -x '.github/*'; rm "$z"; done
+          ls -la
+      - name: Commit unpacked site
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Unpacked harsh-game-website.zip'
+          git push
