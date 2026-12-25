@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9d4"/><stop offset="1" stop-color="#ff9d8a"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/>
+<circle cx="134" cy="64" r="34" fill="#fff6df" stroke="#2b1a12" stroke-width="3"/>
+<g fill="#fffaf0" stroke="#2b1a12" stroke-width="2.5"><ellipse cx="42" cy="52" rx="42" ry="16"/><ellipse cx="290" cy="38" rx="50" ry="18"/></g>
+<polygon points="0,162 40,167 80,169 120,164 160,161 200,160 240,166 280,162 320,162 360,167 400,169 400,260 0,260" fill="#ff9d8a" stroke="#2b1a12" stroke-width="3"/>
+<polygon points="0,201 40,200 80,206 120,202 160,207 200,209 240,210 280,211 320,201 360,200 400,206 400,260 0,260" fill="#c93b2e" stroke="#2b1a12" stroke-width="3"/>
+<g font-family="Arial Black,Arial" text-anchor="middle"><text x="203" y="143" font-size="86">🛺</text>
+<text x="200" y="140" font-size="86">🛺</text></g>
+<rect x="18" y="212" width="364" height="36" rx="6" fill="#fff6df" stroke="#2b1a12" stroke-width="3" transform="rotate(-1 200 230)"/>
+<text x="200" y="237" font-family="Arial Black,Arial" font-size="22" font-weight="900" fill="#6d1420" text-anchor="middle">RICKSHAW SAWARI</text>
+</svg>

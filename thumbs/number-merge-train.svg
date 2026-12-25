@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#ffb3d9"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/>
+<circle cx="130" cy="78" r="34" fill="#fff6df" stroke="#2b1a12" stroke-width="3"/>
+<g fill="#fffaf0" stroke="#2b1a12" stroke-width="2.5"><ellipse cx="118" cy="52" rx="42" ry="16"/><ellipse cx="289" cy="38" rx="50" ry="18"/></g>
+<polygon points="0,167 40,163 80,167 120,169 160,170 200,171 240,165 280,168 320,167 360,163 400,167 400,260 0,260" fill="#ffb3d9" stroke="#2b1a12" stroke-width="3"/>
+<polygon points="0,210 40,211 80,205 120,208 160,203 200,201 240,206 280,202 320,210 360,211 400,205 400,260 0,260" fill="#c2437f" stroke="#2b1a12" stroke-width="3"/>
+<g font-family="Arial Black,Arial" text-anchor="middle"><text x="203" y="143" font-size="86">🚂</text>
+<text x="200" y="140" font-size="86">🚂</text></g>
+<rect x="18" y="212" width="364" height="36" rx="6" fill="#fff6df" stroke="#2b1a12" stroke-width="3" transform="rotate(-1 200 230)"/>
+<text x="200" y="237" font-family="Arial Black,Arial" font-size="18" font-weight="900" fill="#6d1420" text-anchor="middle">NUMBER MERGE TRAIN</text>
+</svg>

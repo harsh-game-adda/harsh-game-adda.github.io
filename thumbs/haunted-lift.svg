@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#ffb3d9"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/>
+<circle cx="226" cy="80" r="34" fill="#fff6df" stroke="#2b1a12" stroke-width="3"/>
+<g fill="#fffaf0" stroke="#2b1a12" stroke-width="2.5"><ellipse cx="121" cy="52" rx="42" ry="16"/><ellipse cx="290" cy="38" rx="50" ry="18"/></g>
+<polygon points="0,164 40,168 80,163 120,167 160,169 200,164 240,161 280,160 320,164 360,168 400,163 400,260 0,260" fill="#ffb3d9" stroke="#2b1a12" stroke-width="3"/>
+<polygon points="0,209 40,204 80,201 120,200 160,206 200,202 240,200 280,199 320,209 360,204 400,201 400,260 0,260" fill="#c2437f" stroke="#2b1a12" stroke-width="3"/>
+<g font-family="Arial Black,Arial" text-anchor="middle"><text x="203" y="143" font-size="86">🛗</text>
+<text x="200" y="140" font-size="86">🛗</text></g>
+<rect x="18" y="212" width="364" height="36" rx="6" fill="#fff6df" stroke="#2b1a12" stroke-width="3" transform="rotate(-1 200 230)"/>
+<text x="200" y="237" font-family="Arial Black,Arial" font-size="23" font-weight="900" fill="#6d1420" text-anchor="middle">HAUNTED LIFT</text>
+</svg>

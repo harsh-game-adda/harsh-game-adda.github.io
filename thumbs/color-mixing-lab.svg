@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd95e"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/>
+<circle cx="179" cy="54" r="34" fill="#fff6df" stroke="#2b1a12" stroke-width="3"/>
+<g fill="#fffaf0" stroke="#2b1a12" stroke-width="2.5"><ellipse cx="154" cy="52" rx="42" ry="16"/><ellipse cx="298" cy="38" rx="50" ry="18"/></g>
+<polygon points="0,161 40,166 80,162 120,160 160,159 200,165 240,162 280,160 320,161 360,166 400,162 400,260 0,260" fill="#ffd95e" stroke="#2b1a12" stroke-width="3"/>
+<polygon points="0,199 40,205 80,202 120,200 160,206 200,202 240,200 280,199 320,199 360,205 400,202 400,260 0,260" fill="#b8860b" stroke="#2b1a12" stroke-width="3"/>
+<g font-family="Arial Black,Arial" text-anchor="middle"><text x="203" y="143" font-size="86">🧪</text>
+<text x="200" y="140" font-size="86">🧪</text></g>
+<rect x="18" y="212" width="364" height="36" rx="6" fill="#fff6df" stroke="#2b1a12" stroke-width="3" transform="rotate(-1 200 230)"/>
+<text x="200" y="237" font-family="Arial Black,Arial" font-size="21" font-weight="900" fill="#6d1420" text-anchor="middle">COLOR MIXING LAB</text>
+</svg>

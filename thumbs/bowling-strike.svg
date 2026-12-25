@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9d4"/><stop offset="1" stop-color="#ff9d8a"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/>
+<circle cx="94" cy="94" r="34" fill="#fff6df" stroke="#2b1a12" stroke-width="3"/>
+<g fill="#fffaf0" stroke="#2b1a12" stroke-width="2.5"><ellipse cx="69" cy="52" rx="42" ry="16"/><ellipse cx="347" cy="38" rx="50" ry="18"/></g>
+<polygon points="0,161 40,160 80,159 120,159 160,165 200,168 240,163 280,161 320,161 360,160 400,159 400,260 0,260" fill="#ff9d8a" stroke="#2b1a12" stroke-width="3"/>
+<polygon points="0,205 40,208 80,203 120,201 160,206 200,209 240,210 280,211 320,205 360,208 400,203 400,260 0,260" fill="#c93b2e" stroke="#2b1a12" stroke-width="3"/>
+<g font-family="Arial Black,Arial" text-anchor="middle"><text x="203" y="143" font-size="86">🎳</text>
+<text x="200" y="140" font-size="86">🎳</text></g>
+<rect x="18" y="212" width="364" height="36" rx="6" fill="#fff6df" stroke="#2b1a12" stroke-width="3" transform="rotate(-1 200 230)"/>
+<text x="200" y="237" font-family="Arial Black,Arial" font-size="23" font-weight="900" fill="#6d1420" text-anchor="middle">BOWLING STRIKE</text>
+</svg>
