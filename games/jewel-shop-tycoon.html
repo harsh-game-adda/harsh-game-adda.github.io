@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Jewel Shop Tycoon — Harsh Game Adda</title>
+<style>:root{--a:#c77dff;--b:#2a1245}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0b18 radial-gradient(120% 80% at 50% 0%,var(--b) 0%,#0b0b18 62%);color:#fff8ec;overflow:hidden}
+#stage{position:relative;width:min(100vw,560px);height:100dvh;margin:0 auto;overflow:hidden;box-shadow:0 0 70px rgba(0,0,0,.7);display:flex;flex-direction:column;background:linear-gradient(180deg,var(--b),#0d0d1c 70%)}
+#stage:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 34% at 85% 6%,color-mix(in srgb,var(--a) 45%,transparent),transparent 70%),radial-gradient(50% 30% at 8% 30%,rgba(255,255,255,.09),transparent 70%);pointer-events:none}
+#hud{position:relative;z-index:5;display:flex;gap:6px;align-items:flex-start;padding:calc(9px + env(safe-area-inset-top,0px)) 10px 4px}
+.pill{background:rgba(10,10,26,.72);border:1.5px solid color-mix(in srgb,var(--a) 70%,#fff);border-radius:14px;padding:4px 9px 6px;line-height:1.02;min-width:62px;text-align:center;box-shadow:0 5px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(6px)}
+.pill small{display:block;font-size:9px;font-weight:900;letter-spacing:.15em;color:var(--a)}
+.pill b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.pill.warn b{color:#ff8080;animation:pulse .45s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.spacer{flex:1}
+.iconBtn{width:44px;height:44px;border-radius:13px;border:1.5px solid color-mix(in srgb,var(--a) 65%,#fff);background:rgba(10,10,26,.78);color:#fff;font-size:19px;cursor:pointer}
+.iconBtn:active{transform:scale(.92)}
+#titleBar{position:relative;z-index:4;text-align:center;padding:2px 12px 0}
+#titleBar h1{margin:0;font-size:clamp(24px,6.4vw,34px);letter-spacing:.01em;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 24px color-mix(in srgb,var(--a) 65%,transparent)}
+#sub{font-size:12.5px;font-weight:700;color:#ffe9bd;opacity:.92;margin-top:1px}
+#goal{margin:7px 12px 0;position:relative;z-index:4;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 10px;font-size:12.5px;font-weight:800;text-align:center}
+#board{position:relative;z-index:3;flex:1;overflow-y:auto;padding:10px 12px 6px;scrollbar-width:none}
+#board::-webkit-scrollbar{display:none}
+#actions{position:relative;z-index:4;padding:7px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(5,5,16,.88) 26%);display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:900;color:#231203;background:linear-gradient(180deg,#ffe9a8,var(--a));border-radius:15px;padding:11px 14px;min-height:48px;font-size:14.5px;box-shadow:0 5px 0 rgba(0,0,0,.38),0 10px 20px rgba(0,0,0,.35),inset 0 1px 0 #fff;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.38)}
+.btn.alt{background:linear-gradient(180deg,#fff,#cfd8ff);color:#18204d}
+.btn.dark{background:linear-gradient(180deg,#3a3f66,#20243f);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.btn.sel{outline:3px solid #fff;outline-offset:1px;filter:brightness(1.12)}
+.btn:disabled{opacity:.42;filter:grayscale(.6)}
+.grid{display:grid;gap:8px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.28);border-radius:17px;padding:9px 7px;text-align:center;cursor:pointer;color:#fff;font:inherit;min-height:74px;box-shadow:0 8px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.3);position:relative;animation:pop .25s ease}
+.card:active{transform:scale(.96)}
+.card.sel{outline:3px solid var(--a);background:linear-gradient(165deg,color-mix(in srgb,var(--a) 42%,transparent),rgba(255,255,255,.08))}
+.card .emo{font-size:31px;line-height:1.12;display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.4))}
+.card .nm{font-weight:900;font-size:13px;display:block;margin-top:2px}
+.card .inf{font-size:11px;font-weight:750;color:#ffe9bd;display:block;margin-top:1px;line-height:1.25}
+@keyframes pop{from{transform:scale(.88);opacity:.4}}
+.bar{height:8px;background:rgba(0,0,0,.5);border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid rgba(255,255,255,.25)}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#37e08b,#b6f34d);transition:width .25s}
+.bar.low i{background:linear-gradient(90deg,#ff5252,#ffb74d)}
+.row{display:flex;gap:8px;align-items:stretch}.row>*{flex:1}
+.panel{background:rgba(8,8,22,.62);border:1.5px solid rgba(255,255,255,.24);border-radius:18px;padding:11px;margin-bottom:9px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.panel h3{margin:0 0 8px;font-size:14px;letter-spacing:.06em;color:var(--a)}
+.big{font-size:52px;text-align:center;line-height:1.15;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.center{text-align:center}.muted{color:#ffe9bd;font-size:12.5px;font-weight:700}
+#toast{position:absolute;left:50%;top:19%;transform:translate(-50%,-8px);z-index:9;background:rgba(8,8,22,.92);border:2px solid var(--a);color:#fff;font-weight:900;font-size:15px;padding:10px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:.22s;max-width:88%;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,5,16,.66);backdrop-filter:blur(5px)}
+#overlay.hide{display:none}
+.sheet{width:min(94%,460px);max-height:92dvh;overflow-y:auto;background:linear-gradient(170deg,color-mix(in srgb,var(--b) 82%,#fff 8%),#101024);border:2px solid color-mix(in srgb,var(--a) 75%,#fff);border-radius:26px;padding:24px 20px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.35);animation:pop .3s ease}
+.sheet .emo{font-size:64px;line-height:1.1}
+.sheet h2{margin:6px 0 8px;font-size:31px;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.sheet p{margin:7px 0;font-size:15px;line-height:1.5;font-weight:650;color:#fff3d9}
+.sheet .keys{font-size:12px;opacity:.85}
+.sheet .btn{font-size:18px;padding:14px 26px;margin:7px 4px 0}
+.statRow{display:flex;gap:8px;justify-content:center;margin:13px 0 4px}
+.statRow div{background:rgba(255,255,255,.12);border-radius:14px;padding:8px 13px;min-width:84px}
+.statRow small{display:block;font-size:9px;letter-spacing:.14em;font-weight:900;color:var(--a)}
+.statRow b{font-size:22px}
+.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-height:640px){.card{min-height:62px}.card .emo{font-size:25px}#titleBar h1{font-size:23px}}
+</style></head>
+<body><div id="stage">
+<div id="hud">
+<div class="pill"><small>SCORE</small><b id="hScore">0</b></div>
+<div class="pill"><small>COINS 🪙</small><b id="hCoins">0</b></div>
+<div class="pill" id="pTime"><small>TIME ⏱️</small><b id="hTime">0</b></div>
+<div class="pill"><small>DIL</small><b id="hLives" style="font-size:13px">❤️</b></div>
+<div class="spacer"></div>
+<button class="iconBtn" id="btnMute" aria-label="Sound on/off">🔊</button>
+<button class="iconBtn" id="btnPause" aria-label="Pause">⏸️</button>
+<button class="iconBtn" id="btnRestart" aria-label="Restart">🔄</button>
+</div>
+<div id="titleBar"><h1>💎 Jewel Shop Tycoon</h1><div id="sub">Sona-chaandi, heere-moti — dukaan chamkao!</div></div>
+<div id="goal">🎯 Customer ke design ke hisaab se zevar banao aur becho!</div>
+<div id="board"></div><div id="actions"></div>
+<div id="toast"></div>
+<div id="overlay"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+const CFG={"file": "jewel-shop-tycoon.html", "title": "Jewel Shop Tycoon", "emoji": "💎", "a": "#c77dff", "b": "#2a1245", "coins": 260, "time": 110, "lives": 5, "sub": "Sona-chaandi, heere-moti — dukaan chamkao!", "goal": "Customer ke design ke hisaab se zevar banao aur becho!", "how": "Customer chuno, uski recipe dekho (kaun se rang ke nag chahiye). Neeche se nag khareedo, phir ✨ Zevar Banao dabao. Lalch ho to 🤝 Mol-Bhaav karke daam badhao — par customer bhaag bhi sakta hai!", "startMsg": "💎 Dukaan khul gayi! Graahak aa rahe hain!"};
+
+let gems,customers,selCust,arrT,cid,sold;
+const GEM=[{e:'🔴',n:'Lal',c:16},{e:'🔵',n:'Neela',c:16},{e:'🟢',n:'Hara',c:16},{e:'⚪',n:'Moti',c:20}];
+const DESIGN=[{e:'💍',n:'Angoothi',need:[0,3],price:95},{e:'👂',n:'Jhumka',need:[2,0],price:90},{e:'📿',n:'Haar',need:[1,2,3],price:185},{e:'⭕',n:'Kangna',need:[1,1,0],price:165},{e:'👑',n:'Mukut',need:[0,1,2,3],price:260}];
+const NAMES=['Bua ji','Priya','Mummy','Anjali','Didi','Kavita','Simran','Neha'];
+function init(){gems=[2,2,2,2];customers=[];selCust=-1;arrT=0;cid=0;sold=0;addCust();addCust()}
+function addCust(){if(customers.length>=4)return;const d=RI(0,DESIGN.length-1);
+customers.push({id:cid++,name:pick(NAMES),d,pat:R(22,30),max:30,boost:0})}
+function tick(dt){arrT-=dt;if(arrT<=0){arrT=R(4.5,7);addCust()}
+customers.forEach(c=>c.pat-=dt);
+const gone=customers.filter(c=>c.pat<=0);customers=customers.filter(c=>c.pat>0);
+gone.forEach(c=>{if(selCust===c.id)selCust=-1;loseLife(`😞 ${c.name} bina khareede chali gayin!`)})}
+function canMake(d){const need={};DESIGN[d].need.forEach(g=>need[g]=(need[g]||0)+1);
+return Object.keys(need).every(g=>gems[g]>=need[g])}
+function handleAct(a,arg){
+if(a==='cust'){selCust=+arg;sClick();return}
+if(a==='buy'){const g=GEM[+arg];if(S.coins<g.c){toast('🪙 Paise kam hain!');sBad();return}
+addCoins(-g.c);gems[+arg]++;sCoin();toast(`${g.e} ${g.n} nag khareeda!`);return}
+const c=customers.find(x=>x.id===selCust);
+if(!c){toast('👆 Pehle customer chuno!');sBad();return}
+if(a==='craft'){if(!canMake(c.d)){toast('❌ Nag kam hain! Recipe dekho aur khareedo.');sBad();return}
+DESIGN[c.d].need.forEach(g=>gems[g]--);const pay=Math.round(DESIGN[c.d].price*(1+c.boost));
+customers=customers.filter(x=>x.id!==c.id);selCust=-1;sold++;addCoins(pay);addScore(pay);
+toast(`${DESIGN[c.d].e} ${DESIGN[c.d].n} bik gaya! +🪙${pay}`);sGood()}
+if(a==='bargain'){if(c.boost>=.6){toast('🤝 Isse zyada daam nahi badhega!');sBad();return}
+if(Math.random()<.68){c.boost+=.2;toast(`🤝 ${c.name} maan gayin! Daam +20%`);sGood()}
+else{customers=customers.filter(x=>x.id!==c.id);selCust=-1;loseLife(`😤 ${c.name} mol-bhaav se naraaz hokar chali gayin!`)}}}
+function render(){$('board').innerHTML=`<div class="panel"><h3>🛍️ GRAAHAK (${sold} zevar bike) — customer tap karo</h3>
+<div class="grid g2">${customers.length?customers.map((c,i)=>{const d=DESIGN[c.d];const pay=Math.round(d.price*(1+c.boost));
+return `<button class="card ${c.id===selCust?'sel':''}" data-act="cust" data-arg="${c.id}" data-key="${i+1}"><span class="emo">${d.e}</span><span class="nm">${c.name} ko ${d.n}</span><span class="inf">Recipe: ${d.need.map(g=>GEM[g].e).join(' + ')}<br>Daam: 🪙${pay} ${canMake(c.d)?'✅ ban sakta hai':'❌ nag kam'}</span>${bar(c.pat/c.max*100)}</button>`}).join(''):'<p class="muted center">Graahak aa rahe hain...</p>'}</div></div>
+<div class="panel"><h3>💎 NAG KI DUKAAN — tap karke khareedo</h3><div class="grid g4">
+${GEM.map((g,i)=>`<button class="card" data-act="buy" data-arg="${i}" data-key="${'qwer'[i]}"><span class="emo">${g.e}</span><span class="nm">${g.n} x${gems[i]}</span><span class="inf">🪙${g.c} mein lo</span></button>`).join('')}
+</div></div>`;
+$('actions').innerHTML=`<button class="btn" data-act="craft" data-key="c">✨ Zevar Banao aur Becho</button>
+<button class="btn alt" data-act="bargain" data-key="b">🤝 Mol-Bhaav (+20% daam)</button>`}
+function endResult(){const win=sold>=9;return{win,msg:win?`Dukaan chamak gayi! 💎 ${sold} zevar bike, graahak khush!`:`${sold} zevar bike. 9+ ke liye nag pehle se stock rakho aur mol-bhaav samajh ke karo!`}}
+
+
+const $=id=>document.getElementById(id);
+let S={mode:'menu',score:0,coins:CFG.coins,time:CFG.time,lives:CFG.lives,muted:false,elapsed:0};
+let AC=null;
+function beep(f,d=.09,type='sine',g=.12){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sClick=()=>beep(620,.06,'triangle',.08),sGood=()=>{beep(660,.09,'triangle');setTimeout(()=>beep(880,.12,'triangle'),70)},sCoin=()=>{beep(990,.07,'square',.06);setTimeout(()=>beep(1320,.1,'square',.06),60)},sBad=()=>beep(170,.18,'sawtooth',.09),sWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle'),i*110));
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900)}
+function fmt(n){return Math.round(n).toLocaleString('en-IN')}
+function hud(){$('hScore').textContent=fmt(S.score);$('hCoins').textContent=fmt(S.coins);$('hTime').textContent=Math.max(0,Math.ceil(S.time));$('hLives').textContent='❤️'.repeat(Math.max(0,S.lives))||'—';$('pTime').classList.toggle('warn',S.time<=10&&S.mode==='play');$('btnMute').textContent=S.muted?'🔇':'🔊';$('btnPause').textContent=S.mode==='pause'?'▶️':'⏸️'}
+function addScore(n){S.score=Math.max(0,S.score+n)}
+function addCoins(n){S.coins+=n;if(n>0)sCoin()}
+function loseLife(m){S.lives--;sBad();if(m)toast(m);if(S.lives<=0)gameOver(false,'Dil khatam ho gaye! 💔 '+m)}
+function showSheet(html){$('sheet').innerHTML=html;$('overlay').classList.remove('hide')}
+function menu(){S.mode='menu';showSheet(`<div class="emo">${CFG.emoji}</div><h2>${CFG.title}</h2><p>${CFG.how}</p><p><b>🎯 Goal:</b> ${CFG.goal}</p><button class="btn" data-ui="start">▶️ Khel Shuru Karo</button><p class="keys">⌨️ Space = Start/Pause • P = Pause • R = Restart • M = Mute • Number/Letter keys = shortcuts</p>`);hud()}
+function startGame(){S={mode:'play',score:0,coins:CFG.coins,time:CFG.time,lives:CFG.lives,muted:S.muted,elapsed:0};init();$('overlay').classList.add('hide');toast(CFG.startMsg);sGood();render();hud()}
+function pauseGame(){if(S.mode==='play'){S.mode='pause';showSheet(`<div class="emo">⏸️</div><h2>Ruko Zara!</h2><p>Score <b>${fmt(S.score)}</b> • Coins <b>🪙 ${fmt(S.coins)}</b></p><button class="btn" data-ui="resume">▶️ Wapas Khelo</button><button class="btn alt" data-ui="restart">🔄 Restart</button>`)}else if(S.mode==='pause'){S.mode='play';$('overlay').classList.add('hide')}hud()}
+function gameOver(win,msg){if(S.mode==='over')return;S.mode='over';const key='b8-'+CFG.file;let best=+(localStorage.getItem(key)||0);if(S.score>best){best=S.score;localStorage.setItem(key,best)}if(win)sWin();else sBad();
+showSheet(`<div class="emo">${win?'🏆':'😅'}</div><h2>${win?'Shabaash Boss!':'Game Khatam!'}</h2><p>${msg}</p><div class="statRow"><div><small>SCORE</small><b>${fmt(S.score)}</b></div><div><small>COINS</small><b>🪙 ${fmt(S.coins)}</b></div><div><small>BEST</small><b>${fmt(best)}</b></div></div><button class="btn" data-ui="restart">🔄 Phir Se Khelo</button><button class="btn alt" data-ui="menu">🏠 Menu</button>`);hud()}
+function endByTime(){const r=endResult();gameOver(r.win,r.msg)}
+setInterval(()=>{if(S.mode!=='play')return;const dt=.25;S.time-=dt;S.elapsed+=dt;tick(dt);if(S.mode==='play'&&S.time<=0){S.time=0;endByTime()}if(S.mode==='play')render();hud()},250);
+document.addEventListener('click',e=>{const ui=e.target.closest('[data-ui]');if(ui){const a=ui.dataset.ui;sClick();if(a==='start'||a==='restart')startGame();else if(a==='resume')pauseGame();else if(a==='menu'){menu();render()}return}
+const b=e.target.closest('[data-act]');if(b&&S.mode==='play'&&!b.disabled){handleAct(b.dataset.act,b.dataset.arg);if(S.mode==='play')render();hud()}});
+$('btnPause').onclick=()=>{if(S.mode==='play'||S.mode==='pause')pauseGame()};
+$('btnMute').onclick=()=>{S.muted=!S.muted;hud();if(!S.muted)sClick()};
+$('btnRestart').onclick=()=>startGame();
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+if(k===' '||k==='enter'){e.preventDefault();if(S.mode==='menu'||S.mode==='over')startGame();else pauseGame();return}
+if(k==='p'){pauseGame();return}if(k==='r'){startGame();return}if(k==='m'){S.muted=!S.muted;hud();return}
+if(S.mode==='play'){const el=document.querySelector(`[data-key="${k}"]`);if(el&&!el.disabled){el.click()}}});
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function bar(p){p=Math.max(0,Math.min(100,p));return `<div class="bar ${p<30?'low':''}"><i style="width:${p}%"></i></div>`}
+menu();init();render();hud();
+
+</script></body></html>

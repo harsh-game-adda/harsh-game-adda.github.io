@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Helicopter Rescue — Harsh Game Adda</title><meta name="description" content="Baadh mein phanse logon ko helicopter se bachao, rassi se uthao, surakshit pahunchao!">
+<style>:root{--glow:rgba(251,146,60,.55);--accent:#fb923c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;background:#070812;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+body{background:radial-gradient(1000px 600px at 50% -10%,var(--glow),transparent 60%),linear-gradient(180deg,#0b0b1e,#05050f);min-height:100dvh}
+.wrap{max-width:980px;margin:0 auto;padding:10px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:clamp(20px,4.5vw,34px);margin:4px 0;letter-spacing:.5px;text-shadow:0 3px 18px var(--glow)}
+.sub{opacity:.85;font-size:13px;margin:0 0 8px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:7px 12px;border-radius:999px;font-weight:800;font-size:14px}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.03),0 0 42px var(--glow);background:#000}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(700px 400px at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.72));backdrop-filter:blur(3px);padding:16px;text-align:center;z-index:5}
+.card{max-width:620px;background:rgba(10,10,28,.82);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.card .big{font-size:56px;line-height:1}.card h2{margin:8px 0;font-size:clamp(24px,5vw,38px)}.card p{line-height:1.55;opacity:.94}
+.btn{border:0;cursor:pointer;font-weight:900;border-radius:999px;padding:13px 24px;font-size:17px;color:#14100a;background:linear-gradient(180deg,#ffe27a,#ffb52e);box-shadow:0 8px 22px rgba(255,170,0,.35);margin:4px}
+.btn:active{transform:scale(.97)}.btn.ghost{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;user-select:none}
+.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px;gap:6px}
+.pad button,.act,.sys button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.11);color:#fff;border-radius:16px;font-size:22px;font-weight:900;cursor:pointer;touch-action:none}
+.pad button:active,.act:active{background:var(--accent);color:#111}
+#btnUp{grid-column:2}#btnLeft{grid-column:1;grid-row:2}#btnDown{grid-column:2;grid-row:2}#btnRight{grid-column:3;grid-row:2}
+.act{width:92px;height:92px;border-radius:50%;background:linear-gradient(180deg,var(--accent),#ff8a00);color:#161006;font-size:15px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.sys{display:flex;gap:8px}.sys button{padding:10px 14px;font-size:15px;border-radius:999px}
+.help{opacity:.8;font-size:13px;line-height:1.5;margin-top:8px}
+@media(max-width:560px){.pad{grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px}.act{width:80px;height:80px}.wrap{padding:7px}}
+</style></head><body><div class="wrap">
+<header><div><h1>🚁 Helicopter Rescue</h1><p class="sub">Baadh mein phanse logon ko helicopter se bachao, rassi se uthao, surakshit pahunchao!</p></div><div class="sys"><button id="muteBtn">🔊 Sound ON</button></div></header>
+<div class="hud"><span class="pill" id="hudScore">⭐ Score: 0</span><span class="pill" id="hudLevel">🎯 Level: 1</span><span class="pill" id="hudLives">❤️ 3</span><span class="pill" id="hudExtra"></span></div>
+<div class="stage"><canvas id="cv" width="960" height="540"></canvas>
+<div class="overlay" id="overlay"><div class="card"><div class="big">🚁</div><h2 id="ovTitle">Helicopter Rescue</h2><div id="ovBody"><p>Baadh ka paani badh raha hai aur log chhaton par phanse hain. Helicopter udao, rassi neeche karo, ek-ek ko uthakar surakshit camp tak pahunchao. Hawa helicopter ko dhaklegi!</p><p><b>Kaise khelein:</b> Arrow/WASD se udao. Aadmi ke upar Space dabakar rassi utaro, uthne par camp (🏕️) par Space se utaro.</p></div>
+<button class="btn" id="startBtn">▶ Khel Shuru Karo</button></div></div></div>
+<div class="controls"><div class="pad"><button id="btnUp">▲</button><button id="btnLeft">◀</button><button id="btnDown">▼</button><button id="btnRight">▶</button></div>
+<div class="sys"><button id="pauseBtn">⏸ Pause</button><button id="restartBtn">🔁 Restart</button></div>
+<button class="act" id="btnAct">RASSI 🪢</button></div>
+<p class="help">⌨️ Keyboard: Arrow keys / WASD jahan lagu, Space = action, P = pause, M = mute, Enter = start. 📱 Phone: neeche wale buttons ya screen par tap karo. Bina download, bilkul free — Harsh Game Adda!</p>
+</div><script>
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const W=960,H=540;
+let DPR=1;function fit(){DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR}fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+let state='menu',score=0,level=1,lives=3,timeLeft=0,shake=0,flash=0,muted=false,tGlobal=0;
+let particles=[],floaters=[];
+const keys={},pressed={};
+addEventListener('keydown',e=>{const km={w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown',a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight'};if(km[e.key])e={key:km[e.key],preventDefault:()=>{}};if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(!keys[e.key])pressed[e.key]=true;keys[e.key]=true;
+ if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause(); if(e.key==='m'||e.key==='M')toggleMute(); if(e.key==='Enter'&&state!=='play')startGame();});
+addEventListener('keyup',e=>{const km={w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown',a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight'};keys[km[e.key]||e.key]=false});
+function bindBtn(id,key){const el=$(id);const dn=e=>{e.preventDefault();if(!keys[key])pressed[key]=true;keys[key]=true;el.setPointerCapture&&e.pointerId!==undefined&&el.setPointerCapture(e.pointerId)};const up=e=>{e.preventDefault();keys[key]=false};
+ el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
+bindBtn('btnUp','ArrowUp');bindBtn('btnDown','ArrowDown');bindBtn('btnLeft','ArrowLeft');bindBtn('btnRight','ArrowRight');bindBtn('btnAct',' ');
+let AC=null;function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d=.12,type='sine',v=.16,slide=0){if(muted)return;try{const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function sfx(n){if(n==='coin'){tone(880,.09,'sine',.15);setTimeout(()=>tone(1320,.14,'sine',.14),60)}else if(n==='hit'){tone(160,.25,'sawtooth',.18,-90)}else if(n==='boom'){tone(90,.45,'sawtooth',.22,-50);tone(55,.5,'square',.14,-20)}else if(n==='jump')tone(320,.18,'sine',.15,380);else if(n==='win')[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.17),i*110));else if(n==='click')tone(620,.06,'triangle',.1);else if(n==='power'){tone(440,.3,'triangle',.16,660)}else tone(500,.08)}
+function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇 Sound OFF':'🔊 Sound ON';if(!muted)sfx('click')}
+function togglePause(){if(state==='play'){state='pause';showOverlay('⏸️ Pause','<p>Chai break! Game ruka hua hai.</p>','▶ Wapas Khelo')}else if(state==='pause'){state='play';hideOverlay()}}
+function showOverlay(title,html,btn){$('ovTitle').innerHTML=title;$('ovBody').innerHTML=html;$('startBtn').textContent=btn;$('overlay').style.display='flex'}
+function hideOverlay(){$('overlay').style.display='none'}
+function addScore(n,x,y,label){score+=n;if(x!==undefined)floaters.push({x,y,txt:(label||('+'+n)),life:1,col:'#ffe27a'})}
+function burst(x,y,col,n=18,sp=220){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(.3+Math.random()*.7)*sp;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.6+Math.random()*.7,max:1.3,col,r:2+Math.random()*4})}}
+function endGame(win,msg){if(state==='over')return;state='over';sfx(win?'win':'boom');showOverlay(win?'🏆 Jeet Gaye!':'💀 Game Over',`<p>${msg}</p><p style="font-size:22px"><b>Score: ${score}</b> &nbsp; Level: ${level}</p>`,'🔁 Phir Khelo')}
+function startGame(){audio();sfx('click');score=0;level=1;lives=3;particles=[];floaters=[];shake=0;initGame();state='play';hideOverlay();updateHUD()}
+function updateHUD(){$('hudScore').textContent='⭐ Score: '+score;$('hudLevel').textContent='🎯 Level: '+level;$('hudLives').textContent='❤️ '+Math.max(0,lives);$('hudExtra').textContent=extraHUD()}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function dist(a,b,c,d){return Math.hypot(a-c,b-d)}function rnd(a,b){return a+Math.random()*(b-a)}function irnd(a,b){return Math.floor(rnd(a,b+1))}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function circ(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()}
+function txt(s,x,y,size=20,col='#fff',align='center',weight=900){ctx.fillStyle=col;ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=4;ctx.fillText(s,x,y);ctx.shadowBlur=0}
+function grad(x0,y0,x1,y1,stops){const g=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g}
+function bar(x,y,w,h,frac,col,label){ctx.fillStyle='rgba(0,0,0,.45)';rr(x,y,w,h,h/2);ctx.fill();ctx.fillStyle=col;if(frac>0){rr(x+2,y+2,(w-4)*clamp(frac,0,1),h-4,(h-4)/2);ctx.fill()}if(label)txt(label,x+w/2,y+h/2,13,'#fff')}
+function stars(n,seed=1){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const x=(i*173+seed*97)%W,y=(i*89+seed*57)%(H*.75);ctx.globalAlpha=.35+.55*Math.abs(Math.sin(tGlobal*2+i));ctx.fillRect(x,y,2.4,2.4)}ctx.globalAlpha=1}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(state==='play'&&typeof tapGame==='function')tapGame(x,y)});
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,(now-last)/1000);last=now;tGlobal+=dt;
+ ctx.setTransform(DPR,0,0,DPR,0,0);if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=Math.pow(.001,dt);if(shake<.2)shake=0}
+ if(state==='play')updateGame(dt);
+ drawGame();
+ particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;ctx.globalAlpha=clamp(p.life/p.max,0,1);circ(p.x,p.y,p.r,p.col);ctx.globalAlpha=1;return p.life>0});
+ floaters=floaters.filter(f=>{f.life-=dt;f.y-=42*dt;ctx.globalAlpha=clamp(f.life,0,1);txt(f.txt,f.x,f.y,22,f.col);ctx.globalAlpha=1;return f.life>0});
+ if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash})`;ctx.fillRect(0,0,W,H);flash-=dt*1.8}
+ for(const k in pressed)delete pressed[k];
+ if(state==='play'||state==='pause')updateHUD();
+}
+requestAnimationFrame(loop);
+$('startBtn').onclick=()=>{if(state==='pause')togglePause();else startGame()};
+$('pauseBtn').onclick=togglePause;$('restartBtn').onclick=startGame;$('muteBtn').onclick=toggleMute;
+
+
+let hx,hy,hvx,hvy,rope,carrying,people,saved,needR,windH,buildings;
+function extraHUD(){return '🧑 Bachaye: '+saved+'/'+needR+(carrying?'  🪢 Ek saath hai!':'')}
+function setupLevel(){hx=180;hy=150;hvx=0;hvy=0;rope=0;carrying=false;saved=0;needR=3+level;windH=rnd(-38,38);
+ buildings=[{x:330,h:190},{x:520,h:250},{x:700,h:170},{x:855,h:225}];
+ people=buildings.slice(0,needR).map((b,i)=>({x:b.x+rnd(-28,28),y:470-b.h-16,saved:false,ph:rnd(0,9)}));
+ while(people.length<needR)people.push({x:rnd(300,900),y:452,saved:false,ph:rnd(0,9)})}
+function initGame(){setupLevel()}
+function updateGame(dt){const th=430;if(keys.ArrowLeft)hvx-=th*dt;if(keys.ArrowRight)hvx+=th*dt;if(keys.ArrowUp)hvy-=th*dt;if(keys.ArrowDown)hvy+=th*dt;
+ hvx+=windH*dt;hvx*=Math.pow(.4,dt);hvy*=Math.pow(.4,dt);hx=clamp(hx+hvx*dt,60,910);hy=clamp(hy+hvy*dt,74,400);
+ if(Math.random()<dt*3)windH=clamp(windH+rnd(-26,26),-55,55);
+ rope=keys[' ']?clamp(rope+190*dt,0,300):clamp(rope-260*dt,0,300);
+ const hookY=hy+34+rope;
+ if(!carrying&&rope>40)people.forEach(p=>{if(!p.saved&&Math.abs(hx-p.x)<34&&Math.abs(hookY-p.y)<40){carrying=true;p.saved=true;p.withMe=true;sfx('power');addScore(120,p.x,p.y-44,'🪢 Utha liya!');burst(p.x,p.y,'#fde68a',16)}});
+ if(carrying&&hx<205&&rope>90&&hookY>380){carrying=false;saved++;addScore(320,150,330,'🏕️ Surakshit! +320');sfx('win');burst(150,400,'#4ade80',34,260);
+  if(saved>=needR){if(level>=3)return endGame(true,'Sab bach gaye! Poora sheher tumhe Rescue Hero keh raha hai. 🏅');level++;setupLevel()}}
+ buildings.forEach(b=>{if(hx>b.x-58&&hx<b.x+58&&hy>470-b.h-26&&hy<470){hvy=-Math.abs(hvy)-60;shake=7;sfx('hit');if(!b.cd){b.cd=1;lives--;flash=.3;if(lives<=0)endGame(false,'Helicopter imaarat se takra gaya...')} }if(b.cd)b.cd-=dt});
+ if(hy>428){lives--;hy=200;hvy=0;shake=10;sfx('boom');if(lives<=0)endGame(false,'Helicopter paani mein gir gaya!')}}
+function tapGame(x,y){hvx+=(x-hx)*2.4;hvy+=(y-hy)*2.4}
+function drawGame(){ctx.fillStyle=grad(0,0,0,H,[[0,'#fda4af'],[.45,'#fb923c'],[.75,'#0369a1'],[1,'#0c4a6e']]);ctx.fillRect(0,0,W,H);
+ circ(860,86,42,'#fff7cc');ctx.fillStyle='rgba(255,255,255,.75)';[180,470,720].forEach((x,i)=>{ctx.beginPath();ctx.ellipse((x+tGlobal*16)%1040-40,66+i*30,56,17,0,0,6.283);ctx.fill()});
+ ctx.fillStyle='#14532d';ctx.beginPath();ctx.ellipse(120,520,230,90,0,3.14,0);ctx.fill();txt('🏕️',120,438,64);txt('SURAKSHIT CAMP',120,486,16,'#dcfce7');
+ buildings.forEach(b=>{ctx.fillStyle='#475569';rr(b.x-56,470-b.h,112,b.h,8);ctx.fill();ctx.fillStyle='#fde68a';for(let r=0;r<Math.floor(b.h/44);r++)for(let c=0;c<3;c++)if((r+c)%2)ctx.fillRect(b.x-38+c*30,486-b.h+r*44,17,22);
+  ctx.fillStyle='#334155';rr(b.x-64,462-b.h,128,16,6);ctx.fill()});
+ ctx.fillStyle='rgba(2,132,199,.92)';ctx.fillRect(230,462,W-230,78);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=3;ctx.beginPath();for(let x=230;x<=W;x+=22)ctx.lineTo(x,466+Math.sin(x/40+tGlobal*4)*5);ctx.stroke();
+ people.forEach(p=>{if(p.withMe)return;if(!p.saved){txt('🆘',p.x,p.y-44+Math.sin(tGlobal*5+p.ph)*4,24);txt('🧍',p.x,p.y,42)}});
+ if(rope>4){ctx.strokeStyle='#fef3c7';ctx.lineWidth=4;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(hx,hy+30);ctx.lineTo(hx,hy+34+rope);ctx.stroke();ctx.setLineDash([]);txt('🪝',hx,hy+40+rope,26);
+  if(carrying)txt('🧍',hx,hy+74+rope,42)}
+ ctx.save();ctx.translate(hx,hy);ctx.rotate(clamp(hvx*.00045,-.22,.22));
+ ctx.strokeStyle='#1f2937';ctx.lineWidth=6;const bl=Math.sin(tGlobal*46)*64;ctx.beginPath();ctx.moveTo(-64,-34);ctx.lineTo(64,-34);ctx.stroke();ctx.globalAlpha=.35;ctx.beginPath();ctx.ellipse(0,-34,66,7,0,0,6.283);ctx.fillStyle='#e5e7eb';ctx.fill();ctx.globalAlpha=1;
+ txt('🚁',0,0,86);ctx.restore();
+ txt('🌬️ Hawa '+(windH>0?'▶':'◀')+' '+Math.abs(Math.round(windH)),800,32,19,'#fff7ed');
+ txt(carrying?'🏕️ Camp par le jao, Space se rassi utaro!':'🧍 Ke upar Space dabakar rassi utaro',400,32,19,'#fff7ed')}
+
+initGame();drawGame();updateHUD();
+</script></body></html>

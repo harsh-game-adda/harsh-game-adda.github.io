@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Color Mixing Lab — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:'Comic Sans MS','Baloo 2',system-ui,'Segoe UI',sans-serif;background:linear-gradient(160deg,#7b2ff7,#f107a3 55%,#ff9f1c);min-height:100dvh;color:#3b2b4f;overflow-x:hidden}
+body:before,body:after{content:'';position:fixed;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(2px);z-index:0;pointer-events:none}
+body:before{width:220px;height:220px;top:-70px;left:-60px;box-shadow:120px 40px 0 -30px rgba(255,255,255,.3),70vw 12vh 0 -50px rgba(255,255,255,.35)}
+body:after{width:160px;height:160px;bottom:-60px;right:-40px;box-shadow:-60vw -8vh 0 -40px rgba(255,255,255,.3)}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:10px 12px 26px}
+header{display:flex;align-items:center;gap:8px;padding:6px 2px}
+h1{font-size:clamp(20px,5.6vw,30px);margin:0;flex:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.25);letter-spacing:.3px}
+.pill{background:#fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.15);white-space:nowrap}
+.iconbtn{width:46px;height:46px;border:none;border-radius:16px;background:#fff;font-size:21px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+#hud{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.hudchip{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 13px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+#stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.86));border:4px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:0 14px 34px rgba(60,20,90,.28),inset 0 2px 0 #fff;padding:14px;min-height:340px;overflow:hidden}
+#msg{text-align:center;font-size:clamp(17px,4.6vw,22px);font-weight:900;min-height:30px;margin:12px 4px 8px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:900;border-radius:18px;padding:14px 18px;font-size:17px;color:#fff;background:linear-gradient(180deg,#f107a3,#7b2ff7);box-shadow:0 6px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.5);transition:transform .08s,filter .15s;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.btn.alt{background:linear-gradient(180deg,#ffd93d,#ff9f1c);color:#5a3800}
+.btn.ghost{background:#fff;color:#5b4390;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.btn:disabled{opacity:.45;filter:grayscale(.4)}
+.grid{display:grid;gap:10px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.opt{background:#fff;border:3px solid #eee3ff;border-radius:20px;padding:12px 6px;font-family:inherit;font-weight:900;font-size:16px;color:#4a3670;cursor:pointer;box-shadow:0 5px 0 rgba(90,50,140,.15);transition:transform .1s,border-color .1s;touch-action:manipulation;text-align:center}
+.opt:active{transform:scale(.94)}.opt .big{font-size:38px;display:block;line-height:1.15}
+.opt.sel{border-color:#7b2ff7;background:#fff4fb;transform:scale(1.04)}
+.opt.right{border-color:#2ecb71;background:#e6fff1}.opt.wrong{border-color:#ff5a5a;background:#ffecec;animation:shake .4s}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bar{height:16px;background:#eadfff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2ecb71,#a3e635);transition:width .3s}
+.bar.low>i{background:linear-gradient(90deg,#ff5a5a,#ffb020)}
+#overlay{position:fixed;inset:0;z-index:50;background:rgba(43,16,74,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+#overlay.hide{display:none}
+.card{background:linear-gradient(180deg,#fff,#fff6fd);border-radius:30px;max-width:430px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:popIn .35s cubic-bezier(.2,1.6,.4,1)}
+.card .hero{font-size:74px;line-height:1;animation:bounce 1.4s infinite}
+.card h2{margin:8px 0 4px;font-size:30px;color:#5b2ea6}
+.card p{margin:6px 0;font-size:16px;line-height:1.45;color:#5a4a75;font-weight:600}
+.card .how{background:#f4ecff;border-radius:16px;padding:10px 12px;font-size:15px}
+#startBtn{font-size:21px;padding:16px 34px;border-radius:999px;margin-top:14px;width:100%}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti{position:absolute;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg);opacity:.9}}
+@keyframes popIn{from{transform:scale(.7);opacity:0}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.shake{animation:shake .4s}.popin{animation:popIn .3s}
+.foot{text-align:center;color:rgba(255,255,255,.9);font-weight:700;font-size:13px;margin-top:14px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+#lab{display:flex;gap:14px;align-items:stretch;justify-content:center}
+.panel{flex:1;background:rgba(255,255,255,.75);border-radius:20px;padding:12px;text-align:center;box-shadow:inset 0 0 0 3px #f0e4ff}
+.panel h3{margin:2px 0 8px;font-size:16px;color:#6a4a9e}
+#targetSwatch{width:96px;height:96px;margin:4px auto;border-radius:50%;border:5px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.22);animation:floaty 2.4s infinite}
+#beaker{position:relative;width:104px;height:128px;margin:2px auto;border:5px solid #b8c6e8;border-top:none;border-radius:0 0 26px 26px;overflow:hidden;background:rgba(220,238,255,.5)}
+#liquid{position:absolute;left:0;right:0;bottom:0;height:0%;transition:height .45s,background .45s}
+#liquid:before{content:'';position:absolute;top:-8px;left:-10%;width:120%;height:16px;border-radius:50%;background:inherit;opacity:.75}
+.bubble{position:absolute;bottom:6px;border-radius:50%;background:rgba(255,255,255,.75);animation:rise 1.8s infinite}
+@keyframes rise{to{transform:translateY(-92px);opacity:0}}
+#drops{min-height:30px;font-size:23px;letter-spacing:3px}
+.paint{width:58px;height:58px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:4px solid #fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.18),inset -7px -8px 0 rgba(0,0,0,.14);font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);font-family:inherit;touch-action:manipulation}
+.paint:active{transform:scale(.9)}
+
+</style></head><body>
+<div id="app">
+<header><h1>🧪 Color Mixing Lab</h1><div class="pill">⭐ <span id="score">0</span></div>
+<button class="iconbtn" id="muteBtn" aria-label="Sound on/off">🔊</button>
+<button class="iconbtn" id="pauseBtn" aria-label="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" aria-label="Restart">🔁</button></header>
+<div id="hud"><span class="hudchip">🧪 Rang <span id="round">1</span>/8</span><span class="hudchip">✅ Bane: <span id="made">0</span></span></div>
+<div id="stage"><div id="lab"><div class="panel"><h3>🎯 Yeh Rang Banao</h3><div id="targetSwatch"></div><div id="targetName" style="font-weight:900;font-size:19px"></div></div><div class="panel"><h3>🧪 Tumhara Beaker</h3><div id="beaker"><div id="liquid"></div></div><div id="drops">— khaali hai —</div></div></div></div>
+<div id="msg">🧪 Rang milao, jaadu dekho!</div>
+<div id="controls"><div class="row" id="paints" style="margin-bottom:10px"></div><div class="row"><button class="btn ghost" id="undoBtn">↩️ Ek Boond Wapas</button><button class="btn alt" id="clearBtn">🧹 Saaf Karo</button><button class="btn" id="mixBtn">🌀 Mix Karo!</button></div></div>
+<div class="foot">Harsh Game Adda 🎮 • Roz naye game, bilkul free!</div>
+</div>
+<div id="fx"></div>
+<div id="overlay"><div class="card">
+<div class="hero">🧪</div><h2 id="ovTitle">Color Mixing Lab</h2>
+<p id="ovDesc">Rangon ki jaadu wali lab! Do-teen rang milao aur naya rang banao — bilkul asli scientist ki tarah!</p><p class="how" id="ovHow">🎯 Target rang dekho, neeche se rang ki boondein daalo, phir Mix Karo dabao. 8 rang banane hain!</p>
+<button class="btn" id="startBtn">▶️ Khel Shuru Karo!</button>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let state='menu',muted=false,score=0,AC=null,overlayMode='start';
+const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function setScore(v){score=Math.max(0,v);$('score').textContent=score}
+function addScore(n){setScore(score+n)}
+function msg(t){$('msg').textContent=t}
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function snd(f,d,type,vol,slide,delay){if(muted)return;const ac=audio();if(!ac)return;d=d||.15;type=type||'sine';vol=vol||.16;
+ const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function seq(notes){notes.forEach(n=>snd(n[0],n[1]||.16,n[2]||'triangle',n[3]||.16,n[4],n[5]||0))}
+function goodS(){seq([[523,.13],[659,.13,'triangle',.16,null,.09],[784,.2,'triangle',.17,null,.18]])}
+function badS(){seq([[220,.18,'square',.07,160],[165,.22,'square',.07,120,.12]])}
+function popS(){snd(700,.12,'sine',.2,1400)}
+function winS(){seq([[523,.16],[659,.16,'triangle',.16,null,.13],[784,.16,'triangle',.16,null,.26],[1047,.34,'triangle',.18,null,.39],[784,.16,'triangle',.14,null,.72],[1047,.4,'triangle',.18,null,.88]])}
+function confetti(n){n=n||42;const fx=$('fx'),cols=['#ff5da2','#ffd93d','#4cc9f0','#2ecb71','#b388ff','#ff9f1c'];
+ for(let i=0;i<n;i++){const c=document.createElement('div');c.className='confetti';
+ c.style.left=rand(0,100)+'vw';c.style.top='-20px';c.style.background=pick(cols);
+ c.style.animationDuration=rand(1.4,2.8)+'s';c.style.transform='rotate('+ri(0,360)+'deg)';
+ fx.appendChild(c);setTimeout(()=>c.remove(),3000)}}
+function every(ms,fn){return setInterval(()=>{if(state==='playing')fn()},ms)}
+function showOverlay(title,desc,btn,mode){$('ovTitle').textContent=title;$('ovDesc').innerHTML=desc;
+ $('startBtn').textContent=btn;overlayMode=mode;$('overlay').classList.remove('hide')}
+function gameOver(title,desc){state='over';winS();confetti(60);
+ showOverlay(title,desc+'<br><b style="font-size:20px">⭐ Final Score: '+score+'</b>','🔁 Phir Khelo!','start')}
+function begin(){audio();$('overlay').classList.add('hide');state='playing';setScore(0);startGame()}
+$('startBtn').onclick=()=>{if(overlayMode==='resume'){audio();$('overlay').classList.add('hide');state='playing'}else begin()};
+function togglePause(){if(state==='playing'){state='paused';showOverlay('⏸️ Ruko Zara!','Game pause hai. Paani pee lo, phir wapas aao! 💧','▶️ Wapas Khelo','resume')}
+ else if(state==='paused'){audio();$('overlay').classList.add('hide');state='playing'}}
+$('pauseBtn').onclick=togglePause;
+$('restartBtn').onclick=()=>{if(state!=='menu')begin()};
+$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)popS()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){togglePause();return}
+ if(state==='menu'||state==='over'){if(e.key==='Enter')begin();return}
+ if(state!=='playing')return;
+ if(e.key===' '){e.preventDefault()}
+ if(typeof onKey==='function')onKey(e)});
+
+const PAINTS={laal:{n:'Laal',c:'#ff3b30',rgb:[255,59,48],e:'🔴',k:'R'},
+ peela:{n:'Peela',c:'#ffcc02',rgb:[255,204,2],e:'🟡',k:'Y'},
+ neela:{n:'Neela',c:'#0a84ff',rgb:[10,132,255],e:'🔵',k:'B'},
+ safed:{n:'Safed',c:'#ffffff',rgb:[255,255,255],e:'⚪',k:'W'},
+ kaala:{n:'Kaala',c:'#2c2c2e',rgb:[44,44,46],e:'⚫',k:'K'}};
+const TARGETS=[
+ {n:'Narangi 🍊',c:'#ff8c1a',recipe:['laal','peela']},
+ {n:'Hara 🌿',c:'#34c759',recipe:['peela','neela']},
+ {n:'Baingani 🍇',c:'#af52de',recipe:['laal','neela']},
+ {n:'Gulabi 🌸',c:'#ff8fb3',recipe:['laal','safed']},
+ {n:'Aasmaani ☁️',c:'#64c8ff',recipe:['neela','safed']},
+ {n:'Halka Hara 🍏',c:'#8fe388',recipe:['peela','neela','safed']},
+ {n:'Aadu Rang 🍑',c:'#ffb08a',recipe:['laal','peela','safed']},
+ {n:'Bhoora 🪵',c:'#8a5a33',recipe:['laal','peela','neela']},
+ {n:'Slate Grey 🪨',c:'#8e8e93',recipe:['kaala','safed']},
+ {n:'Gehra Laal 🍷',c:'#a4133c',recipe:['laal','kaala']}];
+let round=1,made=0,cur=null,drops=[],order=[],locked=false;
+function drawPaints(){$('paints').innerHTML='';
+ Object.entries(PAINTS).forEach(([id,p])=>{const b=document.createElement('button');b.className='paint';
+  b.style.background=p.c;b.textContent=p.n;b.title=p.n+' ('+p.k+')';
+  if(id==='peela'||id==='safed')b.style.color='#7a5b00';
+  b.onclick=()=>addDrop(id);$('paints').appendChild(b)})}
+function render(){const liq=$('liquid');
+ if(!drops.length){liq.style.height='0%';$('drops').textContent='— khaali hai —';return}
+ const mix=[0,0,0];drops.forEach(d=>PAINTS[d].rgb.forEach((v,i)=>mix[i]+=v/drops.length));
+ liq.style.background='rgb('+mix.map(v=>Math.round(v)).join(',')+')';
+ liq.style.height=Math.min(88,22+drops.length*17)+'%';
+ $('drops').textContent=drops.map(d=>PAINTS[d].e).join(' ');
+ liq.querySelectorAll('.bubble').forEach(b=>b.remove());
+ for(let i=0;i<6;i++){const b=document.createElement('div');b.className='bubble';
+  const s=ri(6,13);b.style.width=b.style.height=s+'px';b.style.left=rand(8,84)+'%';
+  b.style.animationDelay=rand(0,1.6)+'s';liq.appendChild(b)}}
+function addDrop(id){if(locked)return;
+ if(drops.length>=4){msg('Beaker bhar gaya! Mix karo ya saaf karo 🧪');badS();return}
+ drops.push(id);snd(rand(500,900),.14,'sine',.16,rand(900,1300));render();
+ msg(PAINTS[id].n+' ki boond gir gayi '+PAINTS[id].e)}
+function newRound(){locked=false;drops=[];cur=order[round-1];
+ $('round').textContent=round;$('targetSwatch').style.background=cur.c;
+ $('targetName').textContent=cur.n;render();
+ msg('🎯 '+cur.n+' rang banao! Kaun se rang milenge?')}
+function check(){if(locked)return;
+ if(!drops.length){msg('Pehle kuch boondein daalo! 💧');return}
+ const a=[...drops].sort().join(','),b=[...cur.recipe].sort().join(',');
+ if(a===b){locked=true;goodS();made++;$('made').textContent=made;addScore(30);confetti(30);
+  msg('Jaadu ho gaya! '+cur.n+' ban gaya! ✨ +30');
+  setTimeout(()=>{if(state!=='playing')return;
+   if(round>=8)gameOver('🧪 Rang Scientist!','Tumne <b>'+made+' rang</b> bana liye! Lab ke sabse bade ustaad! 🏆');
+   else{round++;newRound()}},1500)}
+ else{badS();addScore(-5);
+  const missing=cur.recipe.filter(r=>drops.filter(d=>d===r).length<cur.recipe.filter(x=>x===r).length);
+  const extra=drops.filter(d=>!cur.recipe.includes(d));
+  if(extra.length)msg('Hmm, '+PAINTS[extra[0]].n+' is rang mein nahi chahiye 🙈 Saaf karke phir try karo!');
+  else if(missing.length)msg('Paas ho! Thoda aur '+PAINTS[missing[0]].n+' milaao 👀');
+  else msg('Boondein zyada ho gayi! Ek wapas lo ↩️')}}
+$('undoBtn').onclick=()=>{if(locked)return;drops.pop();popS();render()};
+$('clearBtn').onclick=()=>{if(locked)return;drops=[];popS();render();msg('Beaker saaf! Phir se shuru karo 🧹')};
+$('mixBtn').onclick=check;
+function startGame(){round=1;made=0;$('made').textContent=0;
+ order=shuffle(TARGETS).slice(0,8);drawPaints();newRound()}
+function onKey(e){const k=e.key.toUpperCase();
+ const id=Object.keys(PAINTS).find(i=>PAINTS[i].k===k);
+ if(id)addDrop(id);
+ else if(e.key==='Enter')check();
+ else if(e.key==='Backspace')$('undoBtn').click()}
+
+</script></body></html>

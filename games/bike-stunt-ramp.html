@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Bike Stunt Ramp — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0618;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center}
+#wrap{position:relative;width:min(100vw,500px);height:100dvh;overflow:hidden;background:linear-gradient(180deg,#3a0a2e,#1a0414);box-shadow:0 0 70px rgba(0,0,0,.75)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:7px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+#scorebox{flex:1;background:rgba(10,6,28,.72);border:2px solid rgba(255,209,102,.9);border-radius:16px;padding:4px 12px 6px;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#scoreLine{font-weight:900;font-size:25px;line-height:1.05;letter-spacing:.4px}
+#scoreLine small{color:#ffd166;font-size:13px;font-weight:800}
+#subLine{font-size:13px;font-weight:700;color:#e6deff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{pointer-events:auto;width:44px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(10,6,28,.72);color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.ibtn:active{transform:scale(.93)}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#hint{flex:1;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.8);background:rgba(10,6,28,.55);border-radius:12px;padding:7px 10px;line-height:1.3}
+.abtn{pointer-events:auto;border:2px solid rgba(255,255,255,.5);background:linear-gradient(180deg,#ffb703,#fb8500);color:#2b1500;font-weight:900;font-size:15px;border-radius:16px;padding:13px 14px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.35)}
+.abtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.abtn.alt{background:linear-gradient(180deg,#4cc9f0,#4361ee);color:#fff}
+#ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,rgba(20,10,50,.25),rgba(5,2,18,.78));backdrop-filter:blur(2px)}
+#card{width:min(92%,380px);text-align:center;background:linear-gradient(180deg,rgba(43,22,84,.96),rgba(18,8,42,.97));border:2px solid rgba(255,209,102,.85);border-radius:26px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#ovEmoji{font-size:58px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#ovTitle{font-size:31px;font-weight:900;margin:8px 0 4px;letter-spacing:.3px}
+#ovBody{font-size:15px;line-height:1.55;color:#e9e2ff;font-weight:600;white-space:pre-line}
+#startBtn{margin-top:16px;width:100%;border:0;border-radius:18px;padding:16px;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer;color:#2b1500;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 7px 0 #b96a00,0 14px 28px rgba(0,0,0,.45)}
+#startBtn:active{transform:translateY(4px);box-shadow:0 3px 0 #b96a00}
+#ovBest{margin-top:11px;font-size:13px;font-weight:800;color:#ffd166}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud"><div id="scorebox"><div id="scoreLine">Score 0 <small>Best 0</small></div><div id="subLine">Taiyaar ho?</div></div>
+<button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button>
+<button class="ibtn" id="muteBtn" aria-label="Sound">🔊</button>
+<button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></div>
+<div id="bar"><div id="hint"></div>
+<button class="abtn alt hidden" id="btn2"></button>
+<button class="abtn alt hidden" id="btn3"></button>
+<button class="abtn" id="btn1"></button></div>
+<div id="ov"><div id="card"><div id="ovEmoji">🏍️</div><div id="ovTitle">Bike Stunt Ramp</div>
+<div id="ovBody">Ramp se udo, hawa mein flip maaro, sahi angle pe land karo! 3 jaan hain!</div><button id="startBtn">▶ Khel Shuru Karo</button><div id="ovBest"></div></div></div>
+</div>
+<script>
+"use strict";
+const W=420,H=740,TAU=Math.PI*2;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a),irand=(a,b)=>Math.floor(rand(a,b+1));
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+const KEY="bike-stunt-ramp.html";
+let best=0;try{best=+localStorage.getItem("hga_best_"+KEY)||0}catch(e){}
+const G={score:0,sub:"",state:"menu",time:0,muted:false,shake:0,parts:[],floats:[],pointer:{x:210,y:400,down:false}};
+const KEYS={};
+let AC=null;
+function sfx(f,d,type,vol,slide){if(G.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"sine";o.frequency.setValueAtTime(f||440,t);
+if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+(d||.12));
+g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(d||.12));
+o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(d||.12)+.02);}catch(e){}}
+function chord(fs){fs.forEach((f,i)=>setTimeout(()=>sfx(f,.22,"triangle",.13),i*85));}
+function burst(x,y,n,colors,sp){for(let i=0;i<(n||18);i++){const a=rand(0,TAU),v=rand(40,sp||260);
+G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,life:rand(.4,.95),t:0,r:rand(2,5.5),c:(colors||["#ffd166","#fff","#4cc9f0"])[irand(0,(colors||[1,2,3]).length-1)]});}}
+function floatText(s,x,y,c,size){G.floats.push({s,x,y,c:c||"#ffd166",size:size||24,t:0});}
+function addScore(n,x,y,label){G.score=Math.max(0,G.score+n);if(x!==undefined)floatText(label||((n>=0?"+":"")+n),x,y,n>=0?"#ffd166":"#ff6b6b",26);syncHud();}
+function setSub(s){G.sub=s;syncHud();}
+function syncHud(){$("scoreLine").innerHTML="Score "+Math.floor(G.score)+" <small>Best "+best+"</small>";$("subLine").textContent=G.sub;}
+function setBtn(i,label){const b=$("btn"+i);if(label){b.textContent=label;b.classList.remove("hidden");}else b.classList.add("hidden");}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}}
+function txt(s,x,y,size,color,align,weight){ctx.fillStyle=color||"#fff";ctx.font=(weight||800)+" "+(size||18)+"px system-ui,sans-serif";ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(s,x,y);}
+function shadowText(s,x,y,size,color){ctx.save();ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=6;ctx.shadowOffsetY=3;txt(s,x,y,size,color,"center",900);ctx.restore();}
+function grad(x1,y1,x2,y2,stops){const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;}
+function showOv(title,body,btn){$("ovTitle").textContent=title;$("ovBody").textContent=body;$("startBtn").textContent=btn;
+$("ovBest").textContent=best>0?"🏆 Tumhara Best Score: "+best:"";$("ov").classList.remove("hidden");}
+function hideOv(){$("ov").classList.add("hidden");}
+function resetGame(play){G.score=0;G.parts=[];G.floats=[];G.time=0;G.shake=0;
+setBtn(1,GAME.action||"▶ Action");setBtn(2,GAME.btn2||"");setBtn(3,GAME.btn3||"");
+$("hint").textContent=GAME.hint||"";GAME.init();syncHud();
+if(play){G.state="playing";hideOv();} }
+function endGame(reason){if(G.state==="over")return;G.state="over";
+if(G.score>best){best=Math.floor(G.score);try{localStorage.setItem("hga_best_"+KEY,best)}catch(e){}}
+syncHud();chord([523,659,784,1046]);
+showOv("🏁 Khel Khatam!",reason+"\n\n⭐ Final Score: "+Math.floor(G.score),"↻ Phir Khelo");}
+function togglePause(){if(G.state==="playing"){G.state="paused";showOv("⏸ Ruka Hua","Saans lo, paani piyo.\nJab taiyaar ho, wapas aao!","▶ Wapas Khelo");}
+else if(G.state==="paused"){G.state="playing";hideOv();}}
+let view={s:1,ox:0,oy:0};
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);const cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight;
+cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);const s=Math.min(cv.width/W,cv.height/H);
+view={s,ox:(cv.width-W*s)/2,oy:(cv.height-H*s)/2};}
+addEventListener("resize",resize);
+function toLogical(e){const r=cv.getBoundingClientRect();const px=(e.clientX-r.left)*(cv.width/Math.max(1,r.width));
+const py=(e.clientY-r.top)*(cv.height/Math.max(1,r.height));return{x:(px-view.ox)/view.s,y:(py-view.oy)/view.s};}
+let downPos=null,downTime=0;
+cv.addEventListener("pointerdown",e=>{e.preventDefault();const p=toLogical(e);G.pointer={x:p.x,y:p.y,down:true};downPos=p;downTime=performance.now();
+try{cv.setPointerCapture(e.pointerId)}catch(err){}
+if(G.state==="playing"&&GAME.down)GAME.down(p.x,p.y);});
+cv.addEventListener("pointermove",e=>{const p=toLogical(e);G.pointer.x=p.x;G.pointer.y=p.y;
+if(G.state==="playing"&&GAME.move)GAME.move(p.x,p.y,G.pointer.down);});
+function pointerUp(e){const p=toLogical(e);G.pointer.down=false;if(G.state!=="playing")return;
+if(GAME.up)GAME.up(p.x,p.y);
+if(downPos&&GAME.swipe){const dx=p.x-downPos.x,dy=p.y-downPos.y;
+if(Math.hypot(dx,dy)>36)GAME.swipe(dx,dy,performance.now()-downTime);}downPos=null;}
+cv.addEventListener("pointerup",pointerUp);cv.addEventListener("pointercancel",pointerUp);
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();KEYS[k]=true;KEYS[e.key]=true;
+if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+if(e.repeat)return;
+if(k==="p"||k==="escape"){togglePause();return;}
+if(k==="m"){$("muteBtn").click();return;}
+if(k==="r"&&G.state!=="menu"){resetGame(true);return;}
+if((k==="enter"||k===" ")&&(G.state==="menu"||G.state==="over"||G.state==="paused")){$("startBtn").click();return;}
+if(G.state==="playing"&&GAME.key)GAME.key(k,e);});
+addEventListener("keyup",e=>{KEYS[e.key.toLowerCase()]=false;KEYS[e.key]=false;});
+$("startBtn").addEventListener("click",()=>{sfx(660,.12,"triangle",.12,880);
+if(G.state==="paused"){G.state="playing";hideOv();}else resetGame(true);});
+$("pauseBtn").addEventListener("click",togglePause);
+$("restartBtn").addEventListener("click",()=>{sfx(440,.1,"triangle",.1,660);resetGame(true);});
+$("muteBtn").addEventListener("click",()=>{G.muted=!G.muted;$("muteBtn").textContent=G.muted?"🔇":"🔊";if(!G.muted)sfx(880,.1,"sine",.1);});
+[1,2,3].forEach(i=>$("btn"+i).addEventListener("click",()=>{if(G.state==="playing"&&GAME.btn)GAME.btn(i);}));
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.033,(now-last)/1000);last=now;
+if(G.state==="playing"){G.time+=dt;GAME.update(dt);}
+G.parts=G.parts.filter(p=>(p.t+=dt)<p.life);G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;});
+G.floats=G.floats.filter(f=>(f.t+=dt)<1.15);G.floats.forEach(f=>f.y-=44*dt);
+G.shake=Math.max(0,G.shake-dt*26);
+ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=grad(0,0,0,cv.height,[[0,"#3a0a2e"],[1,"#1a0414"]]);ctx.fillRect(0,0,cv.width,cv.height);
+ctx.setTransform(view.s,0,0,view.s,view.ox,view.oy);
+if(G.shake>0)ctx.translate(rand(-G.shake,G.shake),rand(-G.shake,G.shake));
+ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();GAME.draw();ctx.restore();
+G.parts.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;circ(p.x,p.y,p.r,p.c);});ctx.globalAlpha=1;
+G.floats.forEach(f=>{ctx.globalAlpha=1-f.t/1.15;shadowText(f.s,f.x,f.y,f.size,f.c);});ctx.globalAlpha=1;}
+function boot(){resize();resetGame(false);G.state="menu";syncHud();
+showOv("Bike Stunt Ramp","Ramp se udo, hawa mein flip maaro, sahi angle pe land karo! 3 jaan hain!"+"\n\n"+"🏍️ Ramp pe speed pakdo, hawa mein udo\n🔄 Screen ke left/right hisse dabao ya ←→ = ghumao\n🪙 Sikke lo, flip pe +150, galat landing = crash!","▶ Khel Shuru Karo");requestAnimationFrame(frame);}
+</script>
+<script>
+
+const GAME={action:"◀ Ghumao",btn2:"Ghumao ▶",btn3:"🔥 Boost",
+hint:"🏍️ Hawa mein ←→ / screen side dabao = flip",
+init(){this.wx=0;this.y=0;this.vy=0;this.angle=0;this.rot=0;this.air=false;this.speed=300;
+this.lives=3;this.flips=0;this.coinsGot=0;this.distScore=0;this.holdL=false;this.holdR=false;this.boost=0;
+this.msg="Ramp aa raha hai — taiyaar!";this.y=this.ground(120)-16;this.coinSeed=irand(0,999);
+setSub("❤️❤️❤️ • Doori 0m • Flip 0");},
+ground(wx){let y=586+Math.sin(wx*.004)*26+Math.sin(wx*.011+2)*10;
+const p=((wx%1050)+1050)%1050;
+if(p>640&&p<770)y-=(p-640)*.92;
+else if(p>=770&&p<900)y-=Math.max(0,120-(p-770)*1.5);
+return y;},
+slope(wx){return Math.atan2(this.ground(wx+14)-this.ground(wx-14),28);},
+crash(){this.lives--;G.shake=12;sfx(120,.45,"sawtooth",.16,45);
+burst(120,this.y,36,["#ff6b6b","#ffd166","#888"],340);
+if(this.lives<=0){endGame("🏍️ "+Math.floor(this.wx/28)+" meter, "+this.flips+" flips, "+this.coinsGot+" sikke!\n"+(this.flips>=3?"🏆 Stunt legend!":"💪 Landing pe angle zameen jaisa rakho!"));return;}
+this.msg="💥 Crash! "+this.lives+" jaan bachi — sambhal ke!";
+this.wx+=260;this.y=this.ground(this.wx+120)-16;this.vy=0;this.angle=this.slope(this.wx+120);
+this.air=false;this.rot=0;this.speed=280;this.syncSub();},
+syncSub(){setSub("❤️".repeat(this.lives)+"🖤".repeat(3-this.lives)+" • Doori "+Math.floor(this.wx/28)+"m • Flip "+this.flips+" • 🪙 "+this.coinsGot);},
+update(dt){const boost=(KEYS.arrowup||KEYS.w||this.boost>0)?150:0;this.boost=Math.max(0,this.boost-dt);
+this.speed=clamp(this.speed+dt*7,280,470);
+this.wx+=(this.speed+boost)*dt;
+const bx=this.wx+120,gy=this.ground(bx)-16;
+this.distScore+=dt*(this.speed+boost)/28;
+if(this.distScore>=10){this.distScore-=10;G.score+=10;syncHud();}
+if(!this.air){const prevY=this.y,sl=this.slope(bx);
+if((this.prevSlope||0)<-0.3&&sl>0.15){this.air=true;this.rot=0;this.y=prevY;
+this.vy=-Math.abs(this.prevVy||320)*1.25;this.angle=this.prevSlope;
+this.msg="🛫 Udaan! Flip maaro — ←→ dabao!";sfx(500,.25,"sine",.1,980);}
+else{this.y=gy;this.angle=sl;this.prevVy=(gy-prevY)/Math.max(dt,.001);this.prevSlope=sl;}}
+else{this.vy+=900*dt;this.y+=this.vy*dt;
+let rotDir=0;
+if(KEYS.arrowleft||KEYS.a||this.holdL)rotDir-=1;
+if(KEYS.arrowright||KEYS.d||this.holdR)rotDir+=1;
+if(rotDir){this.angle+=rotDir*5.6*dt;this.rot+=rotDir*5.6*dt;}
+if(this.y>=gy&&this.vy>0){let diff=((this.angle-this.slope(bx))%TAU+TAU*1.5)%TAU-Math.PI;
+const flipsDone=Math.floor(Math.abs(this.rot)/TAU);
+if(Math.abs(diff)>1.05){this.crash();return;}
+this.air=false;this.y=gy;this.angle=this.slope(bx);
+if(flipsDone>0){this.flips+=flipsDone;addScore(flipsDone*150,120,this.y-90,"FLIP x"+flipsDone+" +"+(flipsDone*150));
+this.msg="🔥 Kya flip tha! Perfect landing!";chord([784,1175,1568]);burst(120,this.y,30,["#ffd166","#7CFC9A"],300);}
+else{addScore(20,120,this.y-80,"Landing +20");this.msg="✅ Saaf landing! Agla ramp...";sfx(440,.14,"triangle",.1,660);}
+this.rot=0;}}
+// coins: every 420px arc of 3
+const coinBase=Math.floor(bx/420)*420;
+for(let k=-1;k<2;k++)for(let i=0;i<3;i++){const cx=coinBase+k*420+180+i*46;
+const cy=this.ground(cx)-88-Math.sin(i/2*Math.PI)*40;
+const id=cx+"_"+i;if(this["coin_"+id])continue;
+if(Math.abs(cx-bx)<38&&Math.abs(cy-this.y)<56){this["coin_"+id]=true;this.coinsGot++;
+addScore(25,120,this.y-70,"🪙 +25");sfx(1320,.12,"sine",.11,1760);}}
+if(Math.floor(G.time*2)!==Math.floor((G.time-dt)*2))this.syncSub();},
+down(x,y){if(x<210)this.holdL=true;else this.holdR=true;},
+up(x,y){this.holdL=false;this.holdR=false;},
+key(k){},
+btn(i){if(i===1){this.holdL=true;setTimeout(()=>this.holdL=false,420);}
+if(i===2){this.holdR=true;setTimeout(()=>this.holdR=false,420);}
+if(i===3){this.boost=1.1;sfx(300,.3,"sawtooth",.09,720);this.msg="🔥 BOOST!";}},
+draw(){ctx.fillStyle=grad(0,0,0,H,[[0,"#2b1055"],[.55,"#7597de"],[.78,"#ff9a8b"],[1,"#3a1c4d"]]);ctx.fillRect(0,0,W,H);
+circ(338,150,36,"#ffd93b");circ(338,150,54,"rgba(255,217,59,.28)");
+// parallax pahad
+ctx.fillStyle="rgba(60,35,95,.75)";ctx.beginPath();ctx.moveTo(0,560);
+for(let x=0;x<=W;x+=16){const wx=x+this.wx*.25;ctx.lineTo(x,430-Math.abs(Math.sin(wx*.006))*130-Math.sin(wx*.02)*22);}
+ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+ctx.fillStyle="rgba(40,60,60,.8)";ctx.beginPath();ctx.moveTo(0,600);
+for(let x=0;x<=W;x+=16){const wx=x+this.wx*.55;ctx.lineTo(x,520-Math.abs(Math.sin(wx*.009+3))*80);}
+ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+// track
+ctx.fillStyle=grad(0,500,0,H,[[0,"#6b4226"],[1,"#3d2412"]]);ctx.beginPath();
+ctx.moveTo(0,this.ground(this.wx));
+for(let x=0;x<=W;x+=8)ctx.lineTo(x,this.ground(this.wx+x));
+ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+ctx.strokeStyle="#ffb703";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,this.ground(this.wx));
+for(let x=0;x<=W;x+=8)ctx.lineTo(x,this.ground(this.wx+x));ctx.stroke();
+ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=3;ctx.setLineDash([22,26]);ctx.beginPath();
+for(let x=0;x<=W;x+=8){const y=this.ground(this.wx+x)+34;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+ctx.stroke();ctx.setLineDash([]);
+// ramp flags
+for(let k=0;k<2;k++){const base=Math.floor(this.wx/1050)*1050+k*1050+770;
+const sx=base-this.wx;if(sx>-40&&sx<460){const y=this.ground(base);
+ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(sx,y-52);ctx.stroke();
+ctx.fillStyle="#ef476f";ctx.beginPath();ctx.moveTo(sx,y-52);ctx.lineTo(sx+30,y-44);ctx.lineTo(sx,y-36);ctx.closePath();ctx.fill();}}
+// coins
+const coinBase=Math.floor((this.wx+120)/420)*420;
+for(let k=-1;k<3;k++)for(let i=0;i<3;i++){const cx=coinBase+k*420+180+i*46,sx=cx-this.wx;
+if(sx<-30||sx>450||this["coin_"+cx+"_"+i])continue;
+const cy=this.ground(cx)-88-Math.sin(i/2*Math.PI)*40;
+const sq=Math.abs(Math.sin(G.time*4+i))*.7+.3;
+ctx.save();ctx.translate(sx,cy);ctx.scale(sq,1);circ(0,0,14,"#ffd93b");
+ctx.strokeStyle="#e09f3e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.stroke();
+txt("₹",0,1,15,"#8a5a00");ctx.restore();}
+// bike + rider
+ctx.save();ctx.translate(120,this.y);ctx.rotate(this.angle);
+if(this.boost>0||KEYS.arrowup){ctx.fillStyle="rgba(255,140,0,.85)";
+ctx.beginPath();ctx.moveTo(-42,8);ctx.lineTo(-42-rand(22,44),13);ctx.lineTo(-42,18);ctx.closePath();ctx.fill();}
+ctx.strokeStyle="#15151f";ctx.lineWidth=7;
+[-30,32].forEach(wx2=>{ctx.beginPath();ctx.arc(wx2,14,16,0,TAU);ctx.stroke();
+ctx.strokeStyle="#cfd8dc";ctx.lineWidth=3;
+for(let i=0;i<3;i++){const a=G.time*14+i*TAU/3;
+ctx.beginPath();ctx.moveTo(wx2,14);ctx.lineTo(wx2+Math.cos(a)*14,14+Math.sin(a)*14);ctx.stroke();}
+ctx.strokeStyle="#15151f";ctx.lineWidth=7;});
+ctx.fillStyle=grad(-30,-16,34,14,[[0,"#ef476f"],[1,"#b5179e"]]);
+ctx.beginPath();ctx.moveTo(-34,10);ctx.lineTo(-8,-14);ctx.lineTo(22,-12);ctx.lineTo(36,6);ctx.lineTo(10,14);ctx.lineTo(-16,14);ctx.closePath();ctx.fill();
+ctx.fillStyle="#222";rr(-24,-20,30,9,4);ctx.fill();
+ctx.strokeStyle="#26324a";ctx.lineWidth=10;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(-8,-16);ctx.lineTo(-2,8);ctx.stroke();
+ctx.strokeStyle="#ffb703";ctx.lineWidth=12;
+ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(6,-44);ctx.stroke();
+ctx.strokeStyle="#f2c29b";ctx.lineWidth=8;
+ctx.beginPath();ctx.moveTo(4,-40);ctx.lineTo(26,-20);ctx.stroke();
+circ(10,-56,14,"#e63946");ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(10,-56,14,-.4,1.1);ctx.lineTo(10,-56);ctx.fill();
+ctx.fillStyle="#222";rr(12,-62,14,7,3);ctx.fill();
+ctx.restore();
+if(this.air){const pct=clamp(Math.abs(this.rot)/TAU,0,1);
+txt("FLIP",120,this.y-92,13,"#fff");
+ctx.fillStyle="rgba(255,255,255,.3)";rr(70,this.y-84,100,10,5);ctx.fill();
+ctx.fillStyle="#ffd166";rr(70,this.y-84,100*pct,10,5);ctx.fill();}
+shadowText("🏍️ BIKE STUNT RAMP",210,92,23,"#fff");
+shadowText(this.msg,210,126,17,"#ffe9b8");
+}};
+
+</script>
+<script>boot();</script>
+</body></html>

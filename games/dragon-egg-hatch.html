@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dragon Egg Hatch — Harsh Game Adda</title><meta name="description" content="Dragon ka anda seko! Garmi sahi rakho, jadui sitare jama karo, nanha dragon nikalo.">
+<style>:root{--glow:rgba(249,115,22,.55);--accent:#f97316}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;background:#070812;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+body{background:radial-gradient(1000px 600px at 50% -10%,var(--glow),transparent 60%),linear-gradient(180deg,#0b0b1e,#05050f);min-height:100dvh}
+.wrap{max-width:980px;margin:0 auto;padding:10px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:clamp(20px,4.5vw,34px);margin:4px 0;letter-spacing:.5px;text-shadow:0 3px 18px var(--glow)}
+.sub{opacity:.85;font-size:13px;margin:0 0 8px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:7px 12px;border-radius:999px;font-weight:800;font-size:14px}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.03),0 0 42px var(--glow);background:#000}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(700px 400px at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.72));backdrop-filter:blur(3px);padding:16px;text-align:center;z-index:5}
+.card{max-width:620px;background:rgba(10,10,28,.82);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.card .big{font-size:56px;line-height:1}.card h2{margin:8px 0;font-size:clamp(24px,5vw,38px)}.card p{line-height:1.55;opacity:.94}
+.btn{border:0;cursor:pointer;font-weight:900;border-radius:999px;padding:13px 24px;font-size:17px;color:#14100a;background:linear-gradient(180deg,#ffe27a,#ffb52e);box-shadow:0 8px 22px rgba(255,170,0,.35);margin:4px}
+.btn:active{transform:scale(.97)}.btn.ghost{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;user-select:none}
+.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px;gap:6px}
+.pad button,.act,.sys button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.11);color:#fff;border-radius:16px;font-size:22px;font-weight:900;cursor:pointer;touch-action:none}
+.pad button:active,.act:active{background:var(--accent);color:#111}
+#btnUp{grid-column:2}#btnLeft{grid-column:1;grid-row:2}#btnDown{grid-column:2;grid-row:2}#btnRight{grid-column:3;grid-row:2}
+.act{width:92px;height:92px;border-radius:50%;background:linear-gradient(180deg,var(--accent),#ff8a00);color:#161006;font-size:15px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.sys{display:flex;gap:8px}.sys button{padding:10px 14px;font-size:15px;border-radius:999px}
+.help{opacity:.8;font-size:13px;line-height:1.5;margin-top:8px}
+@media(max-width:560px){.pad{grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px}.act{width:80px;height:80px}.wrap{padding:7px}}
+</style></head><body><div class="wrap">
+<header><div><h1>🐉 Dragon Egg Hatch</h1><p class="sub">Dragon ka anda seko! Garmi sahi rakho, jadui sitare jama karo, nanha dragon nikalo.</p></div><div class="sys"><button id="muteBtn">🔊 Sound ON</button></div></header>
+<div class="hud"><span class="pill" id="hudScore">⭐ Score: 0</span><span class="pill" id="hudLevel">🎯 Level: 1</span><span class="pill" id="hudLives">❤️ 3</span><span class="pill" id="hudExtra"></span></div>
+<div class="stage"><canvas id="cv" width="960" height="540"></canvas>
+<div class="overlay" id="overlay"><div class="card"><div class="big">🐉</div><h2 id="ovTitle">Dragon Egg Hatch</h2><div id="ovBody"><p>Pahad ki gufa mein ek jadui dragon ka anda mila hai. Use na zyada garam, na zyada thanda chahiye. Aag aur barf ka santulan rakho, girte jadui sitare pakdo — sahi waqt par anda phootega!</p><p><b>Kaise khelein:</b> ◀ ▶ se tokri ghumao, ⭐ sitare pakdo. ▲ = aag tez, ▼ = barf/thanda. Garmi hamesha hare hisse (green zone) mein rakho!</p></div>
+<button class="btn" id="startBtn">▶ Khel Shuru Karo</button></div></div></div>
+<div class="controls"><div class="pad"><button id="btnUp">▲</button><button id="btnLeft">◀</button><button id="btnDown">▼</button><button id="btnRight">▶</button></div>
+<div class="sys"><button id="pauseBtn">⏸ Pause</button><button id="restartBtn">🔁 Restart</button></div>
+<button class="act" id="btnAct">SITARA ⭐</button></div>
+<p class="help">⌨️ Keyboard: Arrow keys / WASD jahan lagu, Space = action, P = pause, M = mute, Enter = start. 📱 Phone: neeche wale buttons ya screen par tap karo. Bina download, bilkul free — Harsh Game Adda!</p>
+</div><script>
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');const W=960,H=540;
+let DPR=1;function fit(){DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR}fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+let state='menu',score=0,level=1,lives=3,timeLeft=0,shake=0,flash=0,muted=false,tGlobal=0;
+let particles=[],floaters=[];
+const keys={},pressed={};
+addEventListener('keydown',e=>{const km={w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown',a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight'};if(km[e.key])e={key:km[e.key],preventDefault:()=>{}};if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(!keys[e.key])pressed[e.key]=true;keys[e.key]=true;
+ if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause(); if(e.key==='m'||e.key==='M')toggleMute(); if(e.key==='Enter'&&state!=='play')startGame();});
+addEventListener('keyup',e=>{const km={w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown',a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight'};keys[km[e.key]||e.key]=false});
+function bindBtn(id,key){const el=$(id);const dn=e=>{e.preventDefault();if(!keys[key])pressed[key]=true;keys[key]=true;el.setPointerCapture&&e.pointerId!==undefined&&el.setPointerCapture(e.pointerId)};const up=e=>{e.preventDefault();keys[key]=false};
+ el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up)}
+bindBtn('btnUp','ArrowUp');bindBtn('btnDown','ArrowDown');bindBtn('btnLeft','ArrowLeft');bindBtn('btnRight','ArrowRight');bindBtn('btnAct',' ');
+let AC=null;function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d=.12,type='sine',v=.16,slide=0){if(muted)return;try{const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function sfx(n){if(n==='coin'){tone(880,.09,'sine',.15);setTimeout(()=>tone(1320,.14,'sine',.14),60)}else if(n==='hit'){tone(160,.25,'sawtooth',.18,-90)}else if(n==='boom'){tone(90,.45,'sawtooth',.22,-50);tone(55,.5,'square',.14,-20)}else if(n==='jump')tone(320,.18,'sine',.15,380);else if(n==='win')[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.17),i*110));else if(n==='click')tone(620,.06,'triangle',.1);else if(n==='power'){tone(440,.3,'triangle',.16,660)}else tone(500,.08)}
+function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇 Sound OFF':'🔊 Sound ON';if(!muted)sfx('click')}
+function togglePause(){if(state==='play'){state='pause';showOverlay('⏸️ Pause','<p>Chai break! Game ruka hua hai.</p>','▶ Wapas Khelo')}else if(state==='pause'){state='play';hideOverlay()}}
+function showOverlay(title,html,btn){$('ovTitle').innerHTML=title;$('ovBody').innerHTML=html;$('startBtn').textContent=btn;$('overlay').style.display='flex'}
+function hideOverlay(){$('overlay').style.display='none'}
+function addScore(n,x,y,label){score+=n;if(x!==undefined)floaters.push({x,y,txt:(label||('+'+n)),life:1,col:'#ffe27a'})}
+function burst(x,y,col,n=18,sp=220){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(.3+Math.random()*.7)*sp;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.6+Math.random()*.7,max:1.3,col,r:2+Math.random()*4})}}
+function endGame(win,msg){if(state==='over')return;state='over';sfx(win?'win':'boom');showOverlay(win?'🏆 Jeet Gaye!':'💀 Game Over',`<p>${msg}</p><p style="font-size:22px"><b>Score: ${score}</b> &nbsp; Level: ${level}</p>`,'🔁 Phir Khelo')}
+function startGame(){audio();sfx('click');score=0;level=1;lives=3;particles=[];floaters=[];shake=0;initGame();state='play';hideOverlay();updateHUD()}
+function updateHUD(){$('hudScore').textContent='⭐ Score: '+score;$('hudLevel').textContent='🎯 Level: '+level;$('hudLives').textContent='❤️ '+Math.max(0,lives);$('hudExtra').textContent=extraHUD()}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function dist(a,b,c,d){return Math.hypot(a-c,b-d)}function rnd(a,b){return a+Math.random()*(b-a)}function irnd(a,b){return Math.floor(rnd(a,b+1))}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function circ(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()}
+function txt(s,x,y,size=20,col='#fff',align='center',weight=900){ctx.fillStyle=col;ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=4;ctx.fillText(s,x,y);ctx.shadowBlur=0}
+function grad(x0,y0,x1,y1,stops){const g=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g}
+function bar(x,y,w,h,frac,col,label){ctx.fillStyle='rgba(0,0,0,.45)';rr(x,y,w,h,h/2);ctx.fill();ctx.fillStyle=col;if(frac>0){rr(x+2,y+2,(w-4)*clamp(frac,0,1),h-4,(h-4)/2);ctx.fill()}if(label)txt(label,x+w/2,y+h/2,13,'#fff')}
+function stars(n,seed=1){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const x=(i*173+seed*97)%W,y=(i*89+seed*57)%(H*.75);ctx.globalAlpha=.35+.55*Math.abs(Math.sin(tGlobal*2+i));ctx.fillRect(x,y,2.4,2.4)}ctx.globalAlpha=1}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(state==='play'&&typeof tapGame==='function')tapGame(x,y)});
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,(now-last)/1000);last=now;tGlobal+=dt;
+ ctx.setTransform(DPR,0,0,DPR,0,0);if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=Math.pow(.001,dt);if(shake<.2)shake=0}
+ if(state==='play')updateGame(dt);
+ drawGame();
+ particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;ctx.globalAlpha=clamp(p.life/p.max,0,1);circ(p.x,p.y,p.r,p.col);ctx.globalAlpha=1;return p.life>0});
+ floaters=floaters.filter(f=>{f.life-=dt;f.y-=42*dt;ctx.globalAlpha=clamp(f.life,0,1);txt(f.txt,f.x,f.y,22,f.col);ctx.globalAlpha=1;return f.life>0});
+ if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash})`;ctx.fillRect(0,0,W,H);flash-=dt*1.8}
+ for(const k in pressed)delete pressed[k];
+ if(state==='play'||state==='pause')updateHUD();
+}
+requestAnimationFrame(loop);
+$('startBtn').onclick=()=>{if(state==='pause')togglePause();else startGame()};
+$('pauseBtn').onclick=togglePause;$('restartBtn').onclick=startGame;$('muteBtn').onclick=toggleMute;
+
+
+let temp,growth,basketX,falling,cracks,msgD,zoneLo,zoneHi;
+function extraHUD(){return '🥚 Badhat: '+Math.floor(growth)+'%  🌡️ '+Math.round(temp)+'°'}
+function setupLevel(){temp=50;growth=0;basketX=480;falling=[];cracks=0;msgD='Garmi hare hisse mein rakho!';zoneLo=42-level*2;zoneHi=62+level*2}
+function initGame(){setupLevel()}
+function updateGame(dt){if(keys.ArrowLeft)basketX=clamp(basketX-430*dt,70,890);if(keys.ArrowRight)basketX=clamp(basketX+430*dt,70,890);
+ if(keys.ArrowUp)temp+=26*dt;if(keys.ArrowDown)temp-=26*dt;
+ temp+=Math.sin(tGlobal*.7)*7*dt+(50-temp)*.045*dt;temp=clamp(temp,0,100);
+ const inZone=temp>=zoneLo&&temp<=zoneHi;
+ if(inZone){growth+=dt*(3.2+level*.5);if(Math.random()<dt*3)burst(480+rnd(-50,50),300,'#fbbf24',2,70)}
+ else{growth=Math.max(0,growth-dt*1.1);msgD=temp<zoneLo?'🥶 Anda thanda pad raha hai — ▲ aag tez karo!':'🥵 Zyada garam! ▼ thanda karo!'}
+ if(inZone)msgD='✨ Perfect garmi! Anda badh raha hai...';
+ if(temp>94||temp<6){cracks+=dt;shake=Math.max(shake,3);if(cracks>1.6){cracks=0;lives--;flash=.4;sfx('boom');temp=50;growth=Math.max(0,growth-22);
+   msgD='💥 Anda chatka! Ek jaan gayi.';if(lives<=0)endGame(false,'Anda toot gaya... nanha dragon sapna reh gaya.')}}
+ else cracks=Math.max(0,cracks-dt);
+ if(Math.random()<dt*(1+level*.35))falling.push({x:rnd(70,890),y:-30,vy:rnd(150,230),type:Math.random()<.72?'star':(Math.random()<.5?'fire':'ice')});
+ falling.forEach(f=>f.y+=f.vy*dt);
+ falling=falling.filter(f=>{if(f.y>428&&f.y<478&&Math.abs(f.x-basketX)<66){
+   if(f.type==='star'){growth+=4;addScore(130,f.x,410,'⭐ +130');sfx('coin');burst(f.x,440,'#fde68a',20)}
+   else if(f.type==='fire'){temp=clamp(temp+13,0,100);addScore(40,f.x,410,'🔥 Garmi +');sfx('power')}
+   else{temp=clamp(temp-13,0,100);addScore(40,f.x,410,'❄️ Thanda +');sfx('power')}return false}
+  return f.y<560});
+ if(growth>=100){addScore(600,480,170,'🐉 DRAGON NIKLA!');sfx('win');flash=.5;burst(480,300,'#fb923c',60,360);burst(480,300,'#fde68a',40,260);
+  if(level>=3)return endGame(true,'Teen dragon nikal aaye! Tum Dragon Dost ban gaye, aasmaan tumhara hai. 🐉👑');level++;setupLevel();msgD='Ek aur anda! Is baar santulan aur mushkil.'}}
+function tapGame(x,y){basketX=clamp(x,70,890);if(y<200)temp=clamp(temp+7,0,100);else if(y>400)temp=clamp(temp-7,0,100)}
+function drawGame(){ctx.fillStyle=grad(0,0,0,H,[[0,'#1c0a2e'],[.55,'#3b0764'],[1,'#12041f']]);ctx.fillRect(0,0,W,H);stars(80,11);
+ txt('🌙',880,72,48);ctx.fillStyle='#2e1065';ctx.beginPath();ctx.moveTo(0,540);ctx.lineTo(0,300);ctx.lineTo(200,190);ctx.lineTo(380,330);ctx.lineTo(580,210);ctx.lineTo(780,340);ctx.lineTo(960,240);ctx.lineTo(960,540);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#17082b';ctx.beginPath();ctx.ellipse(480,520,560,105,0,3.14,0);ctx.fill();
+ txt('🪵',400,448,52);txt('🪵',560,448,52);txt('🔥',480,452+Math.sin(tGlobal*9)*3,58);
+ const wob=Math.sin(tGlobal*(2+growth*.09))*growth*.06;
+ ctx.save();ctx.translate(480,332);ctx.rotate(wob*.02);
+ const eg=ctx.createRadialGradient(-26,-46,12,0,0,118);eg.addColorStop(0,'#fef3c7');eg.addColorStop(.55,'#f59e0b');eg.addColorStop(1,'#b45309');
+ ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(0,0,84,108,0,0,6.283);ctx.fill();
+ ctx.fillStyle='rgba(124,45,18,.5)';[[-36,-40,15],[30,-66,11],[42,22,17],[-44,44,12],[4,-8,9]].forEach(s=>{ctx.beginPath();ctx.ellipse(s[0],s[1],s[2],s[2]*.75,.5,0,6.283);ctx.fill()});
+ if(growth>45){ctx.strokeStyle='#451a03';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-52,-28);ctx.lineTo(-24,-8);ctx.lineTo(-40,16);ctx.lineTo(-10,34);ctx.stroke()}
+ if(growth>75){ctx.beginPath();ctx.moveTo(54,-40);ctx.lineTo(26,-14);ctx.lineTo(48,10);ctx.lineTo(18,30);ctx.stroke();txt('👁️',0,-58,30)}
+ ctx.restore();
+ if(temp>zoneHi)txt('🥵',480,196,40);else if(temp<zoneLo)txt('🥶',480,196,40);else txt('💖',480,196+Math.sin(tGlobal*4)*4,36);
+ falling.forEach(f=>txt(f.type==='star'?'⭐':f.type==='fire'?'🔥':'❄️',f.x,f.y,40));
+ txt('🧺',basketX,462,64);
+ // temperature gauge
+ const gx=70,gy=90,gw=34,gh=330;ctx.fillStyle='rgba(0,0,0,.5)';rr(gx,gy,gw,gh,16);ctx.fill();
+ ctx.fillStyle='#22c55e';const zlo=gy+gh-(zoneHi/100)*gh,zhi=gy+gh-(zoneLo/100)*gh;ctx.fillRect(gx+3,zlo,gw-6,zhi-zlo);
+ ctx.fillStyle=temp>zoneHi?'#ef4444':temp<zoneLo?'#38bdf8':'#facc15';const ty=gy+gh-(temp/100)*gh;rr(gx-7,ty-8,gw+14,16,8);ctx.fill();
+ txt('🌡️',gx+17,gy-24,30);txt('HARA = SAHI',gx+17,gy+gh+24,14,'#86efac');
+ bar(300,26,360,20,growth/100,'#fb923c','🥚 Andaa '+Math.floor(growth)+'%');
+ txt(msgD,480,66,20,'#fde68a');
+ txt('▲ aag • ▼ thanda • ◀▶ tokri se ⭐ pakdo',790,500,16,'#e9d5ff')}
+
+initGame();drawGame();updateHUD();
+</script></body></html>

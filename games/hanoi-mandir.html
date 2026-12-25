@@ -1,0 +1,98 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title>Hanoi Mandir — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:radial-gradient(620px 420px at 15% -5%,#ff910033,transparent 60%),radial-gradient(620px 420px at 92% 0%,#ff17442e,transparent 60%),#200d05;color:#fff;min-height:100dvh;overscroll-behavior:none;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+h1{margin:2px 0 0;font-size:clamp(24px,6vw,34px);letter-spacing:.02em;text-align:center;text-shadow:0 0 18px #ff910088}
+.sub{opacity:.85;font-size:13.5px;text-align:center;line-height:1.45;max-width:480px}
+.hud{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:#ffffff14;border:1px solid #ff910066;border-radius:14px;padding:6px 8px;text-align:center;backdrop-filter:blur(4px)}
+.stat .l{font-size:10px;font-weight:800;letter-spacing:.14em;color:#ff9100;text-transform:uppercase}
+.stat .v{font-size:22px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;color:#111;background:linear-gradient(135deg,#ff9100,#ff1744);box-shadow:0 4px 16px #ff910055;touch-action:manipulation}
+button:active{transform:scale(.96)}button.ghost{background:#ffffff1c;color:#fff;border:1px solid #ffffff44;box-shadow:none}
+button:disabled{opacity:.45}
+.stage{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+#overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000000b8;border-radius:18px;text-align:center;padding:20px}
+#overlay.hidden{display:none}#ovTitle{font-size:28px;font-weight:900}#ovMsg{opacity:.9;line-height:1.5;max-width:400px}
+.msg{min-height:22px;font-weight:700;text-align:center;color:#ff9100}
+.grid{display:grid;gap:5px;width:min(94vw,440px)}
+.cell{aspect-ratio:1;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff12;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;user-select:none;touch-action:manipulation;transition:transform .12s,background .15s}
+.cell:active{transform:scale(.93)}
+.palette{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid #ffffff55;cursor:pointer;touch-action:manipulation}
+.swatch.sel{border-color:#fff;transform:scale(1.14);box-shadow:0 0 16px #fff8}
+input[type=text]{font:inherit;font-size:22px;font-weight:900;letter-spacing:.25em;text-transform:uppercase;text-align:center;width:min(80vw,300px);padding:12px;border-radius:14px;border:2px solid #ff9100;background:#0008;color:#fff;outline:none}
+canvas{max-width:94vw;border-radius:16px;background:#0006;border:1px solid #ff910055;touch-action:manipulation}
+.foot{font-size:12px;opacity:.65;text-align:center}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}.pop{animation:pop .25s}
+</style></head><body><div class="wrap">
+<h1>🛕 Hanoi Mandir</h1><div class="sub">Tower of Hanoi, mandir style! Disk ek-ek karke teesre khambe pe le jao. Badi disk chhoti ke upar kabhi nahi. Keys 1-3.</div>
+<div class="hud"><div class="stat"><div class="l">Score</div><div class="v" id="score">0</div></div>
+<div class="stat"><div class="l" id="midLabel">Level</div><div class="v" id="mid">1</div></div>
+<div class="stat"><div class="l">Best</div><div class="v" id="best">0</div></div></div>
+<div class="btns"><button id="startBtn">▶ Start</button><button id="pauseBtn" class="ghost">⏸ Pause</button>
+<button id="restartBtn" class="ghost">↻ Restart</button><button id="muteBtn" class="ghost">🔊 Sound</button></div>
+<div class="stage"><div id="overlay"><div id="ovTitle">🛕 Hanoi Mandir</div><div id="ovMsg">Tower of Hanoi, mandir style! Disk ek-ek karke teesre khambe pe le jao. Badi disk chhoti ke upar kabhi nahi. Keys 1-3.<br><br>Start dabao aur khel shuru karo!</div>
+<button id="ovBtn">▶ Khel Shuru Karo</button></div>
+<div id='board' style='display:flex;gap:10px;width:min(94vw,500px)'></div>
+<div class="msg" id="msg"></div><div id='info' style='font-weight:800'></div></div>
+<div class="foot">Harsh Game Adda • Touch + Keyboard dono chalega</div></div>
+<script>
+"use strict";
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+let state="ready",score=0,muted=false,best=+(localStorage.getItem("hanoi_best")||0);
+$("best").textContent=best;
+let AC=null;function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d=.12,type="sine",v=.16,when=0){if(muted)return;const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const t=ac.currentTime+when;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={tap:()=>tone(520,.07,"triangle",.12),good:()=>{tone(660,.1,"triangle");tone(880,.14,"triangle",.16,.08)},
+bad:()=>tone(160,.22,"sawtooth",.12),win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,"triangle",.17,i*.11)),
+lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.2,"triangle",.15,i*.13))};
+function setScore(v){score=v;$("score").textContent=score;if(score>best){best=score;$("best").textContent=best;localStorage.setItem("hanoi_best",best)}}
+function addScore(v){setScore(score+v)}
+function setMid(v,label){if(label)$("midLabel").textContent=label;$("mid").textContent=v}
+function say(t){$("msg").textContent=t}
+function showOv(t,m,btn){$("ovTitle").textContent=t;$("ovMsg").innerHTML=m;$("ovBtn").textContent=btn||"▶ Phir Se Khelo";$("overlay").classList.remove("hidden")}
+function hideOv(){$("overlay").classList.add("hidden")}
+function winGame(m){state="over";sfx.win();showOv("🏆 Jeet Gaye!",m+"<br>Score: <b>"+score+"</b>")}
+function loseGame(m){state="over";sfx.lose();showOv("💥 Haar Gaye!",m+"<br>Score: <b>"+score+"</b>")}
+function begin(){audio();hideOv();state="playing";$("pauseBtn").textContent="⏸ Pause";startGame()}
+$("startBtn").onclick=begin;$("restartBtn").onclick=begin;$("ovBtn").onclick=begin;
+$("pauseBtn").onclick=()=>{if(state==="playing"){state="paused";$("pauseBtn").textContent="▶ Resume";showOv("⏸ Pause","Thoda saans lo, chai piyo ☕","▶ Resume");$("ovBtn").onclick=()=>{hideOv();state="playing";$("pauseBtn").textContent="⏸ Pause";$("ovBtn").onclick=begin}}else if(state==="paused"){$("ovBtn").click()}};
+$("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"🔇 Mute":"🔊 Sound";if(!muted)sfx.tap()};
+document.addEventListener("keydown",e=>{if(e.key==="p"||e.key==="P"||e.key==="Escape"){$("pauseBtn").click();return}
+if(e.key==="m"||e.key==="M"){$("muteBtn").click();return}if(typeof onKey==="function")onKey(e)});
+
+let pegs=[[],[],[]],disks=4,level=1,moves=0,selPeg=-1;
+const COLS=['#ff1744','#ff9100','#ffea00','#00e676','#2979ff','#d500f9','#00e5ff'];
+function startGame(){level=1;setScore(0);load()}
+function load(){disks=3+level;pegs=[[],[],[]];for(let i=disks;i>=1;i--)pegs[0].push(i);moves=0;selPeg=-1;
+ setMid(level,'Level');draw();say(`Saari ${disks} disk teesre khambe pe le jao. Badi disk chhoti pe nahi! Kam se kam ${Math.pow(2,disks)-1} moves.`)}
+function draw(){const b=$('board');b.innerHTML='';
+ pegs.forEach((peg,pi)=>{const col=document.createElement('div');
+  col.style.cssText=`flex:1;min-height:230px;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;cursor:pointer;background:${pi===selPeg?'#ffffff2a':'#ffffff10'};border:2px solid ${pi===selPeg?'#fff':'#ffffff22'}`;
+  const base=document.createElement('div');base.textContent=['🛕 Pehla','🛕 Beech','🎯 Mandir'][pi];base.style.cssText='font-weight:800;font-size:13px;margin-top:6px';col.appendChild(base);
+  peg.forEach(d=>{const el=document.createElement('div');el.style.cssText=`height:26px;border-radius:999px;background:${COLS[d-1]};width:${34+d*11}%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#111;box-shadow:0 3px 8px #0008`;
+   el.textContent=d;col.appendChild(el)});
+  if(!peg.length){const e=document.createElement('div');e.textContent='│';e.style.cssText='font-size:60px;opacity:.3;line-height:1';col.appendChild(e)}
+  col.onclick=()=>tapPeg(pi);b.appendChild(col)});
+ $('info').textContent=`Moves: ${moves} • Best possible: ${Math.pow(2,disks)-1}`}
+function tapPeg(pi){if(state!=='playing')return;
+ if(selPeg===-1){if(!pegs[pi].length){say('Ye khamba khali hai!');sfx.bad();return}selPeg=pi;sfx.tap();draw();say('Disk uthayi — kahan rakhni hai, wo khamba tap karo');return}
+ if(selPeg===pi){selPeg=-1;draw();return}
+ const disk=pegs[selPeg][pegs[selPeg].length-1],top=pegs[pi][pegs[pi].length-1];
+ if(top!==undefined&&top<disk){sfx.bad();say('Badi disk chhoti pe nahi rakh sakte! 🚫');selPeg=-1;draw();return}
+ pegs[pi].push(pegs[selPeg].pop());selPeg=-1;moves++;addScore(5);sfx.good();draw();
+ if(pegs[2].length===disks){const optimal=Math.pow(2,disks)-1;addScore(Math.max(200,900-(moves-optimal)*25));
+  if(level>=3)winGame('Mandir ban gaya! Hanoi ke ustaad 🛕🏆');
+  else{level++;state='paused';showOv('🛕 Mandir Tayyar!','Moves: '+moves+'<br>Score: <b>'+score+'</b>','▶ Agla Level (+1 Disk)');
+   $('ovBtn').onclick=()=>{hideOv();state='playing';$('ovBtn').onclick=begin;load()}}}
+ else if(moves>Math.pow(2,disks)*3)loseGame('Bahut zyada moves! Pujari ne mandir band kar diya 🛕')}
+function onKey(e){const i=+e.key-1;if(i>=0&&i<3)tapPeg(i)}
+pegs=[[4,3,2,1],[],[]];draw();
+
+</script></body></html>

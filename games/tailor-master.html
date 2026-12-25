@@ -1,0 +1,215 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tailor Master — Harsh Game Adda</title>
+<style>:root{--bg1:#581c87;--bg2:#2e1065;--accent:#e879f9;--glow:#a855f755}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#2b1a08;
+background:radial-gradient(900px 500px at 50% -10%,var(--glow),transparent 60%),repeating-linear-gradient(45deg,#00000014 0 12px,transparent 12px 24px),linear-gradient(160deg,var(--bg1),var(--bg2))}
+#app{max-width:640px;margin:0 auto;padding:10px 10px 26px}
+header{text-align:center;color:#fff8e7;padding:4px 0 2px}
+.kicker{letter-spacing:.34em;font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase}
+h1{margin:2px 0 0;font-size:clamp(27px,7.5vw,40px);line-height:1.05;text-shadow:0 3px 0 #0007,0 8px 22px #0008}
+.tag{margin:4px 0 8px;color:#ffe9bd;font-size:13.5px;font-style:italic}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{background:linear-gradient(#fffdf4,#ffe9bd);border:2px solid #0003;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #0006;min-width:74px;text-align:center}
+.chip b{color:#8b1e1e}
+#barwrap{height:15px;background:#0009;border:2px solid var(--accent);border-radius:999px;overflow:hidden;position:relative;margin:2px 2px 9px}
+#barfill{height:100%;width:100%;background:linear-gradient(90deg,var(--accent),#ffd94d,#37c978);transition:width .25s}
+#barwrap span{position:absolute;inset:0;text-align:center;font-size:10.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;line-height:13px;letter-spacing:.08em}
+#board{position:relative;background:linear-gradient(180deg,#fffaf0,#ffedc9);border:3px solid #0004;outline:2px solid var(--accent);border-radius:20px;padding:12px;box-shadow:0 16px 36px #000a,inset 0 1px 0 #fff;min-height:330px;overflow:hidden}
+#board:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 50% 0,#fff9,transparent 65%);pointer-events:none}
+#controls{display:flex;gap:8px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
+.btn{font:inherit;font-weight:900;cursor:pointer;border:2px solid #0005;border-radius:14px;padding:11px 16px;background:linear-gradient(#ffe9a8,#f5b93f);color:#3a2200;box-shadow:0 4px 0 #0007;transition:transform .08s,filter .15s;font-size:15px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0007}
+.btn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed}
+.btn.big{font-size:18px;padding:13px 26px;border-radius:16px;background:linear-gradient(#7ee2a0,#1e9e57);color:#fff;text-shadow:0 1px 2px #0007}
+.btn.alt{background:linear-gradient(#fff,#e8dcc2)}
+.btn.red{background:linear-gradient(#ff9a8a,#d93a2b);color:#fff}
+#upgrades{display:flex;gap:7px;margin-top:10px}
+.upg{flex:1;font:inherit;cursor:pointer;text-align:center;background:linear-gradient(#3a2a18,#241708);color:#ffe9bd;border:2px solid var(--accent);border-radius:14px;padding:8px 4px;box-shadow:0 4px 0 #0008}
+.upg .ic{font-size:21px;display:block}.upg b{font-size:11.5px;display:block;line-height:1.15}.upg small{font-size:10.5px;color:#ffd94d;font-weight:800}
+.upg:disabled{opacity:.45;cursor:not-allowed}.upg.maxed{border-color:#37c978}
+#toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-8px);background:#1d1206ee;color:#ffe9bd;font-weight:900;padding:10px 18px;border-radius:999px;border:2px solid var(--accent);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;font-size:15px;box-shadow:0 10px 26px #000a}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.float{position:absolute;font-weight:900;color:#1e7a3c;text-shadow:0 1px 0 #fff;pointer-events:none;animation:rise 1s ease-out forwards;z-index:5;font-size:19px}
+@keyframes rise{to{transform:translateY(-52px);opacity:0}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+#overlay{position:fixed;inset:0;background:#120a04cc;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#overlay.hide{display:none}
+.card{background:linear-gradient(180deg,#fffaf0,#ffe9bd);border:3px solid var(--accent);border-radius:22px;max-width:460px;width:100%;text-align:center;padding:22px 18px;box-shadow:0 24px 60px #000c}
+.card .bigemo{font-size:58px;line-height:1;filter:drop-shadow(0 6px 8px #0006)}
+.card h2{margin:6px 0 4px;font-size:27px}.card p{margin:6px 0;color:#5a3d16;font-size:14.5px;line-height:1.45}
+.card .how{background:#fff8;border:2px dashed #c9a45c;border-radius:14px;padding:9px 12px;text-align:left;font-size:13.5px;line-height:1.55;margin:10px 0}
+.keys{font-size:11.5px;color:#7a5a30;margin-top:9px}
+.cust{display:flex;align-items:center;gap:10px;background:#fffdf6;border:2px solid #e3c98f;border-radius:16px;padding:9px 11px;margin-bottom:10px;box-shadow:0 3px 0 #0002;position:relative}
+.cust .face{font-size:40px;line-height:1}.cust .who{flex:1;min-width:0}.cust .who b{display:block;font-size:15.5px}.cust .who small{color:#7a5a30;font-size:12.5px}
+.pat{height:9px;background:#0002;border-radius:99px;overflow:hidden;margin-top:5px}.pat i{display:block;height:100%;background:linear-gradient(90deg,#37c978,#ffd94d);border-radius:99px}
+.pat.low i{background:linear-gradient(90deg,#d93a2b,#f58a3f)}
+.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.tile{font:inherit;cursor:pointer;background:linear-gradient(#fff,#ffeecb);border:2.5px solid #d9b96a;border-radius:15px;padding:9px 4px;text-align:center;font-weight:800;font-size:13px;box-shadow:0 3px 0 #0004;transition:transform .08s,border-color .15s;color:#2b1a08}
+.tile:active{transform:scale(.95)}.tile .e{font-size:30px;display:block;line-height:1.15}.tile small{display:block;color:#7a5a30;font-weight:700;font-size:11px}
+.tile.sel{border-color:#1e9e57;background:linear-gradient(#eafff1,#c9f5d8);box-shadow:0 3px 0 #1e9e57}
+.tile.bad{border-color:#d93a2b;background:#ffe3de}.tile:disabled{opacity:.5}
+.sect{font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a5a1d;margin:10px 2px 6px}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:52px;align-items:center;background:#0000000d;border:2px dashed #c9a45c;border-radius:14px;padding:7px}
+.slot{font-size:30px;background:#fff;border:2px solid #e3c98f;border-radius:12px;width:50px;height:50px;display:flex;align-items:center;justify-content:center}
+.slot.empty{opacity:.35;font-size:18px}
+@media(max-width:420px){.g4{grid-template-columns:1fr 1fr}.tile .e{font-size:26px}#board{min-height:300px;padding:10px}}
+
+.measure{display:flex;align-items:center;gap:7px;background:#fffdf6;border:2.5px solid #e3c98f;border-radius:15px;padding:8px 10px;margin-bottom:8px}
+.measure .nm{flex:1;font-weight:900;font-size:15px}.measure .nm small{display:block;color:#7a5a30;font-weight:700}
+.measure .val{font-size:24px;font-weight:900;min-width:74px;text-align:center}
+.measure .val.ok{color:#1e7a3c}.measure .val.off{color:#b45309}
+.pm{font:inherit;font-weight:900;font-size:19px;width:44px;height:44px;border-radius:12px;border:2.5px solid #0004;background:linear-gradient(#ffe9a8,#f5b93f);cursor:pointer;box-shadow:0 3px 0 #0006}
+.pm:active{transform:translateY(2px)}
+#stitchWrap{height:30px;background:linear-gradient(90deg,#f5c542 0 38%,#37c978 38% 62%,#f5c542 62% 100%);border:3px solid #8a5a1d;border-radius:99px;position:relative;margin:10px 2px}
+#needle2{position:absolute;top:-7px;font-size:26px;transform:translateX(-50%)}
+</style></head>
+<body><div id="app">
+<header><div class="kicker">Harsh Game Adda</div><h1>🧵 Tailor Master</h1><p class="tag">Naap exact, silai perfect — Master ji ka kamaal!</p></header>
+<div id="hud"><span class="chip">⭐ <b id="hScore">0</b></span><span class="chip">🪙 <b id="hCoins">0</b></span>
+<span class="chip" id="hLives">❤️❤️❤️</span><span class="chip">⏱ <b id="hTime">0s</b></span><span class="chip">👔 Order <b id="hLevel">1</b></span></div>
+<div id="barwrap"><div id="barfill"></div><span id="barlabel"></span></div>
+<div id="board">
+<div id="custBox"></div><div id="measures"></div>
+<div id="stitchWrap" style="display:none"><div id="needle2">🪡</div></div>
+<button class="btn big" id="actionBtn" style="width:100%">🧵 Silai Shuru Karo (Space)</button></div>
+<div id="upgrades"></div>
+<div id="controls"><button class="btn alt" id="pauseBtn">⏸ Pause</button><button class="btn alt" id="restartBtn">🔄 Restart</button><button class="btn alt" id="muteBtn">🔊 Sound On</button></div>
+</div>
+<div id="toast"></div>
+<div id="overlay"><div class="card" id="ovcard"></div></div>
+<script>
+const TITLE="Tailor Master",EMOJI="\ud83e\uddf5",TAGLINE="Naap exact, silai perfect \u2014 Master ji ka kamaal!",HOWTO="\ud83d\udccf Grahak kapda aur naap bolega (Chhaati / Kamar / Lambai inch mein).<br>\u2796\u2795 Buttons se apna naap bilkul wahi set karo, phir <b>Silai Shuru</b> dabao.<br>\ud83e\udea1 Sui idhar-udhar bhagegi \u2014 hari patti mein aaye toh tap karke silai pakki karo!<br>\u2328\ufe0f Q/A, W/S, E/D = naap badlo \u00b7 Space = silai";
+const TIMEUNIT="s";
+const BESTKEY="best-tailor-master.html",TOTALTIME=100,STARTCOINS=15;
+const BARLABEL=()=>`🧵 DUKAAN KHULI HAI — ${Math.ceil(S.time)}s bache`;
+
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let S={mode:'menu',score:0,coins:0,lives:3,time:0,level:1,muted:false,best:+(localStorage.getItem(BESTKEY)||0)};
+let AC=null;
+function sfx(f,d=.12,type='sine',v=.16,slide=0){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);
+g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sGood=()=>{sfx(660,.1,'sine',.15);setTimeout(()=>sfx(990,.14,'sine',.15),70)};
+const sBad=()=>sfx(180,.22,'sawtooth',.1,-90);
+const sCoin=()=>{sfx(1240,.07,'square',.07);setTimeout(()=>sfx(1660,.12,'square',.07),55)};
+const sTap=()=>sfx(520,.05,'triangle',.09);
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1700)}
+function floatTxt(txt,x,y,color){const d=document.createElement('div');d.className='float';d.textContent=txt;if(color)d.style.color=color;
+const b=$('board');d.style.left=(x!=null?x:b.clientWidth/2-20)+'px';d.style.top=(y!=null?y:70)+'px';b.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function setHUD(){$('hScore').textContent=S.score;$('hCoins').textContent=S.coins;$('hLives').textContent='❤️'.repeat(Math.max(0,S.lives))||'—';
+$('hTime').textContent=Math.max(0,Math.ceil(S.time))+TIMEUNIT;$('hLevel').textContent=S.level;
+const pct=TOTALTIME?clamp(S.time/TOTALTIME*100,0,100):100;$('barfill').style.width=pct+'%';
+$('barlabel').textContent=BARLABEL();renderUpgrades()}
+let UPGS=[];
+function renderUpgrades(){const w=$('upgrades');if(!UPGS.length){w.style.display='none';return}w.style.display='flex';
+w.innerHTML=UPGS.map((u,i)=>{const maxed=u.lvl>=u.max,cost=maxed?0:u.cost(u.lvl);
+return `<button class="upg ${maxed?'maxed':''}" data-upg="${i}" ${maxed||S.coins<cost||S.mode!=='play'?'disabled':''}><span class="ic">${u.icon}</span><b>${u.name} ${u.lvl?'Lv'+u.lvl:''}</b><small>${maxed?'MAX ✓':'🪙 '+cost}</small></button>`}).join('');
+w.querySelectorAll('[data-upg]').forEach(b=>b.onclick=()=>buyUpg(+b.dataset.upg))}
+function buyUpg(i){const u=UPGS[i],cost=u.cost(u.lvl);if(S.mode!=='play'||u.lvl>=u.max||S.coins<cost)return;
+S.coins-=cost;u.lvl++;u.apply(u.lvl);sCoin();toast(u.icon+' '+u.name+' upgrade! '+u.desc);setHUD()}
+function showOverlay(html){$('ovcard').innerHTML=html;$('overlay').classList.remove('hide')}
+function hideOverlay(){$('overlay').classList.add('hide')}
+function menuHTML(){return `<div class="bigemo">${EMOJI}</div><h2>${TITLE}</h2><p>${TAGLINE}</p><div class="how">${HOWTO}</div>
+${S.best?`<p>🏆 Best Score: <b>${S.best}</b></p>`:''}<button class="btn big" id="ovStart">▶️ Shuru Karo!</button>
+<div class="keys">⌨️ Enter = Start · P = Pause · M = Mute · R = Restart</div>`}
+function startGame(){S.score=0;S.coins=STARTCOINS;S.lives=3;S.level=1;S.time=TOTALTIME;S.mode='play';
+UPGS.forEach(u=>u.lvl=0);hideOverlay();gameInit();setHUD();sGood();toast('🎬 Chalo, shuru!')}
+function pauseGame(){if(S.mode==='play'){S.mode='pause';showOverlay(`<div class="bigemo">⏸️</div><h2>Ruko Zara!</h2><p>Chai break ☕ Score: <b>${S.score}</b></p>
+<button class="btn big" id="ovResume">▶️ Wapas Khelo</button><div class="keys">P dabao resume ke liye</div>`);
+$('ovResume').onclick=resumeGame}else if(S.mode==='pause')resumeGame()}
+function resumeGame(){if(S.mode!=='pause')return;S.mode='play';hideOverlay();setHUD()}
+function endGame(title,msg){if(S.mode==='over')return;S.mode='over';const isBest=S.score>S.best;
+if(isBest){S.best=S.score;localStorage.setItem(BESTKEY,S.best)}
+showOverlay(`<div class="bigemo">${EMOJI}</div><h2>${title}</h2><p>${msg}</p>
+<p style="font-size:19px">⭐ Score <b>${S.score}</b> · 🪙 <b>${S.coins}</b>${isBest?'<br>🏆 Naya Best Score!':`<br>🏆 Best: ${S.best}`}</p>
+<button class="btn big" id="ovAgain">🔄 Phir Khelo</button><div class="keys">Enter / R = dobara shuru</div>`);
+$('ovAgain').onclick=startGame;sfx(392,.2,'triangle',.14);setTimeout(()=>sfx(523,.2,'triangle',.14),150);setTimeout(()=>sfx(659,.3,'triangle',.14),300)}
+function loseLife(why){S.lives--;sBad();const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+if(why)toast(why);setHUD();if(S.lives<=0)endGame('💔 Khel Khatam!',why||'Teen galtiyaan ho gayi, aaj ka din band!')}
+function addScore(n,coins){S.score+=n;if(coins)S.coins+=coins;setHUD()}
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+if(S.mode==='play'){if(TOTALTIME>0){S.time-=dt;if(S.time<=0){S.time=0;setHUD();timeUp()}}
+if(S.mode==='play'&&window.gameTick)gameTick(dt);if(S.mode==='play')setHUDLite()}
+requestAnimationFrame(loop)}
+let hudTick=0;function setHUDLite(){if(++hudTick%6)return;$('hTime').textContent=Math.max(0,Math.ceil(S.time))+TIMEUNIT;
+if(TOTALTIME)$('barfill').style.width=clamp(S.time/TOTALTIME*100,0,100)+'%'}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+if(k==='m'){toggleMute();return}
+if(k==='p'||k==='escape'){pauseGame();return}
+if(k==='r'&&(S.mode==='play'||S.mode==='over'||S.mode==='pause')){startGame();return}
+if(k==='enter'&&S.mode!=='play'&&S.mode!=='pause'){startGame();return}
+if(S.mode==='play'&&window.gameKey)gameKey(e)});
+function toggleMute(){S.muted=!S.muted;$('muteBtn').textContent=S.muted?'🔇 Sound Off':'🔊 Sound On';if(!S.muted)sTap()}
+window.addEventListener('DOMContentLoaded',()=>{showOverlay(menuHTML());
+const sb=$('ovStart');if(sb)sb.onclick=startGame;
+$('pauseBtn').onclick=()=>{sTap();pauseGame()};
+$('restartBtn').onclick=()=>{sTap();startGame()};
+$('muteBtn').onclick=toggleMute;
+if(window.gameSetup)gameSetup();setHUD();requestAnimationFrame(loop)});
+
+
+const GARMENTS=[{n:'Kurta',e:'👕',price:26},{n:'Shirt',e:'👔',price:22},{n:'Pant',e:'👖',price:24},{n:'Sherwani',e:'🥻',price:40}];
+const FACES=['👨','👩','👴','👵','🧔','👳','🧕','👧'];
+const PARTS=[{n:'Chhaati',e:'🫁',base:[36,44]},{n:'Kamar',e:'📐',base:[28,38]},{n:'Lambai',e:'📏',base:[26,42]}];
+let cust=null,vals=[0,0,0],phase='naap',needlePos=0,needleDir=1,needleSpeed=1.1,zone=12,done=0,patMax=34,hint=false;
+function newCust(){const g=pick(GARMENTS);
+cust={g,face:pick(FACES),target:PARTS.map(p=>ri(p.base[0],p.base[1])),pat:patMax};
+vals=cust.target.map(t=>clamp(t+pick([-4,-3,-2,2,3,4]),20,55));phase='naap';draw()}
+function draw(){if(!cust)return;
+$('custBox').innerHTML=`<div class="cust"><span class="face">${cust.face}</span><div class="who">
+<b>Master ji, ${cust.g.e} ${cust.g.n} silna hai!</b>
+<small>Naap: Chhaati ${cust.target[0]}" · Kamar ${cust.target[1]}" · Lambai ${cust.target[2]}"</small>
+<div class="pat ${cust.pat<9?'low':''}"><i style="width:${clamp(cust.pat/patMax*100,0,100)}%"></i></div></div><b>🪙${cust.g.price}</b></div>`;
+$('measures').innerHTML=PARTS.map((p,i)=>{const diff=vals[i]-cust.target[i];
+return `<div class="measure"><span style="font-size:26px">${p.e}</span><div class="nm">${p.n}<small>chahiye ${cust.target[i]} inch${hint?(diff===0?' · ✓ sahi':diff>0?' · '+diff+' zyada':' · '+(-diff)+' kam'):''}</small></div>
+<button class="pm" data-m="${i}" data-d="-1" ${phase!=='naap'?'disabled':''}>−</button>
+<span class="val ${diff===0?'ok':'off'}">${vals[i]}"</span>
+<button class="pm" data-m="${i}" data-d="1" ${phase!=='naap'?'disabled':''}>+</button></div>`}).join('');
+$('measures').querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>adjust(+el.dataset.m,+el.dataset.d));
+$('stitchWrap').style.display=phase==='silai'?'block':'none';
+$('actionBtn').textContent=phase==='naap'?'🧵 Silai Shuru Karo (Space)':'🪡 Silai Pakki Karo! (Space)'}
+function adjust(i,d){if(S.mode!=='play'||phase!=='naap')return;vals[i]=clamp(vals[i]+d,20,55);sTap();draw()}
+function action(){if(S.mode!=='play'||!cust)return;
+if(phase==='naap'){phase='silai';needlePos=0;needleDir=1;sfx(700,.1,'triangle',.12);toast('🪡 Sui hari patti mein roko!');draw();return}
+const err=vals.reduce((a,v,i)=>a+Math.abs(v-cust.target[i]),0);
+const stitchErr=Math.abs(needlePos-50);
+let grade,pts,coins;
+if(err===0&&stitchErr<=zone/2){grade='⭐ PERFECT FITTING!';pts=90;coins=cust.g.price+16;sCoin()}
+else if(err<=2&&stitchErr<=zone){grade='✓ Badhiya fitting!';pts=55;coins=cust.g.price+6;sGood()}
+else if(err<=5){grade='😐 Thodi dheeli-tight hai…';pts=25;coins=Math.round(cust.g.price/2);sTap()}
+else{grade='😱 Naap pura galat! Grahak naraaz';pts=0;coins=0;
+addScore(0,0);toast(grade);loseLife();if(S.mode==='play')newCust();return}
+addScore(pts,coins);floatTxt(grade.split(' ')[0]+' +🪙'+coins);toast(grade+' +🪙'+coins);
+done++;if(done%5===0){S.level++;patMax=Math.max(20,patMax-3);needleSpeed+=.25;S.time+=10;toast('👔 Order level '+S.level+'! Sui tez, +10s');setHUD()}
+newCust()}
+function gameInit(){done=0;patMax=34;needleSpeed=1.1;zone=12;hint=false;newCust()}
+function gameTick(dt){if(!cust)return;cust.pat-=dt;
+if(cust.pat<=0){loseLife('😤 Grahak kapda leke chala gaya!');if(S.mode==='play')newCust();return}
+if(phase==='silai'){needlePos+=needleDir*needleSpeed*62*dt;
+if(needlePos>100){needlePos=100;needleDir=-1}if(needlePos<0){needlePos=0;needleDir=1}
+$('needle2').style.left=needlePos+'%'}
+if(Math.floor(cust.pat*2)!==Math.floor((cust.pat+dt)*2))draw()}
+function timeUp(){endGame('🌙 Dukaan Band!',done+' kapde sile. '+(done>=13?'Sheher ke No.1 Master ji! 🏆':done>=7?'Fitting ke ustaad ho!':'Kal naap dhyaan se lena!'))}
+function gameKey(e){const k=e.key.toLowerCase();
+if(k===' '){e.preventDefault();action()}
+else if(k==='q')adjust(0,1);else if(k==='a')adjust(0,-1);
+else if(k==='w')adjust(1,1);else if(k==='s')adjust(1,-1);
+else if(k==='e')adjust(2,1);else if(k==='d')adjust(2,-1)}
+function gameSetup(){$('actionBtn').onclick=action;
+cust={g:GARMENTS[0],face:'👨',target:[40,32,42],pat:34};vals=[38,34,40];draw();
+UPGS=[{icon:'📏',name:'Bada Inch-Tape',max:1,cost:()=>50,desc:'Kitna kam-zyada, dikhega!',lvl:0,apply:()=>{hint=true;draw()}},
+{icon:'⚙️',name:'Tez Machine',max:3,cost:l=>45+l*30,desc:'Silai ki hari patti chaudi!',lvl:0,apply:()=>{zone+=5}},
+{icon:'🧑‍🤝‍🧑',name:'Helper',max:3,cost:l=>40+l*30,desc:'Grahak zyada rukega!',lvl:0,apply:()=>{patMax+=5;if(cust)cust.pat+=5}}]}
+
+</script></body></html>

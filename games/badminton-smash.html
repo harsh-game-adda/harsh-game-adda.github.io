@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Badminton Smash — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0618;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center}
+#wrap{position:relative;width:min(100vw,500px);height:100dvh;overflow:hidden;background:linear-gradient(180deg,#062a3a,#03141d);box-shadow:0 0 70px rgba(0,0,0,.75)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:7px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+#scorebox{flex:1;background:rgba(10,6,28,.72);border:2px solid rgba(255,209,102,.9);border-radius:16px;padding:4px 12px 6px;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#scoreLine{font-weight:900;font-size:25px;line-height:1.05;letter-spacing:.4px}
+#scoreLine small{color:#ffd166;font-size:13px;font-weight:800}
+#subLine{font-size:13px;font-weight:700;color:#e6deff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{pointer-events:auto;width:44px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(10,6,28,.72);color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.ibtn:active{transform:scale(.93)}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#hint{flex:1;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.8);background:rgba(10,6,28,.55);border-radius:12px;padding:7px 10px;line-height:1.3}
+.abtn{pointer-events:auto;border:2px solid rgba(255,255,255,.5);background:linear-gradient(180deg,#ffb703,#fb8500);color:#2b1500;font-weight:900;font-size:15px;border-radius:16px;padding:13px 14px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.35)}
+.abtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.abtn.alt{background:linear-gradient(180deg,#4cc9f0,#4361ee);color:#fff}
+#ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 35%,rgba(20,10,50,.25),rgba(5,2,18,.78));backdrop-filter:blur(2px)}
+#card{width:min(92%,380px);text-align:center;background:linear-gradient(180deg,rgba(43,22,84,.96),rgba(18,8,42,.97));border:2px solid rgba(255,209,102,.85);border-radius:26px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#ovEmoji{font-size:58px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#ovTitle{font-size:31px;font-weight:900;margin:8px 0 4px;letter-spacing:.3px}
+#ovBody{font-size:15px;line-height:1.55;color:#e9e2ff;font-weight:600;white-space:pre-line}
+#startBtn{margin-top:16px;width:100%;border:0;border-radius:18px;padding:16px;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer;color:#2b1500;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 7px 0 #b96a00,0 14px 28px rgba(0,0,0,.45)}
+#startBtn:active{transform:translateY(4px);box-shadow:0 3px 0 #b96a00}
+#ovBest{margin-top:11px;font-size:13px;font-weight:800;color:#ffd166}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud"><div id="scorebox"><div id="scoreLine">Score 0 <small>Best 0</small></div><div id="subLine">Taiyaar ho?</div></div>
+<button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button>
+<button class="ibtn" id="muteBtn" aria-label="Sound">🔊</button>
+<button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></div>
+<div id="bar"><div id="hint"></div>
+<button class="abtn alt hidden" id="btn2"></button>
+<button class="abtn alt hidden" id="btn3"></button>
+<button class="abtn" id="btn1"></button></div>
+<div id="ov"><div id="card"><div id="ovEmoji">🏸</div><div id="ovTitle">Badminton Smash</div>
+<div id="ovBody">Shuttle ko smash karo! Pehle 7 point jeeto, opponent 5 pe gaya to khel khatam!</div><button id="startBtn">▶ Khel Shuru Karo</button><div id="ovBest"></div></div></div>
+</div>
+<script>
+"use strict";
+const W=420,H=740,TAU=Math.PI*2;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a),irand=(a,b)=>Math.floor(rand(a,b+1));
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+const KEY="badminton-smash.html";
+let best=0;try{best=+localStorage.getItem("hga_best_"+KEY)||0}catch(e){}
+const G={score:0,sub:"",state:"menu",time:0,muted:false,shake:0,parts:[],floats:[],pointer:{x:210,y:400,down:false}};
+const KEYS={};
+let AC=null;
+function sfx(f,d,type,vol,slide){if(G.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"sine";o.frequency.setValueAtTime(f||440,t);
+if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+(d||.12));
+g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(d||.12));
+o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+(d||.12)+.02);}catch(e){}}
+function chord(fs){fs.forEach((f,i)=>setTimeout(()=>sfx(f,.22,"triangle",.13),i*85));}
+function burst(x,y,n,colors,sp){for(let i=0;i<(n||18);i++){const a=rand(0,TAU),v=rand(40,sp||260);
+G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,life:rand(.4,.95),t:0,r:rand(2,5.5),c:(colors||["#ffd166","#fff","#4cc9f0"])[irand(0,(colors||[1,2,3]).length-1)]});}}
+function floatText(s,x,y,c,size){G.floats.push({s,x,y,c:c||"#ffd166",size:size||24,t:0});}
+function addScore(n,x,y,label){G.score=Math.max(0,G.score+n);if(x!==undefined)floatText(label||((n>=0?"+":"")+n),x,y,n>=0?"#ffd166":"#ff6b6b",26);syncHud();}
+function setSub(s){G.sub=s;syncHud();}
+function syncHud(){$("scoreLine").innerHTML="Score "+Math.floor(G.score)+" <small>Best "+best+"</small>";$("subLine").textContent=G.sub;}
+function setBtn(i,label){const b=$("btn"+i);if(label){b.textContent=label;b.classList.remove("hidden");}else b.classList.add("hidden");}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}}
+function txt(s,x,y,size,color,align,weight){ctx.fillStyle=color||"#fff";ctx.font=(weight||800)+" "+(size||18)+"px system-ui,sans-serif";ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(s,x,y);}
+function shadowText(s,x,y,size,color){ctx.save();ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=6;ctx.shadowOffsetY=3;txt(s,x,y,size,color,"center",900);ctx.restore();}
+function grad(x1,y1,x2,y2,stops){const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;}
+function showOv(title,body,btn){$("ovTitle").textContent=title;$("ovBody").textContent=body;$("startBtn").textContent=btn;
+$("ovBest").textContent=best>0?"🏆 Tumhara Best Score: "+best:"";$("ov").classList.remove("hidden");}
+function hideOv(){$("ov").classList.add("hidden");}
+function resetGame(play){G.score=0;G.parts=[];G.floats=[];G.time=0;G.shake=0;
+setBtn(1,GAME.action||"▶ Action");setBtn(2,GAME.btn2||"");setBtn(3,GAME.btn3||"");
+$("hint").textContent=GAME.hint||"";GAME.init();syncHud();
+if(play){G.state="playing";hideOv();} }
+function endGame(reason){if(G.state==="over")return;G.state="over";
+if(G.score>best){best=Math.floor(G.score);try{localStorage.setItem("hga_best_"+KEY,best)}catch(e){}}
+syncHud();chord([523,659,784,1046]);
+showOv("🏁 Khel Khatam!",reason+"\n\n⭐ Final Score: "+Math.floor(G.score),"↻ Phir Khelo");}
+function togglePause(){if(G.state==="playing"){G.state="paused";showOv("⏸ Ruka Hua","Saans lo, paani piyo.\nJab taiyaar ho, wapas aao!","▶ Wapas Khelo");}
+else if(G.state==="paused"){G.state="playing";hideOv();}}
+let view={s:1,ox:0,oy:0};
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);const cw=cv.clientWidth||innerWidth,ch=cv.clientHeight||innerHeight;
+cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);const s=Math.min(cv.width/W,cv.height/H);
+view={s,ox:(cv.width-W*s)/2,oy:(cv.height-H*s)/2};}
+addEventListener("resize",resize);
+function toLogical(e){const r=cv.getBoundingClientRect();const px=(e.clientX-r.left)*(cv.width/Math.max(1,r.width));
+const py=(e.clientY-r.top)*(cv.height/Math.max(1,r.height));return{x:(px-view.ox)/view.s,y:(py-view.oy)/view.s};}
+let downPos=null,downTime=0;
+cv.addEventListener("pointerdown",e=>{e.preventDefault();const p=toLogical(e);G.pointer={x:p.x,y:p.y,down:true};downPos=p;downTime=performance.now();
+try{cv.setPointerCapture(e.pointerId)}catch(err){}
+if(G.state==="playing"&&GAME.down)GAME.down(p.x,p.y);});
+cv.addEventListener("pointermove",e=>{const p=toLogical(e);G.pointer.x=p.x;G.pointer.y=p.y;
+if(G.state==="playing"&&GAME.move)GAME.move(p.x,p.y,G.pointer.down);});
+function pointerUp(e){const p=toLogical(e);G.pointer.down=false;if(G.state!=="playing")return;
+if(GAME.up)GAME.up(p.x,p.y);
+if(downPos&&GAME.swipe){const dx=p.x-downPos.x,dy=p.y-downPos.y;
+if(Math.hypot(dx,dy)>36)GAME.swipe(dx,dy,performance.now()-downTime);}downPos=null;}
+cv.addEventListener("pointerup",pointerUp);cv.addEventListener("pointercancel",pointerUp);
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();KEYS[k]=true;KEYS[e.key]=true;
+if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+if(e.repeat)return;
+if(k==="p"||k==="escape"){togglePause();return;}
+if(k==="m"){$("muteBtn").click();return;}
+if(k==="r"&&G.state!=="menu"){resetGame(true);return;}
+if((k==="enter"||k===" ")&&(G.state==="menu"||G.state==="over"||G.state==="paused")){$("startBtn").click();return;}
+if(G.state==="playing"&&GAME.key)GAME.key(k,e);});
+addEventListener("keyup",e=>{KEYS[e.key.toLowerCase()]=false;KEYS[e.key]=false;});
+$("startBtn").addEventListener("click",()=>{sfx(660,.12,"triangle",.12,880);
+if(G.state==="paused"){G.state="playing";hideOv();}else resetGame(true);});
+$("pauseBtn").addEventListener("click",togglePause);
+$("restartBtn").addEventListener("click",()=>{sfx(440,.1,"triangle",.1,660);resetGame(true);});
+$("muteBtn").addEventListener("click",()=>{G.muted=!G.muted;$("muteBtn").textContent=G.muted?"🔇":"🔊";if(!G.muted)sfx(880,.1,"sine",.1);});
+[1,2,3].forEach(i=>$("btn"+i).addEventListener("click",()=>{if(G.state==="playing"&&GAME.btn)GAME.btn(i);}));
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.033,(now-last)/1000);last=now;
+if(G.state==="playing"){G.time+=dt;GAME.update(dt);}
+G.parts=G.parts.filter(p=>(p.t+=dt)<p.life);G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;});
+G.floats=G.floats.filter(f=>(f.t+=dt)<1.15);G.floats.forEach(f=>f.y-=44*dt);
+G.shake=Math.max(0,G.shake-dt*26);
+ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=grad(0,0,0,cv.height,[[0,"#062a3a"],[1,"#03141d"]]);ctx.fillRect(0,0,cv.width,cv.height);
+ctx.setTransform(view.s,0,0,view.s,view.ox,view.oy);
+if(G.shake>0)ctx.translate(rand(-G.shake,G.shake),rand(-G.shake,G.shake));
+ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();GAME.draw();ctx.restore();
+G.parts.forEach(p=>{ctx.globalAlpha=1-p.t/p.life;circ(p.x,p.y,p.r,p.c);});ctx.globalAlpha=1;
+G.floats.forEach(f=>{ctx.globalAlpha=1-f.t/1.15;shadowText(f.s,f.x,f.y,f.size,f.c);});ctx.globalAlpha=1;}
+function boot(){resize();resetGame(false);G.state="menu";syncHud();
+showOv("Badminton Smash","Shuttle ko smash karo! Pehle 7 point jeeto, opponent 5 pe gaya to khel khatam!"+"\n\n"+"🏸 Drag / W-S / ↑↓ se racket ghumao\n💥 Shuttle paas ho to SMASH button / Space\n🏆 Tum 7 point = jeet, opponent 5 = haar","▶ Khel Shuru Karo");requestAnimationFrame(frame);}
+</script>
+<script>
+
+const GAME={action:"💥 SMASH!",hint:"🏸 Drag = racket • SMASH/Space jab shuttle paas ho",
+init(){this.py=430;this.oy=430;this.you=0;this.opp=0;this.rally=0;this.bestRally=0;this.msg="Serve aa raha hai...";
+this.serve(1);setSub("Tum 0 — 0 Opponent • Rally 0");},
+serve(dir){this.sh={x:dir>0?330:90,y:300,vx:dir>0?-255:255,vy:-190};this.rally=0;this.cool=0;},
+point(who){if(who==="you"){this.you++;addScore(100+this.rally*8,210,300,"POINT +"+(100+this.rally*8));
+this.msg="🎉 Point tumhara!";chord([659,880]);burst(330,560,22,["#7CFC9A","#ffd166","#fff"],260);}
+else{this.opp++;this.msg="😤 Opponent ka point!";sfx(200,.3,"sawtooth",.11,100);G.shake=5;}
+this.bestRally=Math.max(this.bestRally,this.rally);
+setSub("Tum "+this.you+" — "+this.opp+" Opponent • Best rally "+this.bestRally);
+if(this.you>=7){endGame("🏸 Tum jeete "+this.you+"-"+this.opp+"!\n🏆 Smash King! Best rally: "+this.bestRally);return;}
+if(this.opp>=5){endGame("🏸 Opponent jeeta "+this.opp+"-"+this.you+"\n💪 Racket tez ghumao, smash time pe maaro!");return;}
+this.serve(who==="you"?1:-1);},
+smash(){const s=this.sh;if(s.x<210&&dist(s.x,s.y,86,this.py)<118){s.vx=560;s.vy=150;this.rally++;
+addScore(15,s.x,s.y-30,"SMASH +15");sfx(900,.16,"square",.13,240);burst(s.x,s.y,16,["#ffd166","#fff"],300);this.msg="💥 Kya SMASH maara!";}
+else sfx(320,.08,"sine",.06);},
+update(dt){const sp=520*dt;
+if(KEYS.arrowup||KEYS.w)this.py-=sp;if(KEYS.arrowdown||KEYS.s)this.py+=sp;
+this.py=clamp(this.py,250,610);
+// AI opponent
+const s=this.sh,target=s.vx>0?clamp(s.y+Math.sin(G.time*3)*14,250,610):430;
+const aiSp=300+this.you*26;this.oy+=clamp(target-this.oy,-aiSp*dt,aiSp*dt);
+this.cool=Math.max(0,this.cool-dt);
+s.vy+=520*dt;s.vx*=Math.pow(.42,dt);s.vy*=Math.pow(.86,dt);
+s.x+=s.vx*dt;s.y+=s.vy*dt;
+// net top bounce
+if(Math.abs(s.x-210)<7&&s.y>452&&s.y<486&&s.vy>0){s.vy=-Math.abs(s.vy)*.45;s.vx*=-.5;this.msg="Net pe atka!";}
+// player racket
+if(this.cool<=0&&s.vx<60&&dist(s.x,s.y,86,this.py)<54){const off=(s.y-this.py)/54;
+s.vx=330+Math.abs(off)*90;s.vy=-260+off*330;this.rally++;this.cool=.32;sfx(620,.1,"triangle",.11,900);
+burst(s.x,s.y,8,["#fff","#4cc9f0"],170);this.msg="Rally "+this.rally+" — smash ka mauka dekho!";
+setSub("Tum "+this.you+" — "+this.opp+" Opponent • Rally "+this.rally);}
+// opponent racket
+if(this.cool<=0&&s.vx>0&&dist(s.x,s.y,334,this.oy)<52){const off=(s.y-this.oy)/52;
+s.vx=-(315+this.you*16+Math.random()*60);s.vy=-250+off*320+rand(-40,40);this.rally++;this.cool=.32;sfx(520,.1,"triangle",.09,760);}
+if(s.y>642){this.point(s.x<210?"opp":"you");return;}
+if(s.x<-30){this.point("opp");return;}if(s.x>450){this.point("you");return;}
+if(s.y<96){s.y=96;s.vy=Math.abs(s.vy)*.6;}},
+move(x,y,down){if(down)this.py=clamp(y,250,610);},
+down(x,y){this.py=clamp(y,250,610);},
+key(k){if(k===" ")this.smash();},
+btn(i){if(i===1)this.smash();},
+player(x,y,color,flip){ctx.save();ctx.translate(x,y);ctx.scale(flip,1);
+ctx.strokeStyle="#26324a";ctx.lineWidth=11;ctx.lineCap="round";
+const run=Math.sin(G.time*9+x)*9;
+ctx.beginPath();ctx.moveTo(0,44);ctx.lineTo(-13+run,96);ctx.moveTo(0,44);ctx.lineTo(14-run,96);ctx.stroke();
+ctx.fillStyle=color;rr(-18,-16,36,64,13);ctx.fill();
+ctx.strokeStyle="#f2c29b";ctx.lineWidth=9;
+ctx.beginPath();ctx.moveTo(10,2);ctx.lineTo(38,-24);ctx.stroke();
+circ(0,-34,15,"#f2c29b");ctx.fillStyle="#191919";ctx.beginPath();ctx.arc(0,-40,15,Math.PI,TAU);ctx.fill();
+ctx.restore();},
+racket(x,y,flip){ctx.save();ctx.translate(x,y);ctx.rotate(flip*.5+Math.sin(G.time*5)*.06);
+ctx.strokeStyle="#8a5a2b";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,34);ctx.lineTo(0,8);ctx.stroke();
+ctx.strokeStyle="#e8f6ff";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,-26,27,36,0,0,TAU);ctx.stroke();
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.3;
+for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*10,-58);ctx.lineTo(i*10,6);ctx.stroke();
+ctx.beginPath();ctx.moveTo(-25,-26+i*13);ctx.lineTo(25,-26+i*13);ctx.stroke();}
+ctx.restore();},
+draw(){ctx.fillStyle=grad(0,0,0,H,[[0,"#0b3b5e"],[.7,"#0e6e5c"],[1,"#083d33"]]);ctx.fillRect(0,0,W,H);
+for(let i=0;i<170;i++)circ((i*49)%W,78+((i*27)%54),3,["#ffd166","#4cc9f0","#fff","#ef476f"][i%4]);
+ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(0,70,W,70);
+shadowText("🏸 BADMINTON SMASH",210,92,22,"#fff");
+// court
+ctx.fillStyle=grad(0,642,0,H,[[0,"#12a37c"],[1,"#075e46"]]);ctx.fillRect(0,642,W,98);
+ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(0,642);ctx.lineTo(W,642);ctx.stroke();
+ctx.beginPath();ctx.moveTo(52,642);ctx.lineTo(52,706);ctx.moveTo(368,642);ctx.lineTo(368,706);ctx.stroke();
+// net
+ctx.fillStyle="rgba(10,20,40,.55)";ctx.fillRect(203,462,14,180);
+ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1.2;
+for(let y=466;y<642;y+=13){ctx.beginPath();ctx.moveTo(203,y);ctx.lineTo(217,y);ctx.stroke();}
+ctx.fillStyle="#fff";ctx.fillRect(200,456,20,9);
+this.player(52,546,"#ef476f",1);this.player(368,546,"#4361ee",-1);
+this.racket(86,this.py,1);this.racket(334,this.oy,-1);
+// shuttle
+const s=this.sh,ang=Math.atan2(s.vy,s.vx);
+ctx.save();ctx.translate(s.x,s.y);ctx.rotate(ang);
+ctx.fillStyle="#fff";for(let i=-2;i<=2;i++){ctx.save();ctx.rotate(i*.24);
+ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-24,-6);ctx.lineTo(-24,6);ctx.closePath();
+ctx.fillStyle="rgba(255,255,255,.92)";ctx.fill();ctx.restore();}
+circ(3,0,7.5,"#ffd166");circ(5,-2,3,"#fff");ctx.restore();
+shadowText(this.msg,210,178,19,"#ffe9b8");
+shadowText(this.you+"  —  "+this.opp,210,214,34,"#fff");
+txt("TUM",150,244,13,"#ffb3c6");txt("OPPONENT",272,244,13,"#a9c6ff");
+}};
+
+</script>
+<script>boot();</script>
+</body></html>

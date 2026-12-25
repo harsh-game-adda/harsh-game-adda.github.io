@@ -1,0 +1,87 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title>Meme Caption Battle — Harsh Game Adda</title>
+<style>:root{--a:#ffd60a;--b:#e63946}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#070510;color:#fff;overflow:hidden}
+#stage{position:relative;width:min(100vw,560px);height:100dvh;margin:0 auto;overflow:hidden;background:radial-gradient(120% 80% at 50% -10%,var(--b) 0%,transparent 55%),radial-gradient(100% 70% at 90% 110%,var(--a) 0%,transparent 50%),linear-gradient(180deg,#17102b,#080614 70%);box-shadow:0 0 80px #000}
+#stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.6px);background-size:34px 34px;opacity:.35;pointer-events:none}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px}
+.logo{flex:1;min-width:0}.logo h1{margin:0;font-size:clamp(20px,6vw,30px);letter-spacing:.01em;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}.logo p{margin:3px 0 0;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:rgba(10,6,28,.72);border:1.5px solid rgba(255,255,255,.28);border-radius:14px;padding:4px 10px 6px;text-align:center;min-width:62px;backdrop-filter:blur(8px)}.pill small{display:block;font-size:9px;font-weight:900;letter-spacing:.16em;color:#ffd166}.pill b{font-size:20px;font-variant-numeric:tabular-nums}
+.ibtn{width:44px;height:44px;flex:0 0 44px;border-radius:13px;border:1.5px solid rgba(255,255,255,.3);background:rgba(10,6,28,.72);color:#fff;font-size:19px;cursor:pointer}.ibtn:active{transform:scale(.92)}
+#app{position:relative;z-index:2;height:calc(100dvh - 76px);padding:6px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1.5px solid rgba(255,255,255,.22);border-radius:22px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(10px)}
+.btn{border:0;border-radius:16px;padding:13px 16px;font:inherit;font-weight:900;font-size:16px;color:#23103a;background:linear-gradient(180deg,#ffe27a,#ffb703);box-shadow:0 6px 0 #b96a00,0 14px 24px rgba(0,0,0,.35);cursor:pointer}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b96a00}.btn.alt{background:linear-gradient(180deg,#fff,#dbeafe);box-shadow:0 6px 0 #7c8db5,0 14px 24px rgba(0,0,0,.3)}.btn.pink{background:linear-gradient(180deg,#ff9ecf,#ff4d9d);color:#fff;box-shadow:0 6px 0 #a4135c,0 14px 24px rgba(0,0,0,.3)}.btn:disabled{opacity:.45;filter:grayscale(.4)}
+.row{display:flex;gap:9px}.row>*{flex:1}.hint{text-align:center;font-size:13px;font-weight:700;color:#e9e4ff;opacity:.92;line-height:1.35}
+#banner{position:absolute;top:18%;left:8px;right:8px;z-index:8;text-align:center;font-size:clamp(30px,9vw,48px);font-weight:1000;color:#ffd166;text-shadow:0 3px 0 #7a2d12,0 8px 28px #000;pointer-events:none;opacity:0}
+#banner.show{animation:pop 1.15s ease forwards}@keyframes pop{0%{opacity:0;transform:scale(.6) rotate(-3deg)}20%{opacity:1;transform:scale(1.08)}35%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+#ov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,18,.62);backdrop-filter:blur(7px)}
+#ov.hide{display:none}.sheet{width:min(100%,440px);text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1.5px solid rgba(255,255,255,.3);border-radius:28px;padding:26px 22px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.sheet .big{font-size:64px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:float 2.2s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+.sheet h2{margin:10px 0 6px;font-size:34px;line-height:1.02}.sheet p{margin:0 auto 18px;max-width:340px;line-height:1.45;color:#f1edff;font-weight:650}.sheet .btn{width:100%;font-size:19px;padding:16px}
+.keys{margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#cfc7ff}
+canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+input[type=range]{width:100%;accent-color:#ffb703;height:34px}select,input[type=text]{font:inherit}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}.shake{animation:shake .35s}
+@keyframes glowPulse{50%{filter:brightness(1.45);transform:scale(1.04)}}
+</style></head><body>
+<div id="stage"><header><div class="logo"><h1>😂 Meme Caption Battle</h1><p>Caption maaro • Votes jeeto</p></div>
+<div class="pill"><small>SCORE</small><b id="score">0</b></div><div class="pill"><small>BEST</small><b id="best">0</b></div>
+<button class="ibtn" id="muteBtn" aria-label="Sound on off">🔊</button><button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button><button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></header>
+<main id="app">
+<div class="card" style="text-align:center;padding:14px"><div style="font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffd166">ROUND <span id="round">1</span>/7 • TUM <span id="you">0</span> — <span id="cpu">0</span> CPU 🤖</div>
+<div id="scene" style="font-size:clamp(52px,15vw,76px);line-height:1.15;margin:6px 0">😂</div>
+<div id="situation" style="font-size:clamp(18px,5vw,23px);font-weight:1000;line-height:1.3">—</div>
+<div class="hint" id="msg" style="margin-top:6px">Sabse funny caption chuno — janta vote karegi!</div></div>
+<div id="opts" style="display:flex;flex-direction:column;gap:9px;flex:1;justify-content:center"></div>
+<div style="height:16px;background:rgba(0,0,0,.45);border-radius:9px;overflow:hidden;display:flex"><div id="voteYou" style="height:100%;width:50%;background:linear-gradient(90deg,#06d6a0,#8bf5c0);transition:width .8s"></div><div style="flex:1;background:linear-gradient(90deg,#ff8fab,#e63946)"></div></div>
+<div class="hint">🟢 Tumhare votes &nbsp;|&nbsp; 🔴 CPU ke votes</div></main><div id="banner"></div>
+<div id="ov"><div class="sheet"><div class="big">😂</div><h2 id="ovTitle">Meme Caption Battle</h2><p id="ovText">Har round ek funny situation milegi. Sabse mast caption chuno, janta vote karegi — 7 rounds mein CPU ko harao!</p>
+<button class="btn" id="startBtn">▶ Shuru Karo Babu!</button><div class="keys">TOUCH • KEYBOARD • P = PAUSE • M = MUTE • R = RESTART</div></div></div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G={score:0,started:false,paused:false,muted:false,best:+(localStorage.getItem('b10-'+location.pathname.split('/').pop())||0)};
+$('#best').textContent=G.best;
+function addScore(n){G.score=Math.max(0,G.score+n);$('#score').textContent=G.score;if(G.score>G.best){G.best=G.score;$('#best').textContent=G.best;localStorage.setItem('b10-'+location.pathname.split('/').pop(),G.best)}}
+function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
+let AC=null;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+const Snd={tone(f=440,d=.18,type='sine',v=.16,slide=0,when=0){if(G.muted)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}},
+noise(d=.15,v=.12,fq=1200,when=0){if(G.muted)return;try{const c=ac(),len=c.sampleRate*d,buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;const g=c.createGain();g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+when)}catch(e){}},
+ok(){this.tone(660,.12,'triangle',.16);this.tone(880,.18,'triangle',.16,0,.09)},bad(){this.tone(180,.25,'sawtooth',.12,-70)},pop(){this.tone(520,.09,'sine',.18,420)},coin(){this.tone(990,.1,'square',.1);this.tone(1320,.22,'square',.1,0,.08)}};
+function startGame(){if(G.started&&!G.paused)return;ac();const first=!G.started;G.started=true;G.paused=false;$('#ov').classList.add('hide');$('#pauseBtn').textContent='⏸';if(first&&window.onStart)onStart();else if(window.onResume)onResume()}
+function togglePause(force){if(!G.started){startGame();return}G.paused=force!==undefined?force:!G.paused;$('#pauseBtn').textContent=G.paused?'▶':'⏸';if(G.paused){$('#ovTitle').textContent='Pause ⏸';$('#ovText').textContent='Saans lo babu, game yahi rukha hai. Resume dabao aur wapas dhamaka!';$('#startBtn').textContent='▶ Resume Karo';$('#ov').classList.remove('hide')}else{$('#ov').classList.add('hide');if(window.onResume)onResume()}}
+$('#startBtn').onclick=startGame;$('#pauseBtn').onclick=()=>togglePause();
+$('#restartBtn').onclick=()=>location.reload();
+$('#muteBtn').onclick=()=>{G.muted=!G.muted;$('#muteBtn').textContent=G.muted?'🔇':'🔊';if(!G.muted)Snd.pop()};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m')$('#muteBtn').click();else if(k==='r')location.reload();else if(k==='p'||k==='escape')togglePause();else if(!G.started&&(k===' '||k==='enter')){e.preventDefault();startGame()}});
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+
+const MEMES=[
+['😱📚🌙','Exam kal hai, syllabus abhi khula hai…',['"Kal se pakka padhunga" — kal kabhi aaya hi nahi 😂','Bhagwan bharose, 33 number chahiye bas 🙏','Raat bhar jaagunga… *5 minute mein so gaya* 😴']],
+['🍕👀💸','Dost ne pizza order kiya, bill aane wala hai…',['Main to bas ek slice khaya tha bhai 🍕','Wallet ghar bhool gaya, kasam se 😇','UPI down hai aaj, kal pakka 📱']],
+['📱🔋😨','Phone 1% battery, charger kahin nahi…',['Ye 1% meri zindagi se zyada lamba chalega 🔋','Brightness zero, saans rok lo sab 😤','Charger wale dost ko abhi call karo! 📞']],
+['🏏🔥😱','Last ball, 6 run chahiye, tum batting par…',['Hero banunga ya zero, beech ka kuch nahi 🏏','Aankh band karke ghuma do bat! 💥','Mummy ne bola tha padh le… 📚']],
+['🌧️🚶☔','Baarish mein bina chhatri nikal pade…',['Natural shower, shampoo bhi free 🌧️','Bhaago! Chai ki tapri tak race hai ☕','Kapde dhul gaye, main bhi dhul gaya 😂']],
+['😴⏰🏃','Alarm snooze kiya, ab late ho gaye…',['5 minute ki neend = 1 ghanta late ⏰','Auto wale bhaiya, udaa do! 🛺','Aaj bhi "traffic tha" bolna padega 🚗']],
+['🎮👑🔥','Game mein last zone, sirf tum bache ho…',['Chicken dinner mera hai! 🍗','Haath kaanp rahe hain par aim pakka 🎯','Mummy, khana baad mein, match chal raha hai! 😤']],
+['🍔😋💪','Diet shuru ki thi, saamne burger aa gaya…',['Kal se diet, aaj burger ka din hai 🍔','Ek burger se kuch nahi hota… roz yahi bolta hoon 😂','Gym kal jaunga, pakka wala pakka 💪']]];
+let round=1,you=0,cpu=0,cur=null,locked=false;
+function newRound(){if(round>7){banner(you>cpu?'TUM JEETE! 🏆😂':you<cpu?'CPU JEETA! 🤖':'DRAW! 🤝');$('#msg').textContent=`Final: Tum ${you} — CPU ${cpu}. Restart karke badla lo!`;Snd.coin();return}
+ locked=false;cur=pick(MEMES);$('#round').textContent=round;$('#scene').textContent=cur[0];$('#situation').textContent=cur[1];
+ $('#msg').textContent='Sabse funny caption chuno — janta vote karegi! 🗳️';$('#voteYou').style.width='50%';
+ const o=$('#opts');o.innerHTML='';shuffle(cur[2].map((t,i)=>({t,i}))).forEach(({t,i})=>{const b=document.createElement('button');
+  b.className='btn alt';b.style.cssText='text-align:left;font-size:15px;line-height:1.35;padding:15px';b.textContent=t;b.onclick=()=>vote(i,b);o.appendChild(b)})}
+function vote(i,b){if(locked||!G.started||G.paused)return;locked=true;
+ // funnier captions (earlier in list) tend to get more votes, with randomness
+ const base=[62,50,38][i]+ri(-14,14),mine=Math.max(8,Math.min(92,base));
+ $('#voteYou').style.width=mine+'%';Snd.noise(.5,.06,900);
+ setTimeout(()=>{const win=mine>=50;if(win){you++;addScore(mine);banner('JANTA TUMHARE SAATH! 🎉');Snd.ok();b.style.background='linear-gradient(180deg,#8bf5c0,#06d6a0)'}
+  else{cpu++;addScore(10);banner('CPU JEET GAYA ROUND 🤖');Snd.bad();b.classList.add('shake')}
+  $('#you').textContent=you;$('#cpu').textContent=cpu;$('#msg').innerHTML=`Votes: Tum <b>${mine}%</b> — CPU <b>${100-mine}%</b>. ${win?'Kya caption maara hai! 😂':'Agla round tumhara hoga!'}`;
+  round++;setTimeout(newRound,1900)},850)}
+addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=3&&$('#opts').children[n-1])$('#opts').children[n-1].click()});
+window.onStart=newRound;
+</script></body></html>

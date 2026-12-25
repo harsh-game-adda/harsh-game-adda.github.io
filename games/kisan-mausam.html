@@ -1,0 +1,220 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kisan Mausam — Harsh Game Adda</title>
+<style>:root{--bg1:#365314;--bg2:#1a2e05;--accent:#bef264;--glow:#84cc1655}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#2b1a08;
+background:radial-gradient(900px 500px at 50% -10%,var(--glow),transparent 60%),repeating-linear-gradient(45deg,#00000014 0 12px,transparent 12px 24px),linear-gradient(160deg,var(--bg1),var(--bg2))}
+#app{max-width:640px;margin:0 auto;padding:10px 10px 26px}
+header{text-align:center;color:#fff8e7;padding:4px 0 2px}
+.kicker{letter-spacing:.34em;font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase}
+h1{margin:2px 0 0;font-size:clamp(27px,7.5vw,40px);line-height:1.05;text-shadow:0 3px 0 #0007,0 8px 22px #0008}
+.tag{margin:4px 0 8px;color:#ffe9bd;font-size:13.5px;font-style:italic}
+#hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chip{background:linear-gradient(#fffdf4,#ffe9bd);border:2px solid #0003;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #0006;min-width:74px;text-align:center}
+.chip b{color:#8b1e1e}
+#barwrap{height:15px;background:#0009;border:2px solid var(--accent);border-radius:999px;overflow:hidden;position:relative;margin:2px 2px 9px}
+#barfill{height:100%;width:100%;background:linear-gradient(90deg,var(--accent),#ffd94d,#37c978);transition:width .25s}
+#barwrap span{position:absolute;inset:0;text-align:center;font-size:10.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;line-height:13px;letter-spacing:.08em}
+#board{position:relative;background:linear-gradient(180deg,#fffaf0,#ffedc9);border:3px solid #0004;outline:2px solid var(--accent);border-radius:20px;padding:12px;box-shadow:0 16px 36px #000a,inset 0 1px 0 #fff;min-height:330px;overflow:hidden}
+#board:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 50% 0,#fff9,transparent 65%);pointer-events:none}
+#controls{display:flex;gap:8px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
+.btn{font:inherit;font-weight:900;cursor:pointer;border:2px solid #0005;border-radius:14px;padding:11px 16px;background:linear-gradient(#ffe9a8,#f5b93f);color:#3a2200;box-shadow:0 4px 0 #0007;transition:transform .08s,filter .15s;font-size:15px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0007}
+.btn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed}
+.btn.big{font-size:18px;padding:13px 26px;border-radius:16px;background:linear-gradient(#7ee2a0,#1e9e57);color:#fff;text-shadow:0 1px 2px #0007}
+.btn.alt{background:linear-gradient(#fff,#e8dcc2)}
+.btn.red{background:linear-gradient(#ff9a8a,#d93a2b);color:#fff}
+#upgrades{display:flex;gap:7px;margin-top:10px}
+.upg{flex:1;font:inherit;cursor:pointer;text-align:center;background:linear-gradient(#3a2a18,#241708);color:#ffe9bd;border:2px solid var(--accent);border-radius:14px;padding:8px 4px;box-shadow:0 4px 0 #0008}
+.upg .ic{font-size:21px;display:block}.upg b{font-size:11.5px;display:block;line-height:1.15}.upg small{font-size:10.5px;color:#ffd94d;font-weight:800}
+.upg:disabled{opacity:.45;cursor:not-allowed}.upg.maxed{border-color:#37c978}
+#toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-8px);background:#1d1206ee;color:#ffe9bd;font-weight:900;padding:10px 18px;border-radius:999px;border:2px solid var(--accent);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;font-size:15px;box-shadow:0 10px 26px #000a}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.float{position:absolute;font-weight:900;color:#1e7a3c;text-shadow:0 1px 0 #fff;pointer-events:none;animation:rise 1s ease-out forwards;z-index:5;font-size:19px}
+@keyframes rise{to{transform:translateY(-52px);opacity:0}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+#overlay{position:fixed;inset:0;background:#120a04cc;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#overlay.hide{display:none}
+.card{background:linear-gradient(180deg,#fffaf0,#ffe9bd);border:3px solid var(--accent);border-radius:22px;max-width:460px;width:100%;text-align:center;padding:22px 18px;box-shadow:0 24px 60px #000c}
+.card .bigemo{font-size:58px;line-height:1;filter:drop-shadow(0 6px 8px #0006)}
+.card h2{margin:6px 0 4px;font-size:27px}.card p{margin:6px 0;color:#5a3d16;font-size:14.5px;line-height:1.45}
+.card .how{background:#fff8;border:2px dashed #c9a45c;border-radius:14px;padding:9px 12px;text-align:left;font-size:13.5px;line-height:1.55;margin:10px 0}
+.keys{font-size:11.5px;color:#7a5a30;margin-top:9px}
+.cust{display:flex;align-items:center;gap:10px;background:#fffdf6;border:2px solid #e3c98f;border-radius:16px;padding:9px 11px;margin-bottom:10px;box-shadow:0 3px 0 #0002;position:relative}
+.cust .face{font-size:40px;line-height:1}.cust .who{flex:1;min-width:0}.cust .who b{display:block;font-size:15.5px}.cust .who small{color:#7a5a30;font-size:12.5px}
+.pat{height:9px;background:#0002;border-radius:99px;overflow:hidden;margin-top:5px}.pat i{display:block;height:100%;background:linear-gradient(90deg,#37c978,#ffd94d);border-radius:99px}
+.pat.low i{background:linear-gradient(90deg,#d93a2b,#f58a3f)}
+.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.tile{font:inherit;cursor:pointer;background:linear-gradient(#fff,#ffeecb);border:2.5px solid #d9b96a;border-radius:15px;padding:9px 4px;text-align:center;font-weight:800;font-size:13px;box-shadow:0 3px 0 #0004;transition:transform .08s,border-color .15s;color:#2b1a08}
+.tile:active{transform:scale(.95)}.tile .e{font-size:30px;display:block;line-height:1.15}.tile small{display:block;color:#7a5a30;font-weight:700;font-size:11px}
+.tile.sel{border-color:#1e9e57;background:linear-gradient(#eafff1,#c9f5d8);box-shadow:0 3px 0 #1e9e57}
+.tile.bad{border-color:#d93a2b;background:#ffe3de}.tile:disabled{opacity:.5}
+.sect{font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a5a1d;margin:10px 2px 6px}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:52px;align-items:center;background:#0000000d;border:2px dashed #c9a45c;border-radius:14px;padding:7px}
+.slot{font-size:30px;background:#fff;border:2px solid #e3c98f;border-radius:12px;width:50px;height:50px;display:flex;align-items:center;justify-content:center}
+.slot.empty{opacity:.35;font-size:18px}
+@media(max-width:420px){.g4{grid-template-columns:1fr 1fr}.tile .e{font-size:26px}#board{min-height:300px;padding:10px}}
+
+#forecast{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-radius:16px;padding:11px;text-align:center;box-shadow:0 8px 20px #0005;margin-bottom:10px}
+#forecast .big{font-size:40px;line-height:1.1}#forecast b{font-size:17px}
+#field{text-align:center;font-size:56px;line-height:1.25;background:linear-gradient(#fef9c3,#fde68a);border:2.5px solid #a16207;border-radius:16px;padding:8px;margin-bottom:8px}
+.meter{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;margin:5px 2px}
+.meter .track{flex:1;height:14px;background:#0002;border-radius:99px;overflow:hidden;border:1.5px solid #0003}
+.meter .track i{display:block;height:100%;border-radius:99px;transition:width .4s}
+#log{text-align:center;font-weight:800;min-height:44px;color:#5a3d16;font-size:14.5px;padding:4px}
+</style></head>
+<body><div id="app">
+<header><div class="kicker">Harsh Game Adda</div><h1>🌾 Kisan Mausam</h1><p class="tag">Mausam padho, fasal ugao, season jeeto!</p></header>
+<div id="hud"><span class="chip">⭐ <b id="hScore">0</b></span><span class="chip">🪙 <b id="hCoins">0</b></span>
+<span class="chip" id="hLives">❤️❤️❤️</span><span class="chip">⏱ <b id="hTime">0s</b></span><span class="chip">📅 Din <b id="hLevel">1</b></span></div>
+<div id="barwrap"><div id="barfill"></div><span id="barlabel"></span></div>
+<div id="board">
+<div id="forecast"></div><div id="field"></div><div id="meters"></div>
+<div id="log"></div><div class="sect">🤔 Aaj ka faisla chuno</div>
+<div class="grid g3" id="actions"></div></div>
+<div id="upgrades"></div>
+<div id="controls"><button class="btn alt" id="pauseBtn">⏸ Pause</button><button class="btn alt" id="restartBtn">🔄 Restart</button><button class="btn alt" id="muteBtn">🔊 Sound On</button></div>
+</div>
+<div id="toast"></div>
+<div id="overlay"><div class="card" id="ovcard"></div></div>
+<script>
+const TITLE="Kisan Mausam",EMOJI="\ud83c\udf3e",TAGLINE="Mausam padho, fasal ugao, season jeeto!",HOWTO="\ud83d\udcc5 Season ke <b>12 din</b> hain. Roz mausam ka andaza (forecast) milega.<br>\ud83c\udf31 Fasal chuno: Gehun santulit, Sarso tez, Tamatar mehenga par nazuk.<br>\ud83d\udca7 Roz ek faisla: Sinchai (tank ka paani), Khaad (\u20b925), ya Aaram. Baarish tank bharti hai, sookha fasal sukhaata hai!<br>\ud83c\udf3e Fasal 80%+ pak jaye toh <b>Katai</b> karke becho. Din 12 ke baad bachi fasal aadhe daam par bikegi.<br>\u2328\ufe0f 1\u20135 = faisla chuno";
+const TIMEUNIT=" din";
+const BESTKEY="best-kisan-mausam.html",TOTALTIME=12,STARTCOINS=100;
+const BARLABEL=()=>`🌦️ SEASON — Din ${day}/12`;
+
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let S={mode:'menu',score:0,coins:0,lives:3,time:0,level:1,muted:false,best:+(localStorage.getItem(BESTKEY)||0)};
+let AC=null;
+function sfx(f,d=.12,type='sine',v=.16,slide=0){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);
+g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sGood=()=>{sfx(660,.1,'sine',.15);setTimeout(()=>sfx(990,.14,'sine',.15),70)};
+const sBad=()=>sfx(180,.22,'sawtooth',.1,-90);
+const sCoin=()=>{sfx(1240,.07,'square',.07);setTimeout(()=>sfx(1660,.12,'square',.07),55)};
+const sTap=()=>sfx(520,.05,'triangle',.09);
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1700)}
+function floatTxt(txt,x,y,color){const d=document.createElement('div');d.className='float';d.textContent=txt;if(color)d.style.color=color;
+const b=$('board');d.style.left=(x!=null?x:b.clientWidth/2-20)+'px';d.style.top=(y!=null?y:70)+'px';b.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function setHUD(){$('hScore').textContent=S.score;$('hCoins').textContent=S.coins;$('hLives').textContent='❤️'.repeat(Math.max(0,S.lives))||'—';
+$('hTime').textContent=Math.max(0,Math.ceil(S.time))+TIMEUNIT;$('hLevel').textContent=S.level;
+const pct=TOTALTIME?clamp(S.time/TOTALTIME*100,0,100):100;$('barfill').style.width=pct+'%';
+$('barlabel').textContent=BARLABEL();renderUpgrades()}
+let UPGS=[];
+function renderUpgrades(){const w=$('upgrades');if(!UPGS.length){w.style.display='none';return}w.style.display='flex';
+w.innerHTML=UPGS.map((u,i)=>{const maxed=u.lvl>=u.max,cost=maxed?0:u.cost(u.lvl);
+return `<button class="upg ${maxed?'maxed':''}" data-upg="${i}" ${maxed||S.coins<cost||S.mode!=='play'?'disabled':''}><span class="ic">${u.icon}</span><b>${u.name} ${u.lvl?'Lv'+u.lvl:''}</b><small>${maxed?'MAX ✓':'🪙 '+cost}</small></button>`}).join('');
+w.querySelectorAll('[data-upg]').forEach(b=>b.onclick=()=>buyUpg(+b.dataset.upg))}
+function buyUpg(i){const u=UPGS[i],cost=u.cost(u.lvl);if(S.mode!=='play'||u.lvl>=u.max||S.coins<cost)return;
+S.coins-=cost;u.lvl++;u.apply(u.lvl);sCoin();toast(u.icon+' '+u.name+' upgrade! '+u.desc);setHUD()}
+function showOverlay(html){$('ovcard').innerHTML=html;$('overlay').classList.remove('hide')}
+function hideOverlay(){$('overlay').classList.add('hide')}
+function menuHTML(){return `<div class="bigemo">${EMOJI}</div><h2>${TITLE}</h2><p>${TAGLINE}</p><div class="how">${HOWTO}</div>
+${S.best?`<p>🏆 Best Score: <b>${S.best}</b></p>`:''}<button class="btn big" id="ovStart">▶️ Shuru Karo!</button>
+<div class="keys">⌨️ Enter = Start · P = Pause · M = Mute · R = Restart</div>`}
+function startGame(){S.score=0;S.coins=STARTCOINS;S.lives=3;S.level=1;S.time=TOTALTIME;S.mode='play';
+UPGS.forEach(u=>u.lvl=0);hideOverlay();gameInit();setHUD();sGood();toast('🎬 Chalo, shuru!')}
+function pauseGame(){if(S.mode==='play'){S.mode='pause';showOverlay(`<div class="bigemo">⏸️</div><h2>Ruko Zara!</h2><p>Chai break ☕ Score: <b>${S.score}</b></p>
+<button class="btn big" id="ovResume">▶️ Wapas Khelo</button><div class="keys">P dabao resume ke liye</div>`);
+$('ovResume').onclick=resumeGame}else if(S.mode==='pause')resumeGame()}
+function resumeGame(){if(S.mode!=='pause')return;S.mode='play';hideOverlay();setHUD()}
+function endGame(title,msg){if(S.mode==='over')return;S.mode='over';const isBest=S.score>S.best;
+if(isBest){S.best=S.score;localStorage.setItem(BESTKEY,S.best)}
+showOverlay(`<div class="bigemo">${EMOJI}</div><h2>${title}</h2><p>${msg}</p>
+<p style="font-size:19px">⭐ Score <b>${S.score}</b> · 🪙 <b>${S.coins}</b>${isBest?'<br>🏆 Naya Best Score!':`<br>🏆 Best: ${S.best}`}</p>
+<button class="btn big" id="ovAgain">🔄 Phir Khelo</button><div class="keys">Enter / R = dobara shuru</div>`);
+$('ovAgain').onclick=startGame;sfx(392,.2,'triangle',.14);setTimeout(()=>sfx(523,.2,'triangle',.14),150);setTimeout(()=>sfx(659,.3,'triangle',.14),300)}
+function loseLife(why){S.lives--;sBad();const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+if(why)toast(why);setHUD();if(S.lives<=0)endGame('💔 Khel Khatam!',why||'Teen galtiyaan ho gayi, aaj ka din band!')}
+function addScore(n,coins){S.score+=n;if(coins)S.coins+=coins;setHUD()}
+let lastT=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+if(S.mode==='play'){if(TOTALTIME>0){S.time-=dt;if(S.time<=0){S.time=0;setHUD();timeUp()}}
+if(S.mode==='play'&&window.gameTick)gameTick(dt);if(S.mode==='play')setHUDLite()}
+requestAnimationFrame(loop)}
+let hudTick=0;function setHUDLite(){if(++hudTick%6)return;$('hTime').textContent=Math.max(0,Math.ceil(S.time))+TIMEUNIT;
+if(TOTALTIME)$('barfill').style.width=clamp(S.time/TOTALTIME*100,0,100)+'%'}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+if(k==='m'){toggleMute();return}
+if(k==='p'||k==='escape'){pauseGame();return}
+if(k==='r'&&(S.mode==='play'||S.mode==='over'||S.mode==='pause')){startGame();return}
+if(k==='enter'&&S.mode!=='play'&&S.mode!=='pause'){startGame();return}
+if(S.mode==='play'&&window.gameKey)gameKey(e)});
+function toggleMute(){S.muted=!S.muted;$('muteBtn').textContent=S.muted?'🔇 Sound Off':'🔊 Sound On';if(!S.muted)sTap()}
+window.addEventListener('DOMContentLoaded',()=>{showOverlay(menuHTML());
+const sb=$('ovStart');if(sb)sb.onclick=startGame;
+$('pauseBtn').onclick=()=>{sTap();pauseGame()};
+$('restartBtn').onclick=()=>{sTap();startGame()};
+$('muteBtn').onclick=toggleMute;
+if(window.gameSetup)gameSetup();setHUD();requestAnimationFrame(loop)});
+
+
+const CROPS=[{n:'Gehun',e:'🌾',grow:17,price:240,tough:1},{n:'Sarso',e:'🌼',grow:24,price:160,tough:1.2},{n:'Tamatar',e:'🍅',grow:13,price:360,tough:.6}];
+let day=1,tank=50,tankMax=100,crop=null,fc=null,logMsg='',borewell=0,beejMul=1,earned=0;
+function forecast(){const r=Math.random();
+fc=r<.35?{e:'🌧️',t:'Baarish ke aasaar',rain:75}:r<.6?{e:'⛅',t:'Badal chhaye rahenge',rain:40}:r<.85?{e:'☀️',t:'Tez dhoop padegi',rain:12}:{e:'⛈️',t:'Toofani baarish ki chetaavni!',rain:92}}
+function stageEmoji(){if(!crop)return'🟫 🟫 🟫';const g=crop.growth;
+const e=g<25?'🌱':g<55?'🌿':g<80?'🪴':crop.e;return e+' '+e+' '+e}
+function draw(){$('forecast').innerHTML=`<div class="big">${fc.e}</div><b>Din ${day} ka mausam: ${fc.t}</b><br><small>Baarish ka chance ${fc.rain}% · Tank mein paani ${Math.round(tank)}/${tankMax}</small>`;
+$('field').innerHTML=stageEmoji()+`<div style="font-size:14px;font-weight:900">${crop?crop.n+' ki fasal':'Khet khaali hai — beej boyo!'}</div>`;
+$('meters').innerHTML=crop?`
+<div class="meter">🌾 Pakna <div class="track"><i style="width:${clamp(crop.growth,0,100)}%;background:linear-gradient(90deg,#84cc16,#eab308)"></i></div>${Math.round(crop.growth)}%</div>
+<div class="meter">💚 Sehat <div class="track"><i style="width:${clamp(crop.health,0,100)}%;background:linear-gradient(90deg,#37c978,#a3e635)"></i></div>${Math.round(crop.health)}%</div>
+<div class="meter">💧 Tank <div class="track"><i style="width:${tank/tankMax*100}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></i></div>${Math.round(tank)}</div>`
+:`<div class="meter">💧 Tank <div class="track"><i style="width:${tank/tankMax*100}%;background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></i></div>${Math.round(tank)}/${tankMax}</div>`;
+$('log').textContent=logMsg;
+let acts=[];
+if(!crop)acts=CROPS.map((c,i)=>({e:c.e,n:c.n+' Boyo',s:'bikri ~₹'+c.price,fn:()=>sow(i)}));
+else{acts=[{e:'💧',n:'Sinchai Karo',s:'tank -30 paani',dis:tank<30,fn:irrigate},
+{e:'🧪',n:'Khaad Daalo',s:'₹25 · tez badhegi',dis:S.coins<25,fn:fertilize},
+{e:'🌾',n:'Katai Karo',s:crop.growth>=80?'pak gayi, becho!':'abhi kachchi hai',dis:crop.growth<55,fn:harvest}]}
+acts.push({e:'😴',n:'Aaram Karo',s:'din beet jayega',fn:()=>endDay('😴 Aaj aaram kiya.')});
+$('actions').innerHTML=acts.map((a,i)=>`<button class="tile" data-a="${i}" ${a.dis?'disabled':''}><span class="e">${a.e}</span>${a.n}<small>${a.s} · ${i+1}</small></button>`).join('');
+$('actions').querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{if(S.mode==='play')acts[+el.dataset.a].fn()});
+window._acts=acts;S.level=Math.min(day,12);S.time=13-day;setHUD()}
+function sow(i){const c=CROPS[i];crop={...c,growth:5,health:100};sGood();
+endDay(c.e+' '+c.n+' bo diya! Ab mausam saath de…')}
+function irrigate(){tank-=30;crop.growth+=11*beejMul;crop.health=clamp(crop.health+12,0,100);sfx(500,.15,'sine',.12,300);
+endDay('💧 Sinchai ho gayi, fasal hari-bhari!')}
+function fertilize(){S.coins-=25;crop.growth+=16*beejMul;crop.health=clamp(crop.health-3,0,100);sTap();
+endDay('🧪 Khaad pad gayi, fasal uchhal gayi!')}
+function harvest(){const amt=Math.round(crop.price*(crop.growth/100)*(crop.health/100));
+earned+=amt;addScore(amt,amt);sCoin();floatTxt('🌾 +₹'+amt);
+const msg='🌾 Katai ho gayi! '+crop.n+' ₹'+amt+' mein biki!';crop=null;endDay(msg)}
+function endDay(msg){let weather='';
+const rained=Math.random()*100<fc.rain;
+if(rained){const heavy=fc.rain>85&&Math.random()<.6;
+tank=clamp(tank+(heavy?55:38),0,tankMax);
+if(crop){crop.growth+=9*beejMul;crop.health=clamp(crop.health+(heavy?-14*crop.tough===0?0:-14:6),0,100)}
+weather=heavy?' ⛈️ Toofani baarish! Tank bhara par fasal ko nuksaan.':' 🌧️ Baarish hui! Tank bhar gaya, fasal khili.';sfx(300,.3,'sine',.08,-120)}
+else{if(crop){crop.growth+=6*beejMul;crop.health=clamp(crop.health-11/crop.tough,0,100)}
+weather=' ☀️ Sookha din raha, fasal pyaasi hai.'}
+if(borewell)tank=clamp(tank+borewell,0,tankMax);
+if(crop){crop.growth=clamp(crop.growth,0,110);
+if(crop.health<=0){weather+=' 💀 Fasal sookh gayi!';crop=null;sBad()}}
+logMsg=msg+weather;day++;
+if(day>12){let extra='';
+if(crop){const amt=Math.round(crop.price*(crop.growth/100)*(crop.health/100)/2);
+earned+=amt;addScore(amt,amt);extra=' Bachi fasal aadhe daam ₹'+amt+' mein biki.';crop=null}
+draw();endGame('🏆 Season Khatam!','Kul kamai ₹'+earned+'.'+extra+' '+(earned>=420?'Gaon ke sabse samajhdaar kisan! 👑':earned>=240?'Munafa badhiya raha, Seth ji!':'Agla season mausam padh ke khelna!'));return}
+forecast();draw()}
+function gameInit(){day=1;tank=50;tankMax=100;crop=null;borewell=0;beejMul=1;earned=0;
+logMsg='🌅 Naya season! Pehle fasal chuno, mausam dekho.';forecast();draw()}
+function gameTick(dt){S.time=13-day}
+function timeUp(){}
+function gameKey(e){const i=+e.key-1;if(window._acts&&window._acts[i]&&S.mode==='play')window._acts[i].fn()}
+function gameSetup(){day=1;forecast();logMsg='🌅 Season shuru karne ke liye Start dabao!';draw();
+UPGS=[{icon:'🛢️',name:'Bada Tank',max:2,cost:l=>45+l*35,desc:'Tank bada ho gaya!',lvl:0,apply:()=>{tankMax+=60;tank+=40;draw()}},
+{icon:'⛲',name:'Borewell',max:2,cost:l=>60+l*40,desc:'Roz tank bharega!',lvl:0,apply:()=>{borewell+=14}},
+{icon:'🌱',name:'Premium Beej',max:2,cost:l=>55+l*40,desc:'Fasal tez badhegi!',lvl:0,apply:()=>{beejMul+=.25}}]}
+
+</script></body></html>

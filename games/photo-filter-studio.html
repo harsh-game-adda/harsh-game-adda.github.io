@@ -1,0 +1,98 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title>Photo Filter Studio — Harsh Game Adda</title>
+<style>:root{--a:#ff9a8b;--b:#7209b7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#070510;color:#fff;overflow:hidden}
+#stage{position:relative;width:min(100vw,560px);height:100dvh;margin:0 auto;overflow:hidden;background:radial-gradient(120% 80% at 50% -10%,var(--b) 0%,transparent 55%),radial-gradient(100% 70% at 90% 110%,var(--a) 0%,transparent 50%),linear-gradient(180deg,#17102b,#080614 70%);box-shadow:0 0 80px #000}
+#stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.6px);background-size:34px 34px;opacity:.35;pointer-events:none}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:7px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px}
+.logo{flex:1;min-width:0}.logo h1{margin:0;font-size:clamp(20px,6vw,30px);letter-spacing:.01em;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}.logo p{margin:3px 0 0;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:rgba(10,6,28,.72);border:1.5px solid rgba(255,255,255,.28);border-radius:14px;padding:4px 10px 6px;text-align:center;min-width:62px;backdrop-filter:blur(8px)}.pill small{display:block;font-size:9px;font-weight:900;letter-spacing:.16em;color:#ffd166}.pill b{font-size:20px;font-variant-numeric:tabular-nums}
+.ibtn{width:44px;height:44px;flex:0 0 44px;border-radius:13px;border:1.5px solid rgba(255,255,255,.3);background:rgba(10,6,28,.72);color:#fff;font-size:19px;cursor:pointer}.ibtn:active{transform:scale(.92)}
+#app{position:relative;z-index:2;height:calc(100dvh - 76px);padding:6px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1.5px solid rgba(255,255,255,.22);border-radius:22px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(10px)}
+.btn{border:0;border-radius:16px;padding:13px 16px;font:inherit;font-weight:900;font-size:16px;color:#23103a;background:linear-gradient(180deg,#ffe27a,#ffb703);box-shadow:0 6px 0 #b96a00,0 14px 24px rgba(0,0,0,.35);cursor:pointer}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b96a00}.btn.alt{background:linear-gradient(180deg,#fff,#dbeafe);box-shadow:0 6px 0 #7c8db5,0 14px 24px rgba(0,0,0,.3)}.btn.pink{background:linear-gradient(180deg,#ff9ecf,#ff4d9d);color:#fff;box-shadow:0 6px 0 #a4135c,0 14px 24px rgba(0,0,0,.3)}.btn:disabled{opacity:.45;filter:grayscale(.4)}
+.row{display:flex;gap:9px}.row>*{flex:1}.hint{text-align:center;font-size:13px;font-weight:700;color:#e9e4ff;opacity:.92;line-height:1.35}
+#banner{position:absolute;top:18%;left:8px;right:8px;z-index:8;text-align:center;font-size:clamp(30px,9vw,48px);font-weight:1000;color:#ffd166;text-shadow:0 3px 0 #7a2d12,0 8px 28px #000;pointer-events:none;opacity:0}
+#banner.show{animation:pop 1.15s ease forwards}@keyframes pop{0%{opacity:0;transform:scale(.6) rotate(-3deg)}20%{opacity:1;transform:scale(1.08)}35%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+#ov{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,18,.62);backdrop-filter:blur(7px)}
+#ov.hide{display:none}.sheet{width:min(100%,440px);text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1.5px solid rgba(255,255,255,.3);border-radius:28px;padding:26px 22px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.sheet .big{font-size:64px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:float 2.2s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+.sheet h2{margin:10px 0 6px;font-size:34px;line-height:1.02}.sheet p{margin:0 auto 18px;max-width:340px;line-height:1.45;color:#f1edff;font-weight:650}.sheet .btn{width:100%;font-size:19px;padding:16px}
+.keys{margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#cfc7ff}
+canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+input[type=range]{width:100%;accent-color:#ffb703;height:34px}select,input[type=text]{font:inherit}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}.shake{animation:shake .35s}
+@keyframes glowPulse{50%{filter:brightness(1.45);transform:scale(1.04)}}
+</style></head><body>
+<div id="stage"><header><div class="logo"><h1>📸 Photo Filter Studio</h1><p>Filter lagao • Photo kheecho</p></div>
+<div class="pill"><small>SCORE</small><b id="score">0</b></div><div class="pill"><small>BEST</small><b id="best">0</b></div>
+<button class="ibtn" id="muteBtn" aria-label="Sound on off">🔊</button><button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button><button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></header>
+<main id="app">
+<div class="card" style="padding:8px;flex:1;min-height:0;position:relative"><canvas id="cv" style="width:100%;height:100%;border-radius:16px;display:block;background:#1a1033"></canvas>
+<video id="vid" playsinline muted style="display:none"></video>
+<div id="filterName" style="position:absolute;top:16px;left:16px;background:rgba(0,0,0,.55);padding:5px 12px;border-radius:20px;font-weight:900;font-size:13px">🌈 Normal</div></div>
+<div id="filters" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px"></div>
+<div class="card" style="padding:10px 14px"><div class="row" style="align-items:center"><span style="flex:0 0 auto;font-weight:900">☀️ Roshni</span><input id="bright" type="range" min="50" max="160" value="100"><span style="flex:0 0 auto;font-weight:900">🎨 Rang</span><input id="sat" type="range" min="0" max="220" value="100"></div>
+<div class="hint" id="msg">Filter lagao, photo kheecho! Challenge: bola gaya filter 10s mein lagao = points 📸</div>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="camBtn">📷 Camera On</button><button class="btn pink" id="chalBtn">🏆 Challenge</button><button class="btn" id="snapBtn">⬇ Photo Save</button></div></div></main><div id="banner"></div>
+<div id="ov"><div class="sheet"><div class="big">📸</div><h2 id="ovTitle">Photo Filter Studio</h2><p id="ovText">8 mast filters, roshni-rang sliders aur filter challenge! Camera optional hai — bina camera Sheru Bhai ki photo milegi.</p>
+<button class="btn" id="startBtn">▶ Shuru Karo Babu!</button><div class="keys">TOUCH • KEYBOARD • P = PAUSE • M = MUTE • R = RESTART</div></div></div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G={score:0,started:false,paused:false,muted:false,best:+(localStorage.getItem('b10-'+location.pathname.split('/').pop())||0)};
+$('#best').textContent=G.best;
+function addScore(n){G.score=Math.max(0,G.score+n);$('#score').textContent=G.score;if(G.score>G.best){G.best=G.score;$('#best').textContent=G.best;localStorage.setItem('b10-'+location.pathname.split('/').pop(),G.best)}}
+function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
+let AC=null;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+const Snd={tone(f=440,d=.18,type='sine',v=.16,slide=0,when=0){if(G.muted)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}},
+noise(d=.15,v=.12,fq=1200,when=0){if(G.muted)return;try{const c=ac(),len=c.sampleRate*d,buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;const g=c.createGain();g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+when)}catch(e){}},
+ok(){this.tone(660,.12,'triangle',.16);this.tone(880,.18,'triangle',.16,0,.09)},bad(){this.tone(180,.25,'sawtooth',.12,-70)},pop(){this.tone(520,.09,'sine',.18,420)},coin(){this.tone(990,.1,'square',.1);this.tone(1320,.22,'square',.1,0,.08)}};
+function startGame(){if(G.started&&!G.paused)return;ac();const first=!G.started;G.started=true;G.paused=false;$('#ov').classList.add('hide');$('#pauseBtn').textContent='⏸';if(first&&window.onStart)onStart();else if(window.onResume)onResume()}
+function togglePause(force){if(!G.started){startGame();return}G.paused=force!==undefined?force:!G.paused;$('#pauseBtn').textContent=G.paused?'▶':'⏸';if(G.paused){$('#ovTitle').textContent='Pause ⏸';$('#ovText').textContent='Saans lo babu, game yahi rukha hai. Resume dabao aur wapas dhamaka!';$('#startBtn').textContent='▶ Resume Karo';$('#ov').classList.remove('hide')}else{$('#ov').classList.add('hide');if(window.onResume)onResume()}}
+$('#startBtn').onclick=startGame;$('#pauseBtn').onclick=()=>togglePause();
+$('#restartBtn').onclick=()=>location.reload();
+$('#muteBtn').onclick=()=>{G.muted=!G.muted;$('#muteBtn').textContent=G.muted?'🔇':'🔊';if(!G.muted)Snd.pop()};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m')$('#muteBtn').click();else if(k==='r')location.reload();else if(k==='p'||k==='escape')togglePause();else if(!G.started&&(k===' '||k==='enter')){e.preventDefault();startGame()}});
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+
+const cv=$('#cv'),ctx=cv.getContext('2d'),vid=$('#vid');let W,H,camOn=false,filter=0,chalTarget=-1,chalTimer=null,t=0;
+const FILTERS=[['🌈 Normal','none'],['🖤 Noir','grayscale(1) contrast(1.2)'],['🌅 Sunset','sepia(.7) saturate(1.8) hue-rotate(-15deg)'],['❄️ Thanda','hue-rotate(160deg) saturate(1.3)'],['🍭 Candy','saturate(2.4) hue-rotate(25deg)'],['📼 Retro','sepia(.5) contrast(.9) brightness(1.1)'],['💜 Neon','hue-rotate(260deg) saturate(2) contrast(1.15)'],['🌸 Gulabi','sepia(.4) hue-rotate(300deg) saturate(1.7)']];
+function size(){const r=cv.getBoundingClientRect();cv.width=r.width;cv.height=r.height;W=cv.width;H=cv.height}
+FILTERS.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f[0];
+ b.style.cssText='flex:0 0 auto;border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:9px 14px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:900;cursor:pointer';
+ b.onclick=()=>setFilter(i);$('#filters').appendChild(b)});
+function setFilter(i){if(!G.started||G.paused)return;filter=i;$('#filterName').textContent=FILTERS[i][0];Snd.pop();addScore(2);
+ [...$('#filters').children].forEach((b,j)=>b.style.background=j===i?'linear-gradient(180deg,#ffe27a,#ffb703)':'rgba(255,255,255,.12)');
+ [...$('#filters').children].forEach((b,j)=>b.style.color=j===i?'#23103a':'#fff');
+ if(chalTarget===i){clearTimeout(chalTimer);chalTarget=-1;addScore(80);banner('CHALLENGE CLEAR! +80 📸');Snd.coin();$('#msg').textContent='Waah photographer sahab! Agla challenge dabao 🏆'}}
+function drawScene(){t+=.016;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1055');g.addColorStop(.55,'#7597de');g.addColorStop(1,'#ff9a8b');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(W*.78,H*.24,34+Math.sin(t*2)*3,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.9)';[[.2,.18],[.55,.12],[.38,.3]].forEach((c,i)=>{const x=((c[0]+t*.012*(i+1))%1.2-.1)*W;ctx.beginPath();ctx.ellipse(x,H*c[1],44,16,0,0,7);ctx.ellipse(x+30,H*c[1]+4,34,13,0,0,7);ctx.fill()});
+ ctx.fillStyle='#3a2a6e';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*.3,H*.48);ctx.lineTo(W*.55,H);ctx.fill();
+ ctx.fillStyle='#241a4d';ctx.beginPath();ctx.moveTo(W*.35,H);ctx.lineTo(W*.72,H*.42);ctx.lineTo(W,H);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(W*.72,H*.42);ctx.lineTo(W*.66,H*.52);ctx.lineTo(W*.78,H*.52);ctx.fill();
+ ctx.font='64px serif';ctx.textAlign='center';ctx.fillText('🦁',W*.5,H*.86+Math.sin(t*3)*5);
+ ctx.font='30px serif';ctx.fillText('🌸 🌼 🌸',W*.5,H*.97);
+ ctx.font='900 17px system-ui';ctx.fillStyle='rgba(255,255,255,.95)';ctx.fillText('Sheru Bhai ki Photo 📸',W*.5,28)}
+function loop(){requestAnimationFrame(loop);if(!G.started||G.paused)return;
+ ctx.filter=FILTERS[filter][1]+` brightness(${$('#bright').value}%) saturate(${$('#sat').value}%)`;
+ if(camOn&&vid.readyState>=2){const s=Math.max(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*s,h=vid.videoHeight*s;
+  ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(vid,(W-w)/2,(H-h)/2,w,h);ctx.restore()}
+ else drawScene();ctx.filter='none'}
+$('#camBtn').onclick=async()=>{if(camOn){vid.srcObject.getTracks().forEach(tr=>tr.stop());camOn=false;$('#camBtn').textContent='📷 Camera On';$('#msg').textContent='Camera band — Sheru Bhai wali photo par filter lagao 🦁';return}
+ try{vid.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});await vid.play();camOn=true;$('#camBtn').textContent='⏹ Camera Band';
+  $('#msg').textContent='Camera on! Filter lagao aur photo save karo 📸';Snd.ok()}
+ catch(e){$('#msg').textContent='Camera nahi mila 😅 Koi baat nahi — Sheru Bhai ki photo par filter chalega!';Snd.bad()}};
+$('#chalBtn').onclick=()=>{if(!G.started||G.paused)return;do{chalTarget=ri(0,FILTERS.length-1)}while(chalTarget===filter);
+ $('#msg').innerHTML='🏆 Challenge: <b>'+FILTERS[chalTarget][0]+'</b> filter 10 second mein lagao!';banner(FILTERS[chalTarget][0]+' LAGAO!');Snd.tone(880,.15,'triangle',.16);
+ clearTimeout(chalTimer);chalTimer=setTimeout(()=>{if(chalTarget>=0){chalTarget=-1;banner('TIME KHATAM! 😅');Snd.bad();$('#msg').textContent='Der ho gayi! Challenge phir dabao 📸'}},10000)};
+$('#snapBtn').onclick=()=>{if(!G.started)return;addScore(15);Snd.noise(.08,.2,5000);banner('PHOTO SAVE! 📸');
+ const a=document.createElement('a');a.download='harsh-game-adda-photo.png';a.href=cv.toDataURL('image/png');a.click()};
+addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=FILTERS.length)setFilter(n-1)});
+window.onStart=()=>{size();setFilter(0);loop()};addEventListener('resize',()=>{if(G.started)size()});
+</script></body></html>
