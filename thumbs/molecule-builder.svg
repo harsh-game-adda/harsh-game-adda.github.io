@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#35e0d0"/><stop offset="1" stop-color="#0a4a5e"/></linearGradient></defs>
+<rect width="400" height="225" fill="url(#g)"/><circle cx="342" cy="68" r="4" fill="#ffffff" opacity="0.08"/><circle cx="39" cy="129" r="9" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="136" cy="190" r="14" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="233" cy="26" r="19" fill="#ffffff" opacity="0.08"/><circle cx="330" cy="87" r="4" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="27" cy="148" r="9" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="124" cy="209" r="14" fill="#ffffff" opacity="0.08"/><circle cx="221" cy="45" r="19" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="318" cy="106" r="4" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="15" cy="167" r="9" fill="#ffffff" opacity="0.08"/><circle cx="112" cy="3" r="14" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="209" cy="64" r="19" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="306" cy="125" r="4" fill="#ffffff" opacity="0.08"/><circle cx="3" cy="186" r="9" fill="#ffffff" opacity="0.15000000000000002"/>
+<circle cx="200" cy="82" r="52" fill="#ffffff" opacity="0.22"/>
+<circle cx="200" cy="82" r="44" fill="#ffffff" opacity="0.28"/>
+<text x="200" y="104" font-size="58" text-anchor="middle">⚛️</text>
+<text x="200" y="168" font-family="system-ui,sans-serif" font-size="25" font-weight="800" fill="#ffffff" text-anchor="middle" style="text-shadow:0 2px 6px #000">Molecule</text>
+<text x="200" y="196" font-family="system-ui,sans-serif" font-size="25" font-weight="800" fill="#ffffff" text-anchor="middle">Builder</text>
+<rect x="12" y="12" width="110" height="26" rx="13" fill="#000000" opacity="0.35"/>
+<text x="23" y="30" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Science Lab</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#7a4ae8"/><stop offset="1" stop-color="#241845"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<circle cx="579" cy="353" r="6" fill="rgba(255,255,255,.22)"/><circle cx="76" cy="82" r="11" fill="rgba(255,255,255,.22)"/><circle cx="213" cy="171" r="16" fill="rgba(255,255,255,.22)"/><circle cx="350" cy="260" r="21" fill="rgba(255,255,255,.22)"/><circle cx="487" cy="349" r="6" fill="rgba(255,255,255,.22)"/><circle cx="624" cy="78" r="11" fill="rgba(255,255,255,.22)"/><circle cx="121" cy="167" r="16" fill="rgba(255,255,255,.22)"/><circle cx="258" cy="256" r="21" fill="rgba(255,255,255,.22)"/><circle cx="395" cy="345" r="6" fill="rgba(255,255,255,.22)"/><circle cx="532" cy="74" r="11" fill="rgba(255,255,255,.22)"/><circle cx="29" cy="163" r="16" fill="rgba(255,255,255,.22)"/><circle cx="166" cy="252" r="21" fill="rgba(255,255,255,.22)"/><circle cx="303" cy="341" r="6" fill="rgba(255,255,255,.22)"/><circle cx="440" cy="70" r="11" fill="rgba(255,255,255,.22)"/>
+<ellipse cx="320" cy="352" rx="360" ry="70" fill="rgba(0,0,0,.18)"/>
+<circle cx="320" cy="138" r="86" fill="rgba(255,255,255,.28)"/>
+<circle cx="320" cy="138" r="72" fill="rgba(255,255,255,.35)"/>
+<text x="320" y="172" text-anchor="middle" font-size="104">🧠</text>
+<text x="320" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="1.5">Who Knows</text><text x="320" y="312" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="1.5">Me Best?</text>
+<text x="320" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="rgba(255,255,255,.92)">Harsh Game Adda</text>
+</svg>

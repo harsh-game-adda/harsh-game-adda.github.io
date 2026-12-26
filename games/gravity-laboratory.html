@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gravity Laboratory</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;overflow:hidden}
+#wrap{max-width:980px;margin:0 auto;padding:8px}
+#bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#bar h1{font-size:19px;margin:0;flex:1;min-width:150px;text-shadow:0 2px 8px #000}
+button{background:linear-gradient(180deg,#3b4a8f,#26315f);color:#fff;border:2px solid #7d8fe0;border-radius:12px;padding:8px 13px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #141b3d}
+button:active{transform:translateY(2px);box-shadow:none}
+#hud{display:flex;gap:8px;flex-wrap:wrap;font-weight:800;font-size:15px;margin-bottom:6px}
+#hud span{background:#ffffff1c;border:1px solid #ffffff3a;padding:4px 11px;border-radius:99px}
+#stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 14px 44px #000c;border:3px solid #ffffff33}
+canvas{display:block;width:100%;touch-action:none}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#070b22b8;backdrop-filter:blur(3px);z-index:5;padding:14px}
+#card{background:linear-gradient(160deg,#232c5e,#141a3d);border:3px solid #8fa2ff;border-radius:22px;padding:22px;max-width:560px;text-align:center;box-shadow:0 18px 50px #000}
+#card h2{margin:4px 0 8px;font-size:30px}
+#card p{font-size:16px;line-height:1.5;color:#dbe2ff;white-space:pre-line}
+#card .big{font-size:20px;padding:13px 30px;background:linear-gradient(180deg,#ffb340,#f07818);border-color:#ffe0a3}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#000c;border:2px solid #ffd34d;color:#ffe9a8;font-weight:800;padding:7px 16px;border-radius:99px;opacity:0;transition:opacity .25s;z-index:6;pointer-events:none;font-size:16px;white-space:nowrap}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<div id="bar"><h1>🌌 Gravity Laboratory</h1>
+<button id="bPause">⏸ Pause</button><button id="bRestart">↻ Restart</button><button id="bMute">🔊 Sound</button></div>
+<div id="hud"><span id="hScore">⭐ 0</span><span id="hLevel">🎯 Level 1</span><span id="hLives">❤️❤️❤️</span><span id="hTime">⏰ --</span><span id="hGoal"></span></div>
+<div id="stage"><canvas id="cv" width="900" height="600"></canvas><div id="toast"></div>
+<div id="ov"><div id="card"><div style="font-size:58px">🌌</div><h2 id="ovT">Gravity Laboratory</h2><p id="ovP"></p><button class="big" id="ovB">▶ Khelo!</button></div></div>
+</div></div>
+<script>
+"use strict";
+const META={"file":"gravity-laboratory.html","title":"Gravity Laboratory","emoji":"🌌","cat":"Science Lab","desc":"Gravity ki direction badal-badal ke ball ko goal tak pahunchao — kaante se bacho!"};
+const W=900,Hh=600,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function fit(){const dpr=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth||900;cv.width=w*dpr;cv.height=w*2/3*dpr;}
+window.addEventListener('resize',fit);
+// ---------- helpers ----------
+const H={
+ R:(a,b)=>a+Math.random()*(b-a), RI:(a,b)=>Math.floor(a+Math.random()*(b-a+1)),
+ clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), dist:(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1),
+ pick:a=>a[Math.floor(Math.random()*a.length)],
+ shuffle:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},
+ rr:(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();},
+ circ:(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);},
+ txt:(s,x,y,size,color,align)=>{ctx.fillStyle=color||'#fff';ctx.font='800 '+(size||20)+'px system-ui,sans-serif';ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(s,x,y);},
+ bg:(c1,c2)=>{const g=ctx.createLinearGradient(0,0,0,Hh);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);},
+ btn:(x,y,w,h,label,active,color)=>{ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=8;ctx.shadowOffsetY=4;
+   const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,active?'#ffd34d':(color||'#3b4a8f'));g.addColorStop(1,active?'#f07818':(color?'#00000055':'#232c5e'));
+   H.rr(x,y,w,h,14);ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=3;ctx.strokeStyle=active?'#fff3c4':'#8fa2ff';ctx.stroke();
+   H.txt(label,x+w/2,y+h/2+1,Math.min(21,w/Math.max(4,label.length)*1.9),active?'#4a2400':'#fff');ctx.restore();return{x,y,w,h};},
+ inB:(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h,
+ bar:(x,y,w,h,frac,color)=>{H.rr(x,y,w,h,h/2);ctx.fillStyle='#00000066';ctx.fill();if(frac>0){H.rr(x+2,y+2,(w-4)*H.clamp(frac,0,1),h-4,(h-4)/2);ctx.fillStyle=color||'#57e389';ctx.fill();}
+   ctx.lineWidth=2;ctx.strokeStyle='#ffffff88';H.rr(x,y,w,h,h/2);ctx.stroke();},
+ star:(x,y,r,color)=>{ctx.save();ctx.translate(x,y);ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.45:r;ctx[i?'lineTo':'moveTo'](Math.cos(a)*rad,Math.sin(a)*rad);}ctx.closePath();ctx.fillStyle=color||'#ffd34d';ctx.fill();ctx.restore();}
+};
+// ---------- audio ----------
+let AC=null,muted=false;
+function tone(f,d,type,vol,slide){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),AC.currentTime+d);
+ g.gain.setValueAtTime(vol||.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+ o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+const SFX={tap:()=>tone(620,.07,'triangle',.1),good:()=>{tone(660,.12,'sine',.15);setTimeout(()=>tone(990,.16,'sine',.15),90);},
+ bad:()=>tone(180,.25,'sawtooth',.12,-90),pop:()=>tone(420,.09,'sine',.16,380),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.16),i*120)),
+ lose:()=>[400,320,240,160].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.14),i*140)),boom:()=>tone(90,.5,'sawtooth',.2,-50)};
+// ---------- engine ----------
+let state='menu',level=1,score=0,lives=3,timeLeft=0,shake=0,parts=[],floats=[],lastT=0,transition=0;
+const $=id=>document.getElementById(id);
+let toastTimer=0;
+const api={
+ get level(){return level},get score(){return score},get lives(){return lives},
+ setTime:s=>{timeLeft=s;},
+ addScore:n=>{score+=n;},
+ toast:s=>{$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1800);},
+ burst:(x,y,color,n)=>{for(let i=0;i<(n||22);i++){const a=Math.random()*7,s=H.R(40,260);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:H.R(.4,1),t:0,color:color||H.pick(['#ffd34d','#ff6b9d','#57e389','#4dc9ff','#fff']),r:H.R(2.5,6)});}},
+ float:(s,x,y,color)=>floats.push({s,x,y,t:0,color:color||'#ffe9a8'}),
+ shake:n=>{shake=Math.max(shake,n||8);},
+ sfx:name=>{if(SFX[name])SFX[name]();}, tone:(f,d,t)=>tone(f,d||.15,t||'sine',.13),
+ win:bonus=>{if(state!=='playing'||transition>0)return;score+=100+level*25+(bonus||0);SFX.win();api.burst(450,260,null,60);
+   if(level>=8){state='champion';showOv('🏆 Champion!','Tumne saare 8 level paar kar liye!\nFinal Score: '+score+' ⭐\nHarsh Game Adda ka asli ustaad!','↻ Phir se Khelo');}
+   else{state='levelup';showOv('🎉 Level '+level+' Complete!','Score: '+score+' ⭐\nAgla level aur mazedaar hoga!','▶ Level '+(level+1));}},
+ loseLife:msg=>{if(state!=='playing'||transition>0)return;lives--;SFX.bad();api.shake(10);
+   if(lives<=0){state='over';SFX.lose();showOv('💀 Game Over',(msg||'Koshish achhi thi!')+'\nLevel '+level+' tak pahunche • Score: '+score+' ⭐','↻ Dobara Try Karo');}
+   else{api.toast(msg||'❤️ Ek life gayi!');transition=1.1;setTimeout(()=>{if(state==='playing')game.init(level);},650);}},
+ gameOver:msg=>{if(state!=='playing')return;state='over';SFX.lose();showOv('💀 Game Over',(msg||'')+'\nScore: '+score+' ⭐','↻ Dobara Try Karo');}
+};
+const makeGame=function(api,H,ctx){
+ let ball,goal,walls=[],spikes=[],stars=[],grav={x:0,y:1},t=0,btns=[],collected=0;
+ function build(lv){ball={x:90,y:110,vx:0,vy:0,r:19};goal={x:800,y:470};
+  grav={x:0,y:1};collected=0;
+  walls=[{x:180,y:300,w:240,h:22},{x:480,y:190,w:22,h:230},{x:560,y:420,w:220,h:22},{x:120,y:470,w:200,h:22}];
+  if(lv>=3)walls.push({x:300,y:90,w:22,h:150});
+  if(lv>=5)walls.push({x:640,y:110,w:200,h:22});
+  spikes=Array.from({length:2+lv},(_,i)=>({x:230+i*105,y:545}));
+  stars=[{x:300,y:240,g:false},{x:620,y:330,g:false},{x:150,y:400,g:false}].slice(0,Math.min(3,1+lv));}
+ return{how:'⬆️⬇️⬅️➡️ buttons ya Arrow keys se gravity ki direction badlo.\nBall ko ⭐ stars lete hue 🌀 goal tak pahunchao. Kaanton (🔺) se bacho!',
+ init(lv){build(lv);api.setTime(60+lv*8);},
+ update(dt){t+=dt;const G=620;
+  ball.vx+=grav.x*G*dt;ball.vy+=grav.y*G*dt;
+  ball.vx*=.995;ball.vy*=.995;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+  if(ball.x<ball.r+8){ball.x=ball.r+8;ball.vx*=-.45;}if(ball.x>892-ball.r){ball.x=892-ball.r;ball.vx*=-.45;}
+  if(ball.y<ball.r+56){ball.y=ball.r+56;ball.vy*=-.45;}if(ball.y>572-ball.r){ball.y=572-ball.r;ball.vy*=-.45;}
+  walls.forEach(w=>{const nx=H.clamp(ball.x,w.x,w.x+w.w),ny=H.clamp(ball.y,w.y,w.y+w.h);
+   if(H.dist(ball.x,ball.y,nx,ny)<ball.r){
+    if(Math.abs(ball.x-nx)>Math.abs(ball.y-ny)){ball.x=nx+(ball.x>nx?ball.r:-ball.r);ball.vx*=-.4;}
+    else{ball.y=ny+(ball.y>ny?ball.r:-ball.r);ball.vy*=-.4;}}});
+  stars.forEach(s=>{if(!s.g&&H.dist(ball.x,ball.y,s.x,s.y)<40){s.g=true;collected++;api.addScore(30);api.sfx('good');api.burst(s.x,s.y,'#ffd34d',18);}});
+  if(spikes.some(s=>H.dist(ball.x,ball.y,s.x,s.y)<34)){api.burst(ball.x,ball.y,'#ff5252',30);api.loseLife('🔺 Kaante lag gaye!');return;}
+  if(H.dist(ball.x,ball.y,goal.x,goal.y)<48){
+   if(collected>=stars.length){api.burst(goal.x,goal.y,null,60);api.win(40);}
+   else api.toast('⭐ Pehle saare stars lo! '+collected+'/'+stars.length);}},
+ hud:()=>'⭐ '+collected+'/'+stars.length+' • Gravity '+(grav.y===1?'⬇️':grav.y===-1?'⬆️':grav.x===1?'➡️':'⬅️'),
+ draw(){H.bg('#101736','#05081c');
+  for(let i=0;i<70;i++){H.circ((i*173)%900,(i*101)%600,1.6);ctx.fillStyle='#ffffff55';ctx.fill();}
+  ctx.strokeStyle='#ffffff14';for(let i=0;i<15;i++){ctx.beginPath();ctx.moveTo(i*64,56);ctx.lineTo(i*64,580);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(0,56+i*40);ctx.lineTo(900,56+i*40);ctx.stroke();}
+  H.txt('🌌 Gravity Lab',450,32,26,'#a8c8ff');
+  walls.forEach(w=>{const g=ctx.createLinearGradient(w.x,w.y,w.x,w.y+w.h);g.addColorStop(0,'#5a6ab8');g.addColorStop(1,'#2b3468');
+   H.rr(w.x,w.y,w.w,w.h,8);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#8fa2ff';ctx.stroke();});
+  spikes.forEach(s=>{ctx.beginPath();ctx.moveTo(s.x-24,s.y+22);ctx.lineTo(s.x,s.y-24);ctx.lineTo(s.x+24,s.y+22);ctx.closePath();
+   ctx.fillStyle='#c8d2e8';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#ff5252';ctx.stroke();});
+  stars.forEach(s=>{if(!s.g)H.star(s.x,s.y+Math.sin(t*3+s.x)*5,19,'#ffd34d');});
+  // goal portal
+  ctx.save();ctx.translate(goal.x,goal.y);ctx.rotate(t*1.6);
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,40-i*10,i*2.1,i*2.1+3.6);
+   ctx.strokeStyle=['#57e389','#4dc9ff','#b388ff'][i];ctx.lineWidth=7;ctx.stroke();}
+  ctx.restore();H.txt('🌀',goal.x,goal.y,30);
+  // gravity arrow
+  H.txt(grav.y===1?'⬇️':grav.y===-1?'⬆️':grav.x===1?'➡️':'⬅️',852,32,30);
+  // ball
+  const bg2=ctx.createRadialGradient(ball.x-7,ball.y-8,3,ball.x,ball.y,ball.r+4);
+  bg2.addColorStop(0,'#fff');bg2.addColorStop(.4,'#ff8c42');bg2.addColorStop(1,'#b84a00');
+  H.circ(ball.x,ball.y,ball.r);ctx.fillStyle=bg2;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ffe0b8';ctx.stroke();
+  H.txt('😀',ball.x,ball.y+1,24);
+  btns=[];[['⬆️',0,-1],['⬇️',0,1],['⬅️',-1,0],['➡️',1,0]].forEach((d,i)=>{
+   btns.push({b:H.btn(24+i*74,508,64,56,d[0],grav.x===d[1]&&grav.y===d[2]),x:d[1],y:d[2]});});},
+ tap(x,y){for(const o of btns)if(H.inB(o.b,x,y)){grav={x:o.x,y:o.y};api.sfx('pop');return;}},
+ key(k){const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+  if(m[k]){grav={x:m[k][0],y:m[k][1]};api.sfx('pop');}}};
+};
+const game=makeGame(api,H,ctx);
+function showOv(t,p,b){$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ov').classList.remove('hidden');}
+function hideOv(){$('ov').classList.add('hidden');}
+function startGame(){level=1;score=0;lives=3;parts=[];floats=[];game.init(1);state='playing';hideOv();SFX.good();}
+$('ovB').onclick=()=>{if(state==='levelup'){level++;game.init(level);state='playing';hideOv();SFX.good();}else startGame();};
+function togglePause(){if(state==='playing'){state='paused';showOv('⏸ Pause','Thoda saans le lo babu!\nScore: '+score+' ⭐ • Level '+level,'▶ Wapas Khelo');$('ovB').onclick=()=>{state='playing';hideOv();restoreOvBtn();};}
+ else if(state==='paused'){state='playing';hideOv();}}
+function restoreOvBtn(){$('ovB').onclick=()=>{if(state==='levelup'){level++;game.init(level);state='playing';hideOv();SFX.good();}else startGame();};}
+$('bPause').onclick=togglePause;
+$('bRestart').onclick=()=>{restoreOvBtn();startGame();};
+$('bMute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇 Mute':'🔊 Sound';if(!muted)SFX.tap();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause();});
+// input
+let pDown=false,lastPX=0,lastPY=0;
+function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*Hh};}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);pDown=true;lastPX=p.x;lastPY=p.y;if(state==='playing'&&game.tap)game.tap(p.x,p.y);});
+cv.addEventListener('pointermove',e=>{if(!pDown||state!=='playing')return;const p=pos(e);if(game.drag)game.drag(p.x,p.y,p.x-lastPX,p.y-lastPY);lastPX=p.x;lastPY=p.y;});
+window.addEventListener('pointerup',e=>{if(pDown&&state==='playing'&&game.release){const p=pos(e);game.release(p.x,p.y);}pDown=false;});
+window.addEventListener('keydown',e=>{const k=e.key;
+ if(k===' '||k.startsWith('Arrow'))e.preventDefault();
+ if(k==='p'||k==='P'||k==='Escape'){togglePause();return;}
+ if(k==='m'||k==='M'){$('bMute').click();return;}
+ if(k==='Enter'&&state!=='playing'&&state!=='paused'){$('ovB').click();return;}
+ if(state==='playing'&&game.key)game.key(k);});
+// main loop
+function hud(){$('hScore').textContent='⭐ '+score;$('hLevel').textContent='🎯 Level '+level+'/8';
+ $('hLives').textContent='❤️'.repeat(Math.max(0,lives))||'💔';
+ $('hTime').textContent=timeLeft>0?'⏰ '+Math.ceil(timeLeft)+'s':'⏰ --';
+ $('hGoal').textContent=game.hud?game.hud():'';}
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;
+ const sx=cv.width/W,sy=cv.height/Hh;ctx.setTransform(sx,0,0,sy,0,0);
+ if(shake>0){ctx.translate(H.R(-shake,shake),H.R(-shake,shake));shake*=Math.pow(.001,dt);if(shake<.3)shake=0;}
+ if(state==='playing'){if(transition>0)transition-=dt;
+   else{if(timeLeft>0){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;api.loseLife('⏰ Time khatam!');}}
+   if(game.update)game.update(dt);}}
+ game.draw();
+ // particles + floats
+ parts=parts.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=340*dt;ctx.globalAlpha=Math.max(0,1-p.t/p.life);H.circ(p.x,p.y,p.r);ctx.fillStyle=p.color;ctx.fill();ctx.globalAlpha=1;return p.t<p.life;});
+ floats=floats.filter(f=>{f.t+=dt;f.y-=46*dt;ctx.globalAlpha=Math.max(0,1-f.t/1.3);H.txt(f.s,f.x,f.y,25,f.color);ctx.globalAlpha=1;return f.t<1.3;});
+ hud();}
+fit();game.init(1);showOv(META.title,META.desc+'\n\n🎮 Kaise khelein:\n'+game.how+'\n\n⌨️ Keyboard + 👆 Touch dono chalega • P = Pause • M = Mute','▶ Khelo!');
+requestAnimationFrame(frame);
+</script></body></html>

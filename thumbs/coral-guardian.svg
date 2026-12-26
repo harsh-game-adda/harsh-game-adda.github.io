@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#7fe0e8"/><stop offset="1" stop-color="#0b5e7a"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<circle cx="318" cy="186" r="6" fill="rgba(255,255,255,.22)"/><circle cx="455" cy="275" r="11" fill="rgba(255,255,255,.22)"/><circle cx="592" cy="4" r="16" fill="rgba(255,255,255,.22)"/><circle cx="89" cy="93" r="21" fill="rgba(255,255,255,.22)"/><circle cx="226" cy="182" r="6" fill="rgba(255,255,255,.22)"/><circle cx="363" cy="271" r="11" fill="rgba(255,255,255,.22)"/><circle cx="500" cy="0" r="16" fill="rgba(255,255,255,.22)"/><circle cx="637" cy="89" r="21" fill="rgba(255,255,255,.22)"/><circle cx="134" cy="178" r="6" fill="rgba(255,255,255,.22)"/><circle cx="271" cy="267" r="11" fill="rgba(255,255,255,.22)"/><circle cx="408" cy="356" r="16" fill="rgba(255,255,255,.22)"/><circle cx="545" cy="85" r="21" fill="rgba(255,255,255,.22)"/><circle cx="42" cy="174" r="6" fill="rgba(255,255,255,.22)"/><circle cx="179" cy="263" r="11" fill="rgba(255,255,255,.22)"/>
+<ellipse cx="320" cy="352" rx="360" ry="70" fill="rgba(0,0,0,.18)"/>
+<circle cx="320" cy="138" r="86" fill="rgba(255,255,255,.28)"/>
+<circle cx="320" cy="138" r="72" fill="rgba(255,255,255,.35)"/>
+<text x="320" y="172" text-anchor="middle" font-size="104">🪸</text>
+<text x="320" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="1.5">Coral Guardian</text>
+<text x="320" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="rgba(255,255,255,.92)">Harsh Game Adda</text>
+</svg>

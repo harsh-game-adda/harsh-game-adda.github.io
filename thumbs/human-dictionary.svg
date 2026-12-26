@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#7a4ae8"/><stop offset="1" stop-color="#241845"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<circle cx="526" cy="322" r="6" fill="rgba(255,255,255,.22)"/><circle cx="23" cy="51" r="11" fill="rgba(255,255,255,.22)"/><circle cx="160" cy="140" r="16" fill="rgba(255,255,255,.22)"/><circle cx="297" cy="229" r="21" fill="rgba(255,255,255,.22)"/><circle cx="434" cy="318" r="6" fill="rgba(255,255,255,.22)"/><circle cx="571" cy="47" r="11" fill="rgba(255,255,255,.22)"/><circle cx="68" cy="136" r="16" fill="rgba(255,255,255,.22)"/><circle cx="205" cy="225" r="21" fill="rgba(255,255,255,.22)"/><circle cx="342" cy="314" r="6" fill="rgba(255,255,255,.22)"/><circle cx="479" cy="43" r="11" fill="rgba(255,255,255,.22)"/><circle cx="616" cy="132" r="16" fill="rgba(255,255,255,.22)"/><circle cx="113" cy="221" r="21" fill="rgba(255,255,255,.22)"/><circle cx="250" cy="310" r="6" fill="rgba(255,255,255,.22)"/><circle cx="387" cy="39" r="11" fill="rgba(255,255,255,.22)"/>
+<ellipse cx="320" cy="352" rx="360" ry="70" fill="rgba(0,0,0,.18)"/>
+<circle cx="320" cy="138" r="86" fill="rgba(255,255,255,.28)"/>
+<circle cx="320" cy="138" r="72" fill="rgba(255,255,255,.35)"/>
+<text x="320" y="172" text-anchor="middle" font-size="104">📚</text>
+<text x="320" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="1.5">Human Dictionary</text>
+<text x="320" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="rgba(255,255,255,.92)">Harsh Game Adda</text>
+</svg>

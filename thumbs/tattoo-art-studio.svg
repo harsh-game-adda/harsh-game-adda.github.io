@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#b388ff"/><stop offset="1" stop-color="#3d1454"/></linearGradient></defs>
+<rect width="400" height="225" fill="url(#g)"/><circle cx="212" cy="148" r="4" fill="#ffffff" opacity="0.08"/><circle cx="309" cy="209" r="9" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="6" cy="45" r="14" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="103" cy="106" r="19" fill="#ffffff" opacity="0.08"/><circle cx="200" cy="167" r="4" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="297" cy="3" r="9" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="394" cy="64" r="14" fill="#ffffff" opacity="0.08"/><circle cx="91" cy="125" r="19" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="188" cy="186" r="4" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="285" cy="22" r="9" fill="#ffffff" opacity="0.08"/><circle cx="382" cy="83" r="14" fill="#ffffff" opacity="0.15000000000000002"/><circle cx="79" cy="144" r="19" fill="#ffffff" opacity="0.22000000000000003"/><circle cx="176" cy="205" r="4" fill="#ffffff" opacity="0.08"/><circle cx="273" cy="41" r="9" fill="#ffffff" opacity="0.15000000000000002"/>
+<circle cx="200" cy="82" r="52" fill="#ffffff" opacity="0.22"/>
+<circle cx="200" cy="82" r="44" fill="#ffffff" opacity="0.28"/>
+<text x="200" y="104" font-size="58" text-anchor="middle">🖋️</text>
+<text x="200" y="168" font-family="system-ui,sans-serif" font-size="25" font-weight="800" fill="#ffffff" text-anchor="middle" style="text-shadow:0 2px 6px #000">Tattoo Art</text>
+<text x="200" y="196" font-family="system-ui,sans-serif" font-size="25" font-weight="800" fill="#ffffff" text-anchor="middle">Studio</text>
+<rect x="12" y="12" width="126" height="26" rx="13" fill="#000000" opacity="0.35"/>
+<text x="23" y="30" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Design Studio</text>
+</svg>

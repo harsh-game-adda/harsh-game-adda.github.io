@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffeec2"/><stop offset="1" stop-color="#e0a84f"/></linearGradient></defs>
+<rect width="640" height="360" fill="url(#g)"/>
+<circle cx="102" cy="74" r="6" fill="rgba(255,255,255,.22)"/><circle cx="239" cy="163" r="11" fill="rgba(255,255,255,.22)"/><circle cx="376" cy="252" r="16" fill="rgba(255,255,255,.22)"/><circle cx="513" cy="341" r="21" fill="rgba(255,255,255,.22)"/><circle cx="10" cy="70" r="6" fill="rgba(255,255,255,.22)"/><circle cx="147" cy="159" r="11" fill="rgba(255,255,255,.22)"/><circle cx="284" cy="248" r="16" fill="rgba(255,255,255,.22)"/><circle cx="421" cy="337" r="21" fill="rgba(255,255,255,.22)"/><circle cx="558" cy="66" r="6" fill="rgba(255,255,255,.22)"/><circle cx="55" cy="155" r="11" fill="rgba(255,255,255,.22)"/><circle cx="192" cy="244" r="16" fill="rgba(255,255,255,.22)"/><circle cx="329" cy="333" r="21" fill="rgba(255,255,255,.22)"/><circle cx="466" cy="62" r="6" fill="rgba(255,255,255,.22)"/><circle cx="603" cy="151" r="11" fill="rgba(255,255,255,.22)"/>
+<ellipse cx="320" cy="352" rx="360" ry="70" fill="rgba(0,0,0,.18)"/>
+<circle cx="320" cy="138" r="86" fill="rgba(255,255,255,.28)"/>
+<circle cx="320" cy="138" r="72" fill="rgba(255,255,255,.35)"/>
+<text x="320" y="172" text-anchor="middle" font-size="104">🌴</text>
+<text x="320" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="800" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="1.5">Desert Oasis</text>
+<text x="320" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="rgba(255,255,255,.92)">Harsh Game Adda</text>
+</svg>

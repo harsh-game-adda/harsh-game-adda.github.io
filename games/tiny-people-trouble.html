@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tiny People Trouble — Harsh Game Adda</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;background:#14101f;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#fff;overflow-x:hidden}
+#wrap{max-width:980px;margin:0 auto;padding:8px}
+#top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#title{font-size:clamp(18px,3.4vw,28px);font-weight:900;letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+.tbtn{margin-left:auto;display:flex;gap:6px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 14px;background:linear-gradient(180deg,#ffd166,#f4a261);color:#3a2200;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:none}
+button.alt{background:linear-gradient(180deg,#8ecae6,#219ebc);color:#fff}
+#stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.15)}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#222;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,rgba(40,25,80,.55),rgba(8,5,20,.88));z-index:5;padding:14px}
+.card{max-width:620px;width:100%;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:22px 20px;backdrop-filter:blur(4px)}
+.card .big{font-size:64px;line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.card h1{margin:8px 0 4px;font-size:clamp(24px,5vw,40px)}
+.card p{margin:8px auto;max-width:520px;line-height:1.5;color:#f3efff;font-size:16px}
+.card .keys{font-size:13px;opacity:.85}
+#playBtn{font-size:20px;padding:13px 34px;border-radius:999px;margin-top:8px}
+#actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;min-height:4px}
+#actions button{font-size:16px;padding:12px 20px;border-radius:999px}
+#hint{text-align:center;opacity:.75;font-size:13px;margin-top:6px}
+.hidden{display:none!important}
+</style></head><body><div id="wrap">
+<div id="top"><div id="title">🐜 Tiny People Trouble</div><span class="pill" id="score">⭐ 0</span><span class="pill" id="level">Level 1</span><span class="pill" id="lives">❤️❤️❤️</span><span class="pill" id="extra"></span>
+<span class="tbtn"><button class="alt" id="pauseBtn" title="Pause (P)">⏸️</button><button class="alt" id="restartBtn" title="Restart">🔄</button><button class="alt" id="muteBtn" title="Sound on/off">🔊</button></span></div>
+<div id="stage"><canvas id="cv"></canvas>
+<div id="overlay"><div class="card"><div class="big" id="ovEmoji">🐜</div><h1 id="ovTitle">Tiny People Trouble</h1>
+<p id="ovText">⬅️➡️ ya screen ke side dabao = bhaago, ⬆️/Space/tap upar = koodo. Roti ke tukde 🍞 ikatthe karo, dev ke pair 👣 aur haath se bacho!</p><p class="keys">⌨️ Keyboard + 👆 Touch dono chalega • P = Pause</p>
+<button id="playBtn">▶️ Khel Shuru Karo</button></div></div></div>
+<div id="actions"></div><div id="hint">⬅️➡️ bhaago • ⬆️/Space koodo • Touch: left/right half</div></div>
+<script>const SLUG="tiny-people-trouble";
+
+const Game={buttons:['⬅️','⬆️ Koodo','➡️'],p:null,crumbs:[],feet:[],hands:[],got:0,goal:8,spawnT:0,inv:0,
+reset(){this.p={x:140,y:452,vy:0,vx:0,on:true};this.crumbs=[];this.feet=[];this.hands=[];this.got=0;this.goal=6+S.level*2;this.spawnT=1.2;this.inv=0;
+ for(let i=0;i<4;i++)this.crumbs.push({x:rand(120,880),y:pick([452,368,284]),bob:rand(0,6)})},
+hud(){return '🍞 '+this.got+'/'+this.goal},
+jump(){if(this.p.on){this.p.vy=-560;this.p.on=false;sfx('jump');burst(this.p.x,this.p.y+22,'#d9c7a7',6,90)}},
+button(i){if(i===0)this.p.vx=-260;if(i===2)this.p.vx=260;if(i===1)this.jump()},
+key(k){if(k===' '||k==='ArrowUp'||k==='w')this.jump()},
+down(x,y){if(y<H*.45)this.jump();else this.p.vx=x<W/2?-260:260},
+update(dt){let p=this.p;let mv=0;if(keys['arrowleft']||keys['a'])mv-=1;if(keys['arrowright']||keys['d'])mv+=1;
+ if(mv)p.vx=mv*265;else p.vx*=Math.pow(.0015,dt);p.x=clamp(p.x+p.vx*dt,30,W-30);
+ p.vy+=1500*dt;p.y+=p.vy*dt;let plats=[452,368,284];let floorY=452;
+ for(let py of plats)if(p.y<=py&&p.y+40>=py-6&&p.vy>=0&&(py===452||(p.x>150&&p.x<430)||(p.x>540&&p.x<830)))floorY=Math.min(floorY===452?py:floorY,py);
+ if(p.y>=floorY){p.y=floorY;p.vy=0;p.on=true}else p.on=false;
+ this.inv-=dt;this.spawnT-=dt;
+ if(this.spawnT<=0){this.spawnT=Math.max(.85,2.1-S.level*.18);if(Math.random()<.62)this.feet.push({x:clamp(p.x+rand(-260,260),80,880),y:-90,vy:0,ph:'warn',t:.85});else this.hands.push({x:pick([-70,W+70]),y:rand(300,440),vx:0,t:0})}
+ for(let i=this.feet.length-1;i>=0;i--){let f=this.feet[i];
+  if(f.ph==='warn'){f.t-=dt;if(f.t<=0)f.ph='fall'}
+  else if(f.ph==='fall'){f.vy+=2600*dt;f.y+=f.vy*dt;if(f.y>=428){f.y=428;f.ph='stay';f.t=.7;sfx('hit');burst(f.x,462,'#c9a87c',20,220);
+   if(Math.abs(p.x-f.x)<64&&p.y>400&&this.inv<=0){this.inv=1.6;loseLife('Pair ke neeche aa gaye! 👣');if(S.state!=='play')return}}}
+  else{f.t-=dt;f.y-=260*dt;if(f.y<-120)this.feet.splice(i,1)}}
+ for(let i=this.hands.length-1;i>=0;i--){let h=this.hands[i];h.t+=dt;let dir=h.x<W/2?1:-1;h.x+=dir*(150+S.level*22)*dt;h.y+=Math.sin(h.t*7)*60*dt;
+  if(dist(p.x,p.y,h.x,h.y)<52&&this.inv<=0){this.inv=1.6;loseLife('Haath ne pakad liya! ✋');if(S.state!=='play')return}
+  if(h.x<-140||h.x>W+140)this.hands.splice(i,1)}
+ for(let i=this.crumbs.length-1;i>=0;i--){let c=this.crumbs[i];if(dist(p.x,p.y-10,c.x,c.y-14)<44){this.crumbs.splice(i,1);this.got++;add(40,c.x,c.y-50);sfx('coin');burst(c.x,c.y-16,'#ffd166',12);
+  this.crumbs.push({x:rand(90,880),y:pick([452,368,284]),bob:rand(0,6)});
+  if(this.got>=this.goal){if(S.level>=6){end(true,'Chhota hero, badi jeet! Pet bhar gaya! 🐜🏆');return}S.level++;add(150,W/2,90);this.got=0;this.goal=6+S.level*2;ftext(W/2,130,'Level '+S.level+' — dev aur tez!','#ffe66d')}}}},
+draw(){bg('#87b5d6','#e8f4d8');circ(880,70,40,'#fff3b0');stars(0);
+ // giant room: table, cup, book
+ rr(60,120,300,26,8);ctx.fillStyle='#a9743f';ctx.fill();ctx.fillRect(84,146,20,150);ctx.fillRect(316,146,20,150);
+ em('☕',150,86,76);em('📚',660,110,90);em('🪴',880,150,84);em('🍎',790,430,64);
+ hills('#7fb069',492,10);ctx.fillStyle='#5d8a4a';ctx.fillRect(0,478,W,62);
+ // platforms: matchbox + book
+ rr(150,378,280,20,6);ctx.fillStyle='#e76f51';ctx.fill();txt('🔥 MATCHBOX',290,388,14,'#fff');
+ rr(540,294,290,20,6);ctx.fillStyle='#4361ee';ctx.fill();txt('📖 BADI KITAAB',685,304,14,'#fff');
+ this.crumbs.forEach(c=>{shadow(c.x,c.y+16,20);em('🍞',c.x,c.y-14+Math.sin(S.time*3+c.bob)*5,36)});
+ this.feet.forEach(f=>{if(f.ph==='warn'){ctx.fillStyle='rgba(239,71,111,.35)';ctx.beginPath();ctx.ellipse(f.x,466,66,15,0,0,6.283);ctx.fill();txt('⚠️',f.x,420,30)}
+  em('🦶',f.x,f.y,120);ctx.fillStyle='#33507a';ctx.fillRect(f.x-42,f.y-190,84,120)});
+ this.hands.forEach(h=>em('✋',h.x,h.y,84,h.x<W/2?.5:-.5));
+ let p=this.p;if(this.inv<=0||((S.time*10)|0)%2===0){let run=p.on&&Math.abs(p.vx)>30?Math.sin(S.time*18)*.12:0;person(p.x,p.y-6,.62,'#ef476f');em('🎒',p.x-20,p.y-16+run*30,24)}
+ txt('🍞 ikatthe karo, 👣✋ se bacho!',W/2,32,24,'#17301f')}};;
+
+const W=960,H=540,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const DPR=Math.min(window.devicePixelRatio||1,1.5);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+const $=id=>document.getElementById(id);
+let S={score:0,level:1,lives:3,state:'menu',time:0,shake:0,muted:false,best:+(localStorage.getItem('best_'+SLUG)||0)};
+let parts=[],floats=[],keys={},ptr={x:W/2,y:H/2,down:false};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),irand=(a,b)=>Math.floor(rand(a,b+1));
+const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let AC=null;function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.12,type='sine',v=.16,slide=0){if(S.muted)return;let a=audio();if(!a)return;let o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function sfx(n){if(n==='pop')tone(520,.09,'sine',.18,300);else if(n==='good'){tone(660,.1);setTimeout(()=>tone(880,.14),70)}else if(n==='coin'){tone(990,.08,'square',.08);setTimeout(()=>tone(1320,.16,'square',.08),60)}else if(n==='bad')tone(200,.25,'sawtooth',.12,-120);else if(n==='jump')tone(300,.16,'sine',.15,350);else if(n==='hit'){tone(120,.2,'square',.16,-60);S.shake=Math.max(S.shake,7)}else if(n==='win')[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.18),i*110));else if(n==='click')tone(700,.05,'triangle',.1);else if(n==='whoosh')tone(400,.2,'sine',.1,500)}
+function burst(x,y,c,n=16,sp=190){for(let i=0;i<n;i++){let a=rand(0,6.283),v=rand(sp*.25,sp);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:rand(.4,.95),t:0,c,r:rand(2,6)})}}
+function ftext(x,y,t,c='#ffe66d'){floats.push({x,y,t,c,l:1.15})}
+function add(n,x,y){S.score+=n;if(x!==undefined)ftext(x,y,(n>0?'+':'')+n,n>=0?'#ffe66d':'#ff8fa3');updHUD()}
+function updHUD(){$('score').textContent='⭐ '+S.score;$('level').textContent='Level '+S.level;$('lives').textContent='❤️'.repeat(Math.max(0,S.lives))||'💔';$('extra').textContent=Game.hud?Game.hud():'';$('extra').style.display=$('extra').textContent?'':'none'}
+function loseLife(msg){if(S.state!=='play')return;S.lives--;sfx('bad');updHUD();if(S.lives<=0)end(false,msg||'Lives khatam ho gayi!');else if(msg)ftext(W/2,120,msg,'#ff8fa3')}
+function end(win,msg){if(S.state==='over')return;S.state='over';if(S.score>S.best){S.best=S.score;localStorage.setItem('best_'+SLUG,S.best)}sfx(win?'win':'bad');if(win)for(let i=0;i<5;i++)burst(rand(120,840),rand(80,300),pick(['#ffd166','#06d6a0','#ef476f','#8ecae6']),26,260);
+ $('ovEmoji').textContent=win?'🏆':'😅';$('ovTitle').textContent=win?'Jeet Gaye! 🎉':'Game Over';$('ovText').innerHTML=(msg||'')+'<br><b>Score: '+S.score+'</b> &nbsp;•&nbsp; Best: '+S.best;$('playBtn').textContent='🔄 Phir Se Khelo';$('overlay').classList.remove('hidden')}
+function startGame(){audio();S.score=0;S.level=1;S.lives=3;S.time=0;parts=[];floats=[];Game.reset();S.state='play';$('overlay').classList.add('hidden');updHUD();sfx('good')}
+function togglePause(force){if(S.state==='play'||force===true&&S.state==='play'){S.state='pause';$('ovEmoji').textContent='⏸️';$('ovTitle').textContent='Pause';$('ovText').textContent='Saans lo! Continue dabao aur wapas action mein.';$('playBtn').textContent='▶️ Continue';$('overlay').classList.remove('hidden')}else if(S.state==='pause'){S.state='play';$('overlay').classList.add('hidden');audio()}}
+$('playBtn').onclick=()=>{if(S.state==='pause')togglePause();else startGame()};
+$('pauseBtn').onclick=()=>togglePause();
+$('restartBtn').onclick=()=>startGame();
+$('muteBtn').onclick=()=>{S.muted=!S.muted;$('muteBtn').textContent=S.muted?'🔇':'🔊';if(!S.muted)sfx('click')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.state==='play')togglePause(true)});
+function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();let p=pos(e);ptr.x=p.x;ptr.y=p.y;ptr.down=true;if(S.state==='play'&&Game.down)Game.down(p.x,p.y);updHUD()});
+cv.addEventListener('pointermove',e=>{let p=pos(e);ptr.x=p.x;ptr.y=p.y;if(S.state==='play'&&Game.move)Game.move(p.x,p.y)});
+window.addEventListener('pointerup',e=>{if(ptr.down&&S.state==='play'&&Game.up)Game.up(ptr.x,ptr.y);ptr.down=false});
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+ if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();else if((e.key==='Enter'||e.key===' ')&&S.state!=='play'&&S.state!=='pause')startGame();
+ else if(S.state==='play'&&Game.key)Game.key(e.key);updHUD()});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key]=false});
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function circ(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()}
+function txt(t,x,y,size=22,c='#fff',align='center',bold=true){ctx.fillStyle=c;ctx.font=(bold?'900 ':'')+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;ctx.fillText(t,x,y);ctx.shadowBlur=0;ctx.shadowOffsetY=0}
+function em(e,x,y,size=48,rot=0){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.font=size+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,0,0);ctx.restore()}
+function bg(c1,c2){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function stars(n=40,seed=7){ctx.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<n;i++){let x=(i*173+seed*61)%W,y=(i*97+seed*37)%(H*.7);ctx.globalAlpha=.25+((i*13)%10)/14;ctx.fillRect(x,y,2.4,2.4)}ctx.globalAlpha=1}
+function hills(c,y=430,amp=34){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=24)ctx.lineTo(x,y+Math.sin(x*.011+2)*amp+Math.sin(x*.004)*amp*.6);ctx.lineTo(W,H);ctx.fill()}
+function bar(x,y,w,h,frac,c1='#06d6a0',c2='rgba(255,255,255,.22)'){rr(x,y,w,h,h/2);ctx.fillStyle=c2;ctx.fill();if(frac>0){rr(x,y,Math.max(h,w*clamp(frac,0,1)),h,h/2);ctx.fillStyle=c1;ctx.fill()}}
+function panel(x,y,w,h,c='rgba(20,14,40,.72)'){rr(x,y,w,h,18);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.stroke()}
+function shadow(x,y,rx){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,rx,rx*.28,0,0,6.283);ctx.fill()}
+function person(x,y,s,shirt,skin='#f2c29b',hair='#3a2415',pants='#33507a'){shadow(x,y+52*s,30*s);ctx.strokeStyle=pants;ctx.lineWidth=11*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y+18*s);ctx.lineTo(x-13*s,y+50*s);ctx.moveTo(x,y+18*s);ctx.lineTo(x+13*s,y+50*s);ctx.stroke();
+ rr(x-17*s,y-24*s,34*s,46*s,12*s);ctx.fillStyle=shirt;ctx.fill();ctx.strokeStyle=shirt;ctx.lineWidth=9*s;ctx.beginPath();ctx.moveTo(x-15*s,y-14*s);ctx.lineTo(x-30*s,y+12*s);ctx.moveTo(x+15*s,y-14*s);ctx.lineTo(x+30*s,y+12*s);ctx.stroke();
+ circ(x,y-42*s,17*s,skin);ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,y-47*s,17*s,Math.PI,6.283);ctx.fill();circ(x-6*s,y-42*s,2.2*s,'#222');circ(x+6*s,y-42*s,2.2*s,'#222');ctx.strokeStyle='#8a4b2a';ctx.lineWidth=2*s;ctx.beginPath();ctx.arc(x,y-36*s,6*s,.15*Math.PI,.85*Math.PI);ctx.stroke()}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,(now-last)/1000);last=now;
+ ctx.save();if(S.shake>0){ctx.translate(rand(-S.shake,S.shake),rand(-S.shake,S.shake));S.shake*=.86;if(S.shake<.3)S.shake=0}
+ if(S.state==='play'){S.time+=dt;Game.update(dt)}
+ Game.draw();
+ for(let i=parts.length-1;i>=0;i--){let p=parts[i];if(S.state==='play'){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=340*dt}ctx.globalAlpha=clamp(1-p.t/p.l,0,1);circ(p.x,p.y,p.r,p.c);if(p.t>p.l)parts.splice(i,1)}ctx.globalAlpha=1;
+ for(let i=floats.length-1;i>=0;i--){let f=floats[i];if(S.state==='play'){f.l-=dt;f.y-=42*dt}ctx.globalAlpha=clamp(f.l,0,1);txt(f.t,f.x,f.y,24,f.c);if(f.l<=0)floats.splice(i,1)}ctx.globalAlpha=1;
+ ctx.restore();if(S.state==='play'&&((now/300)|0)!==((loop._h||0))) {loop._h=(now/300)|0;updHUD()}}
+// action buttons
+(function(){let box=$('actions');(Game.buttons||[]).forEach((b,i)=>{let btn=document.createElement('button');btn.textContent=b;if(i%2)btn.className='alt';btn.onclick=()=>{audio();if(S.state==='play'&&Game.button)Game.button(i);updHUD()};box.appendChild(btn)})})();
+Game.reset();updHUD();requestAnimationFrame(loop);
+
+</script></body></html>

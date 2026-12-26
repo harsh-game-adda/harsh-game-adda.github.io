@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🐾 Pet Hotel Manager — Harsh Game Adda</title>
+<style>:root{--h:130}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,hsl(var(--h),70%,14%),hsl(calc(var(--h) + 60),75%,22%));color:#fff;min-height:100vh;overflow-x:hidden}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 40px;position:relative;z-index:2}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:clamp(22px,5vw,34px);margin:6px 0;text-shadow:0 3px 12px #0008}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{background:#ffffff22;border:1px solid #ffffff44;padding:6px 12px;border-radius:99px;font-weight:700;backdrop-filter:blur(4px)}
+.iconbtn{background:#ffffff26;border:1px solid #ffffff55;color:#fff;border-radius:12px;padding:8px 12px;font-size:17px;cursor:pointer}.iconbtn:active{transform:scale(.94)}
+#stage{background:#ffffff14;border:1px solid #ffffff33;border-radius:20px;padding:18px;min-height:340px;box-shadow:0 18px 40px #0007;backdrop-filter:blur(6px)}
+.big{font-size:clamp(20px,4.5vw,28px);font-weight:800;text-align:center;margin:8px 0}.sub{text-align:center;opacity:.92;line-height:1.5}
+.btn{display:block;width:100%;margin:10px 0;padding:15px;border:0;border-radius:16px;font-size:18px;font-weight:800;cursor:pointer;color:#20102e;background:linear-gradient(135deg,hsl(var(--h),95%,72%),hsl(calc(var(--h) + 50),95%,62%));box-shadow:0 6px 0 #0006;transition:transform .08s}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0006}.btn:disabled{opacity:.45}
+.btn.alt{background:#ffffff2a;color:#fff;box-shadow:0 6px 0 #0005}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#00000033;border:1px solid #ffffff2e;border-radius:16px;padding:14px;text-align:center}
+.bar{height:16px;background:#0008;border-radius:99px;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#3dff8e,#ffe93d,#ff5d5d);transition:width .2s}
+input[type=range]{width:100%;height:38px;accent-color:hsl(var(--h),95%,65%)}
+.overlay{position:fixed;inset:0;background:#0a0618d9;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}.panel{max-width:520px;width:100%;background:linear-gradient(160deg,hsl(var(--h),60%,24%),hsl(calc(var(--h) + 60),60%,18%));border:1px solid #ffffff44;border-radius:24px;padding:26px;text-align:center;box-shadow:0 24px 60px #000}
+.hidden{display:none!important}.emoji-hero{font-size:74px;animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}.pop{animation:pop .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.shake{animation:shake .3s}
+.slot{min-height:64px;border:2px dashed #ffffff66;border-radius:14px;padding:10px;text-align:center;cursor:pointer;background:#0003}.slot.filled{border-style:solid;background:#ffffff26;cursor:default}
+.pad{font-size:44px;padding:20px;border-radius:18px;border:2px solid #ffffff44;background:#ffffff1c;cursor:pointer;color:#fff}.pad.lit{background:hsl(var(--h),95%,60%);transform:scale(1.07)}
+canvas.game{display:block;margin:0 auto;background:linear-gradient(#0b1e3acc,#123a6ecc);border-radius:16px;max-width:100%;touch-action:none}
+.stat{font-size:15px}.stat b{font-size:21px;display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111d;color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;z-index:30;box-shadow:0 10px 30px #000}
+.meter{position:relative;height:34px;background:linear-gradient(90deg,#ff5d5d,#ffe93d 40%,#3dff8e 50%,#ffe93d 60%,#ff5d5d);border-radius:12px;margin:14px 0}
+.needle{position:absolute;top:-6px;width:6px;height:46px;background:#fff;border-radius:3px;box-shadow:0 0 10px #000}
+@media(max-width:520px){.grid3{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+<header><h1>🐾 Pet Hotel Manager</h1>
+<span style="flex:1"></span>
+<button class="iconbtn" id="btnMute" title="Mute (M)">🔊</button>
+<button class="iconbtn" id="btnPause" title="Pause (P)">⏸️</button>
+<button class="iconbtn" id="btnRestart" title="Restart (R)">🔄</button></header>
+<div class="hud"><span class="chip" id="hScore">⭐ 0</span><span class="chip" id="hLevel">🏁 Level 1</span><span class="chip" id="hExtra"></span><span class="chip">🎮 Harsh Game Adda</span></div>
+<div id="stage"><div class="big">Taiyaar ho?</div><p class="sub">Start dabao aur khel shuru karo!</p></div>
+<p class="sub" style="margin-top:14px">⌨️ Space = main action · P = pause · M = mute · R = restart · 📱 Touch bhi chalega</p>
+</div>
+<div class="overlay" id="startOv"><div class="panel">
+<div class="emoji-hero">🐾</div><h1>Pet Hotel Manager</h1>
+<p class="sub">Janwaron ka hotel chalao — kutte, billi, tota sab khush, owners bhi khush!</p>
+<div class="card" style="text-align:left;line-height:1.6"><b>📖 Kaise khelein:</b><br>Tum boss ho! Facilities upgrade karo, staff hire karo, marketing chalao aur ticket price set karo. Har din kamaai minus kharcha hoga. Beech-beech mein breaking news events aayenge — sahi faisla lo. 30 din mein goal pura karo!</div>
+<button class="btn" id="btnStart" style="font-size:22px">▶️ Khel Shuru Karo!</button>
+<p class="sub">⭐ Score · 🏁 Levels · 🔊 Sound on rakho maza ke liye</p>
+</div></div>
+<div class="overlay hidden" id="pauseOv"><div class="panel"><div class="emoji-hero">⏸️</div><h1>Ruka Hua Hai</h1>
+<p class="sub">Chai pee lo, phir wapas aao ☕</p><button class="btn" id="btnResume">▶️ Wapas Khelo</button></div></div>
+<div class="overlay hidden" id="endOv"><div class="panel"><div class="emoji-hero">🐾</div><h1 id="endTitle"></h1>
+<p class="sub" id="endMsg"></p><button class="btn" id="btnAgain" style="font-size:21px">🔄 Phir Se Khelo</button></div></div>
+<script>
+const CFG={"unit": "pets", "fac": [["🛏️ Cozy Pet Rooms", "Naram bistar, khilone"], ["🏊 Pet Pool & Play Area", "Khel-kood full masti"], ["✂️ Grooming Spa", "Nahana-dhona, style bhi"]], "staff": "Pet Caretakers", "mkt": "Pet Lovers Ads", "events": [["🐶 Ek kutta raat bhar bhonka, sab jaag gaye!", [["Trainer bulao (-₹500)", "pay", 500, 5], ["Ignore karo", "rate", 0, -5]]], ["🐱 Billi ne sofa phaad diya!", [["Naya scratch post lagao (-₹400)", "pay", 400, 4], ["Owner se paisa maango", "rate", 0, -4]]], ["🎂 Ek pet ka birthday hai, owner ne party boli!", [["Grand party karo (-₹600, viral hoga)", "pay", 600, 8], ["Chhoti si party", "rate", 0, 2]]]], "engine": "tycoon", "title": "Pet Hotel Manager", "emoji": "🐾"};
+const $=s=>document.querySelector(s);
+let score=0,level=1,playing=false,paused=false,muted=false,timers=[],raf=null;
+const stage=$('#stage');
+function hud(){$('#hScore').textContent='⭐ '+Math.floor(score);$('#hLevel').textContent='🏁 Level '+level;$('#hExtra').textContent=CFG.extraHud||''}
+function later(fn,ms){const t=setTimeout(()=>{if(!paused)fn();else later(fn,200)},ms);timers.push(t);return t}
+function every(fn,ms){const t=setInterval(()=>{if(playing&&!paused)fn()},ms);timers.push(t);return t}
+function clearTimers(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];if(raf)cancelAnimationFrame(raf)}
+let AC=null;function sfx(f=600,d=.12,type='sine',v=.16){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const good=()=>{sfx(740,.12,'sine');setTimeout(()=>sfx(1100,.16),90)},bad=()=>sfx(160,.25,'sawtooth',.12),clickS=()=>sfx(520,.06,'triangle',.1);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+/* particles */
+const fx=$('#fx'),fxc=fx.getContext('2d');let parts=[];
+function fitFx(){const d=Math.min(devicePixelRatio||1,2);fx.width=innerWidth*d;fx.height=innerHeight*d;fxc.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fitFx);fitFx();
+function burst(x,y,n=26){for(let i=0;i<n;i++)parts.push({x:x||innerWidth/2,y:y||innerHeight/3,vx:(Math.random()-.5)*9,vy:-Math.random()*7-2,l:1,c:`hsl(${Math.random()*360},95%,65%)`,r:3+Math.random()*5})}
+(function loop(){fxc.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.l-=.016;fxc.globalAlpha=Math.max(p.l,0);fxc.fillStyle=p.c;fxc.beginPath();fxc.arc(p.x,p.y,p.r,0,7);fxc.fill()});fxc.globalAlpha=1;requestAnimationFrame(loop)})();
+function addScore(n,x,y){score+=n;hud();if(n>0)burst(x,y,Math.min(10+n/4,34))}
+function endGame(win,msg){playing=false;clearTimers();$('#endTitle').textContent=win?'🏆 Jeet Gaye!':'💥 Game Over';$('#endMsg').innerHTML=msg+'<br><br>⭐ Final Score: <b>'+Math.floor(score)+'</b> &nbsp; 🏁 Level '+level;$('#endOv').classList.remove('hidden');if(win){good();burst(innerWidth/2,innerHeight/3,80)}else bad()}
+function startGame(){score=0;level=1;playing=true;paused=false;clearTimers();$('#startOv').classList.add('hidden');$('#endOv').classList.add('hidden');$('#pauseOv').classList.add('hidden');hud();ENGINES[CFG.engine]()}
+$('#btnStart').onclick=()=>{clickS();startGame()};
+$('#btnAgain').onclick=()=>{clickS();startGame()};
+$('#btnRestart').onclick=()=>{clickS();startGame()};
+function togglePause(force){if(!playing)return;paused=force!==undefined?force:!paused;$('#pauseOv').classList.toggle('hidden',!paused);$('#btnPause').textContent=paused?'▶️':'⏸️'}
+$('#btnPause').onclick=()=>togglePause();
+$('#btnResume').onclick=()=>togglePause(false);
+$('#btnMute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(!muted)clickS()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)togglePause(true)});
+document.addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();if(e.key==='m'||e.key==='M')$('#btnMute').click();if(e.key==='r'||e.key==='R')startGame();if(e.key===' '&&window._space){e.preventDefault();window._space()}});
+const rnd=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const fmt=n=>'₹'+Math.floor(n).toLocaleString('en-IN');
+
+const ENGINES={
+/* 101 pitch */
+pitch(){let i=0;const R=shuffle(CFG.rounds).slice(0,8);
+ const show=()=>{if(i>=R.length)return endGame(score>=420,'🎙️ Voice acting complete! '+(score>=700?'Tum toh pro dubbing artist ho!':score>=420?'Badhiya awaazein nikali!':'Thodi aur practice karo!'));
+  level=i+1;hud();const[name,line,target]=R[i];const hint=target<35?'🐻 Gehri, bhaari awaaz':target<60?'😊 Normal, natural awaaz':target<82?'😄 Unchi, energetic awaaz':'🐭 Bahut unchi, cartoon awaaz';
+  stage.innerHTML=`<div class="big pop">${name}</div><p class="sub">Line: “${line}”<br>Hint: <b>${hint}</b><br>Pitch slider set karo, phir DELIVER dabao. Sahi pitch = zyada points!</p>
+  <div style="font-size:40px;text-align:center" id="face">🎤</div><input type="range" id="pitch" min="0" max="100" value="50">
+  <div class="sub">🐻 Gehri &nbsp;←&nbsp; pitch &nbsp;→&nbsp; 🐭 Unchi</div><button class="btn" id="go">🎙️ Line Deliver Karo!</button>`;
+  const sl=$('#pitch');sl.oninput=()=>{sfx(120+sl.value*7,.07,'triangle',.07);$('#face').textContent=sl.value<35?'🐻':sl.value<60?'😊':sl.value<82?'😄':'🐭'};
+  $('#go').onclick=e=>{const d=Math.abs(sl.value-target),pts=Math.max(0,Math.round(120-d*2.2));addScore(pts,e.clientX,e.clientY);
+   stage.innerHTML=`<div class="big">${d<=6?'🌟 Perfect awaaz!':d<=16?'👏 Bahut badhiya!':d<=32?'🙂 Theek-thaak':'😅 Pitch idhar-udhar ho gaya'}</div><p class="sub">Target pitch tha <b>${target}</b>, tumne rakha <b>${sl.value}</b><br>+${pts} points</p>`;
+   d<=16?good():bad();i++;later(show,1500)}};show()},
+/* 102 reaction */
+reaction(){let i=0,fouls=0,best=9999;const total=8;
+ const show=()=>{if(i>=total)return endGame(score>=380&&fouls<4,`⚡ Best reaction: <b>${best}ms</b> · Fouls: ${fouls}<br>`+(best<260?'Bijli jaise reflexes! Reaction King tum hi ho!':'Aur practice karo, king banna hai!'));
+  level=i+1;hud();let state='wait',t0=0;
+  stage.innerHTML=`<div class="big">Round ${i+1}/${total}</div><p class="sub">Laal pe <b>rukna</b> hai... Hara hote hi jitni jaldi ho sake TAP karo!</p>
+  <button class="btn" id="pad" style="min-height:220px;font-size:34px;background:linear-gradient(135deg,#ff5d5d,#c81e1e);color:#fff">🔴 RUKO...</button><p class="sub">Fouls: ${fouls} · Best: ${best===9999?'—':best+'ms'}</p>`;
+  const pad=$('#pad');const delay=900+Math.random()*2600;
+  const to=later(()=>{state='go';t0=performance.now();pad.style.background='linear-gradient(135deg,#3dff8e,#0a9d4d)';pad.textContent='🟢 TAP KARO!';sfx(980,.15,'square',.1)},delay);
+  const tap=e=>{if(state==='done')return;if(state==='wait'){state='done';clearTimeout(to);fouls++;bad();pad.textContent='❌ Foul! Jaldi tap kar diya';pad.classList.add('shake');i++;later(show,1300);return}
+   state='done';const ms=Math.round(performance.now()-t0);best=Math.min(best,ms);const pts=Math.max(10,Math.round(160-ms/4));addScore(pts,e.clientX,e.clientY);good();
+   pad.style.background='linear-gradient(135deg,#ffe93d,#ff9d2e)';pad.textContent=`⚡ ${ms}ms! +${pts}`;i++;later(show,1300)};
+  pad.onclick=tap;window._space=()=>tap({clientX:innerWidth/2,clientY:300})};show()},
+/* 103 tower */
+tower(){stage.innerHTML=`<div class="big">🏗️ Team Tower</div><p class="sub">Block idhar-udhar ja raha hai — sahi time pe DROP karo (ya Space). Har 3 floor pe team bot 🤖 tower sambhal ke width badha dega. 14 floor = jeet!</p>
+ <canvas class="game" id="cv" width="360" height="400"></canvas><button class="btn" id="drop">⬇️ Block Girao!</button><p class="sub" id="tmsg">Team bots ready hain! 🤖🦾</p>`;
+ const cv=$('#cv'),c=cv.getContext('2d');const dpr=Math.min(devicePixelRatio||1,2);cv.width=360*dpr;cv.height=400*dpr;cv.style.width='360px';cv.style.height='400px';c.scale(dpr,dpr);
+ let blocks=[{x:110,w:140}],cur={x:0,w:140,dir:1,sp:2.2},floor=0,over=false;
+ const draw=()=>{c.clearRect(0,0,360,400);const cam=Math.max(0,(blocks.length-8)*26);
+  blocks.forEach((b,idx)=>{const y=374-idx*26+cam;if(y>400)return;c.fillStyle=`hsl(${200+idx*14},85%,${58-idx}%)`;c.beginPath();c.roundRect(b.x,y-24,b.w,24,5);c.fill();c.fillStyle='#ffffff88';c.fillRect(b.x+4,y-21,b.w-8,5)});
+  if(!over){const y=374-blocks.length*26+cam;c.fillStyle='#ffe93d';c.beginPath();c.roundRect(cur.x,y-24,cur.w,24,5);c.fill();c.strokeStyle='#fff';c.setLineDash([4,4]);c.beginPath();c.moveTo(cur.x+cur.w/2,0);c.lineTo(cur.x+cur.w/2,y-24);c.stroke();c.setLineDash([])}
+  c.font='24px serif';c.fillText('🤖',8,392);c.fillText('🦾',322,392);c.fillStyle='#fff';c.font='bold 16px sans-serif';c.fillText('Floor: '+floor+'/14',128,22)};
+ const step=()=>{if(over||!playing)return;if(!paused){cur.x+=cur.dir*cur.sp;if(cur.x<0||cur.x+cur.w>360)cur.dir*=-1;draw()}raf=requestAnimationFrame(step)};step();
+ const drop=()=>{if(over||paused)return;const prev=blocks[blocks.length-1];const left=Math.max(cur.x,prev.x),right=Math.min(cur.x+cur.w,prev.x+prev.w),w=right-left;
+  if(w<=4){over=true;bad();return endGame(false,`🏗️ Tower gir gaya ${floor} floor pe! Team ne bahut koshish ki.`)}
+  const perfect=Math.abs(cur.x-prev.x)<7;blocks.push({x:left,w});floor++;level=1+Math.floor(floor/3);const pts=perfect?60:30;addScore(pts,180,200);perfect?(good(),toast('🌟 Perfect drop! +60')):clickS();
+  if(floor%3===0&&floor<14){blocks[blocks.length-1].w=Math.min(160,blocks[blocks.length-1].w+22);blocks[blocks.length-1].x=Math.max(0,blocks[blocks.length-1].x-11);$('#tmsg').textContent='🤖 Team bot ne tower sambhala — width badh gayi!';sfx(880,.15,'triangle')}
+  if(floor>=14){over=true;draw();return endGame(true,'🏗️ 14 floor ka tower ban gaya! Team work kamaal ka tha!')}
+  cur={x:Math.random()<.5?0:360-blocks[blocks.length-1].w,w:blocks[blocks.length-1].w,dir:Math.random()<.5?1:-1,sp:2.2+floor*.32}};
+ $('#drop').onclick=drop;window._space=drop;cv.onclick=drop},
+/* 104 spy */
+spy(){let i=0,caught=0;const R=shuffle(CFG.rounds);
+ const show=()=>{if(i>=R.length)return endGame(caught>=4,`🕵️ Tumne ${caught}/${R.length} spy pakde! `+(caught>=5?'Jasoos number 1!':'Spy thode chaalaak nikle!'));
+  level=i+1;hud();const[word,people,spyIdx]=R[i];
+  stage.innerHTML=`<div class="big">🕵️ Secret Word: ???</div><p class="sub">Teen logon ko word pata hai, ek spy ko nahi — wo andaze se bol raha hai. Kiski baat sabse ajeeb lagi?</p>`+
+   people.map((p,idx)=>`<button class="btn alt" data-i="${idx}" style="text-align:left">🧑 <b>${p[0]}:</b> “${p[1]}”</button>`).join('');
+  stage.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{const pick=+b.dataset.i;const ok=pick===spyIdx;if(ok){caught++;addScore(120,e.clientX,e.clientY);good()}else bad();
+   stage.innerHTML=`<div class="big">${ok?'🎯 Spy pakda gaya!':'😱 Galat ilzaam!'}</div><p class="sub">Secret word tha: <b>${word}</b><br>Spy tha: <b>${people[spyIdx][0]}</b> — uski baat topic se alag thi!<br>${ok?'+120 points':'Koi points nahi'}</p>`;
+   i++;later(show,2200)})};show()},
+/* 105 story */
+story(){let i=0;const C=CFG.chapters;let trail=[];
+ const show=()=>{if(i>=C.length)return endGame(score>=130,'📖 Kahani khatm!<br>'+trail.join(' → ')+'<br>'+(score>=155?'🌟 Blockbuster kahani! Publisher bulao!':'Mast kahani bani!'));
+  level=i+1;hud();const[text,opts]=C[i];
+  stage.innerHTML=`<div class="big">Chapter ${i+1}/${C.length}</div><div class="card pop" style="font-size:20px;line-height:1.6">${text}</div><p class="sub">Aage kya hoga? Choice tumhari, twist hamara!</p>`+
+   shuffle(opts).map((o,idx)=>`<button class="btn ${idx?'alt':''}" data-p="${o[1]}" data-t="${encodeURIComponent(o[2])}">${o[0]}</button>`).join('');
+  stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{const pts=+b.dataset.p;addScore(pts*2,e.clientX,e.clientY);good();trail.push(b.textContent);
+   stage.innerHTML=`<div class="big pop">🌀 TWIST!</div><div class="card" style="font-size:20px;line-height:1.6">${decodeURIComponent(b.dataset.t)}</div><p class="sub">+${pts*2} creativity points</p>`;
+   i++;later(show,2400)})};show()},
+/* 106 drawing telephone */
+drawtel(){let i=0;const R=shuffle(CFG.prompts);
+ const show=()=>{if(i>=R.length)return endGame(score>=300,'🎨 Drawing Telephone complete! Bots ne tumhari drawings ka kya haal kiya, dekha? 😂');
+  level=i+1;hud();const[prompt,answer,...opts]=R[i];let strokes=0,drawing=false,last=null,secs=25;
+  stage.innerHTML=`<div class="big">Draw karo: ${prompt}</div><p class="sub">Ungli/mouse se banao — <b id="tm">${secs}</b>s bache. Phir bots isko badal ke aage bhejenge!</p>
+  <canvas class="game" id="cv" width="340" height="300" style="background:#fff"></canvas>
+  <div class="grid2"><button class="btn alt" id="clr">🧽 Saaf Karo</button><button class="btn" id="done">📤 Bots Ko Bhejo</button></div>`;
+  const cv=$('#cv'),c=cv.getContext('2d');c.lineWidth=6;c.lineCap='round';c.strokeStyle='#222';
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*340/r.width,(e.clientY-r.top)*300/r.height]};
+  cv.onpointerdown=e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!drawing)return;const p=pos(e);c.beginPath();c.moveTo(last[0],last[1]);c.lineTo(p[0],p[1]);c.stroke();strokes+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p};
+  cv.onpointerup=()=>drawing=false;
+  $('#clr').onclick=()=>{c.clearRect(0,0,340,300);strokes=0;clickS()};
+  const tick=every(()=>{secs--;const t=$('#tm');if(t)t.textContent=secs;if(secs<=0){clearInterval(tick);finish()}},1000);
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;clearInterval(tick);
+   const img=cv.toDataURL();const drawPts=Math.min(60,Math.round(strokes/14));
+   stage.innerHTML=`<div class="big">🤖 Bots ne badal diya!</div><p class="sub">Bot 1 ne ulta kiya, Bot 2 ne rang badla, Bot 3 ne kuch aur samjha...<br>Ab ye kya lag raha hai? Guess karo!</p>
+   <img src="${img}" style="display:block;margin:0 auto;max-width:300px;width:100%;background:#fff;border-radius:16px;transform:scaleX(-1) rotate(4deg);filter:hue-rotate(120deg) saturate(2)">`+
+   shuffle(opts).map(o=>`<button class="btn alt" data-o="${o}">${o}</button>`).join('');
+   stage.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{const ok=b.dataset.o.includes(answer);const pts=drawPts+(ok?70:10);addScore(pts,e.clientX,e.clientY);ok?good():bad();
+    stage.innerHTML=`<div class="big">${ok?'🎯 Sahi pehchana!':'😂 Bots jeet gaye!'}</div><p class="sub">Asli drawing thi: <b>${prompt}</b><br>Drawing points: ${drawPts} · Guess: ${ok?70:10} · Kul +${pts}</p>`;
+    i++;later(show,2000)})};
+  $('#done').onclick=finish};show()},
+/* 107 blind ranking */
+blind(){let setI=0;const sets=shuffle(CFG.sets);
+ const playSet=()=>{if(setI>=sets.length)return endGame(score>=500,'🙈 Blind Ranking complete! Bina jaane rank karna asaan nahi tha!');
+  level=setI+1;hud();const items=shuffle(sets[setI]);let idx=0;const slots=[null,null,null,null,null];
+  const render=()=>{if(idx>=items.length){const powers=slots.map(s=>s[1]);let pts=0;for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)if(powers[a]>powers[b])pts+=18;
+    const perfect=[...items].sort((x,y)=>y[1]-x[1]).every((it,k)=>slots[k][0]===it[0]);if(perfect)pts+=60;addScore(pts,innerWidth/2,240);pts>=150?good():clickS();
+    stage.innerHTML=`<div class="big">${perfect?'🌟 PERFECT RANKING!':'📊 Result'}</div>`+slots.map((s,k)=>`<div class="card" style="margin:6px 0;text-align:left"><b>#${k+1}</b> ${s[0]} <span style="float:right">Power ${s[1]}</span></div>`).join('')+`<p class="sub">+${pts} points</p>`;
+    setI++;later(playSet,3000);return}
+   stage.innerHTML=`<div class="big pop">${items[idx][0]}</div><p class="sub">Isko kahan rakhoge? Agla item kya hoga, kisi ko nahi pata! (${idx+1}/5)</p>`+
+    slots.map((s,k)=>`<div class="slot ${s?'filled':''}" data-k="${k}" style="margin:7px 0"><b>#${k+1}</b> ${s?s[0]:'— khaali jagah, tap karo —'}</div>`).join('');
+   stage.querySelectorAll('.slot:not(.filled)').forEach(el=>el.onclick=()=>{slots[+el.dataset.k]=items[idx];idx++;clickS();render()})};
+  render()};playSet()},
+/* 108 mystery */
+mystery(){let i=0;const R=shuffle(CFG.rounds);
+ const show=()=>{if(i>=R.length)return endGame(score>=380,'🎁 Saare dabbe khul gaye! '+(score>=520?'Tum toh mind reader ho!':'Badhiya guessing!'));
+  level=i+1;hud();const[answer,clues,opts]=R[i];let shown=0;
+  const render=()=>{stage.innerHTML=`<div class="big pop">🎁 Mystery Box ${i+1}/${R.length}</div><div style="font-size:80px;text-align:center">🎁</div>
+   ${clues.slice(0,shown).map(c=>`<div class="card" style="margin:6px 0">💡 ${c}</div>`).join('')}
+   <p class="sub">Abhi guess karne pe <b>${120-shown*30}</b> points milenge</p>
+   ${shown<clues.length?`<button class="btn alt" id="clue">💡 Clue Kholo (-30 points)</button>`:''}`+
+   shuffle(opts).map(o=>`<button class="btn" data-o="${o}">${o}</button>`).join('');
+   const cb=$('#clue');if(cb)cb.onclick=()=>{shown++;clickS();render()};
+   stage.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{const ok=b.dataset.o===answer;const pts=ok?120-shown*30:0;addScore(pts,e.clientX,e.clientY);ok?good():bad();
+    stage.innerHTML=`<div class="big pop">${ok?'🎉 Sahi guess!':'😅 Galat!'}</div><div style="font-size:80px;text-align:center">${answer.split(' ')[0]}</div><p class="sub">Dabbe mein tha: <b>${answer}</b>${ok?'<br>+'+pts+' points':''}</p>`;
+    i++;later(show,1900)})};render()};show()},
+/* 109 laugh */
+laugh(){let i=0,face=100;const J=shuffle(CFG.jokes);
+ const show=()=>{if(i>=J.length)return endGame(face>0&&score>=300,`🤣 Straight-face meter: ${Math.max(0,face)}%<br>`+(face>60?'Pathar dil! Koi hansa nahi saka!':'Bach gaye, hasi ruk gayi!'));
+  level=i+1;hud();const[setup,punch]=J[i];
+  stage.innerHTML=`<div class="big">Round ${i+1}: Doosron ko hasao!</div><div class="card" style="font-size:20px">${setup}...</div>
+  <p class="sub">Punchline ke liye needle <b>hare zone</b> mein rokna hai. Sahi timing = zor ki hasi!</p>
+  <div class="meter"><div class="needle" id="nd" style="left:0%"></div></div>
+  <button class="btn" id="hit">🎤 Punchline Maaro!</button><p class="sub">😐 Straight-face: ${face}%</p>`;
+  let pos=0,dir=1,stopped=false;const sp=1.6+i*.35;
+  const anim=()=>{if(stopped||!playing)return;if(!paused){pos+=dir*sp;if(pos>98||pos<0)dir*=-1;const nd=$('#nd');if(nd)nd.style.left=pos+'%'}raf=requestAnimationFrame(anim)};anim();
+  const hit=e=>{if(stopped)return;stopped=true;const d=Math.abs(pos-50);const pts=Math.max(5,Math.round(110-d*2.4));addScore(pts,e.clientX||innerWidth/2,260);d<14?good():clickS();
+   stage.innerHTML=`<div class="big">${d<14?'🤣🤣 Sab lotpot ho gaye!':d<30?'😂 Achhi hasi aayi!':'🙂 Halki si muskurahat'}</div><div class="card" style="font-size:20px">${punch}</div><p class="sub">+${pts} points</p>`;
+   later(resist,2000)};$('#hit').onclick=hit;window._space=()=>hit({})};
+ const resist=()=>{let urge=0,taps=0;const need=6+i;
+  stage.innerHTML=`<div class="big">😤 Ab bots tumhe hasayenge!</div><p class="sub">Hasi ka meter badh raha hai — <b>RESIST</b> button baar-baar dabake hasi roko! (${need} baar)</p>
+  <div style="font-size:70px;text-align:center" id="face2">😐</div><div class="bar"><i id="urge" style="width:0%"></i></div>
+  <button class="btn" id="res">✋ RESIST! Hasna Mana Hai (${taps}/${need})</button>`;
+  const tick=every(()=>{urge+=3.2+i*.5;const u=$('#urge');if(u)u.style.width=Math.min(100,urge)+'%';const f=$('#face2');if(f)f.textContent=urge>75?'🤣':urge>50?'😆':urge>25?'😏':'😐';
+   if(urge>=100){clearInterval(tick);face-=34;bad();stage.innerHTML=`<div class="big">🤣 Has diye tum!</div><p class="sub">Straight-face meter: ${Math.max(0,face)}%</p>`;
+    if(face<=0)return later(()=>endGame(false,'🤣 Tum has-has ke out ho gaye! Last Laugh bots ka hua.'),1400);i++;later(show,1600)}},120);
+  $('#res').onclick=e=>{taps++;urge=Math.max(0,urge-16);clickS();e.target.textContent=`✋ RESIST! Hasna Mana Hai (${taps}/${need})`;
+   if(taps>=need){clearInterval(tick);addScore(50,e.clientX,e.clientY);good();stage.innerHTML=`<div class="big">😐 Hasi rok li!</div><p class="sub">+50 points · Straight-face: ${face}%</p>`;i++;later(show,1500)}}};
+ show()},
+/* 110 silent */
+silent(){const pads=[['👆','Upar'],['👇','Neeche'],['👈','Baayein'],['👉','Daayein'],['✋','Ruko'],['👌','OK']];
+ let round=0,lives=3;
+ const show=()=>{if(round>=6)return endGame(true,'🤫 Saare silent missions complete! Bina bole team jeet gayi!');
+  level=round+1;hud();const seq=Array.from({length:3+round},()=>Math.floor(Math.random()*6));let input=[],accepting=false;
+  stage.innerHTML=`<div class="big">🤫 Mission ${round+1}/6</div><p class="sub" id="smsg">Bots ishare kar rahe hain... dhyaan se dekho 👀<br>❤️ Lives: ${lives}</p>
+  <div class="grid3">${pads.map((p,k)=>`<button class="pad" data-k="${k}">${p[0]}<div style="font-size:13px">${p[1]}</div></button>`).join('')}</div>`;
+  const els=[...stage.querySelectorAll('.pad')];
+  seq.forEach((k,idx)=>later(()=>{els[k].classList.add('lit');sfx(400+k*90,.18,'triangle');later(()=>els[k].classList.remove('lit'),420);
+   if(idx===seq.length-1)later(()=>{accepting=true;$('#smsg').innerHTML=`Ab tumhari baari! Wahi sequence repeat karo (${seq.length} ishare)<br>❤️ Lives: ${lives}`},520)},700+idx*650));
+  els.forEach(el=>el.onclick=e=>{if(!accepting)return;const k=+el.dataset.k;el.classList.add('lit');sfx(400+k*90,.15,'triangle');later(()=>el.classList.remove('lit'),250);
+   if(k!==seq[input.length]){lives--;bad();accepting=false;stage.classList.add('shake');later(()=>stage.classList.remove('shake'),350);
+    if(lives<=0)return later(()=>endGame(false,'🤫 Team confuse ho gayi! Mission fail.'),600);
+    toast('❌ Galat ishara! Lives: '+lives);return later(show,1200)}
+   input.push(k);if(input.length===seq.length){accepting=false;const pts=60+round*30;addScore(pts,e.clientX,e.clientY);good();
+    stage.innerHTML=`<div class="big pop">✅ Mission ${round+1} Complete!</div><p class="sub">Bina bole samajh gaye! +${pts} points</p>`;round++;later(show,1500)}})};
+ show()},
+/* tycoon 111-125 */
+tycoon(){const T=CFG;let money=6000,day=1,rating=62,price=3,staff=1,mkt=0;const fac=[1,0,0];const DAYS=30;let eventDay=4+Math.floor(Math.random()*3),busy=false;
+ const facCost=k=>Math.round(900*Math.pow(1.75,fac[k])*(k+1));
+ const visitors=()=>Math.max(0,Math.round((40+fac[0]*55+fac[1]*75+fac[2]*95+staff*22+mkt*38)*(rating/70)*(1.65-price*.16)*(0.85+Math.random()*.3)));
+ const goal=26000;
+ const render=msg=>{level=1+Math.min(5,Math.floor(money/6000));score=Math.max(0,money-6000)+rating*10;hud();
+  stage.innerHTML=`<div class="big">${CFG.emoji} ${CFG.title}</div>
+  <div class="grid3">
+   <div class="card stat">💰 Paisa<b>${fmt(money)}</b></div>
+   <div class="card stat">📅 Din<b>${day}/${DAYS}</b></div>
+   <div class="card stat">⭐ Rating<b>${Math.round(rating)}/100</b></div>
+   <div class="card stat">👥 ${T.unit}/din<b>~${visitors()}</b></div>
+   <div class="card stat">🎟️ Ticket Price<b>${'₹'.repeat(1)}${price*100}</b></div>
+   <div class="card stat">🎯 Goal<b>${fmt(goal)}</b></div>
+  </div>
+  <div class="bar"><i style="width:${Math.min(100,money/goal*100)}%"></i></div>
+  ${msg?`<div class="card pop" style="margin:8px 0">${msg}</div>`:''}
+  <p class="sub"><b>Upgrade karo</b> — zyada ${T.unit}, zyada kamaai:</p>
+  ${T.fac.map((f,k)=>`<button class="btn ${k?'alt':''}" data-fac="${k}" ${money<facCost(k)?'disabled':''} style="text-align:left">${f[0]} — Level ${fac[k]}<br><small>${f[1]} · Upgrade: ${fmt(facCost(k))}</small></button>`).join('')}
+  <div class="grid2">
+   <button class="btn alt" id="hire" ${money<700+staff*450?'disabled':''}>🧑‍🤝‍🧑 ${T.staff} (${staff})<br><small>Hire: ${fmt(700+staff*450)} · service better</small></button>
+   <button class="btn alt" id="mktb" ${money<600+mkt*500?'disabled':''}>📣 ${T.mkt} (${mkt})<br><small>Campaign: ${fmt(600+mkt*500)} · bheed badhegi</small></button>
+   <button class="btn alt" id="pdown" ${price<=1?'disabled':''}>🎟️ Price Kam Karo<br><small>Zyada ${T.unit} aayenge</small></button>
+   <button class="btn alt" id="pup" ${price>=6?'disabled':''}>🎟️ Price Badhao<br><small>Per head zyada, bheed kam</small></button>
+  </div>
+  <button class="btn" id="next" style="font-size:21px">▶️ Agla Din Chalao (Day ${day+1})</button>
+  <p class="sub">Har din: kamaai − kharcha (staff, maintenance). ${DAYS} din mein ${fmt(goal)} + rating 70+ = Empire! 🏆</p>`;
+  stage.querySelectorAll('[data-fac]').forEach(b=>b.onclick=e=>{const k=+b.dataset.fac;money-=facCost(k);fac[k]++;rating=Math.min(100,rating+2);good();burst(e.clientX,e.clientY,24);render(`✅ <b>${T.fac[k][0]}</b> Level ${fac[k]} ho gaya! Rating +2`)});
+  $('#hire').onclick=()=>{money-=700+staff*450;staff++;rating=Math.min(100,rating+1);clickS();render(`🧑‍🤝‍🧑 Naya staff join kar gaya! Kul ${staff}`)};
+  $('#mktb').onclick=()=>{money-=600+mkt*500;mkt++;rating=Math.min(100,rating+1);clickS();render(`📣 ${T.mkt} campaign live! Bheed badhegi`)};
+  $('#pdown').onclick=()=>{price--;clickS();render('🎟️ Price kam — ab zyada log aayenge')};
+  $('#pup').onclick=()=>{price++;clickS();render('🎟️ Price badha — per head kamaai zyada')};
+  $('#next').onclick=nextDay};
+ const nextDay=()=>{if(busy)return;const v=visitors();const income=Math.round(v*price*2.7);const costs=staff*260+(fac[0]+fac[1]+fac[2])*130+350;
+  money+=income-costs;day++;
+  rating=Math.max(5,Math.min(100,rating+(staff*7+fac[0]+fac[1]*2+fac[2]*2>26?1.2:-1.6)+(price>=5?-2:price<=2?1.5:0)+(Math.random()*3-1.5)));
+  if(money<0)return endGame(false,`💸 Paisa khatm ho gaya Day ${day} pe! ${CFG.title} band karna pada. Kharcha sambhal ke chalao!`);
+  if(day>DAYS){const win=money>=goal&&rating>=70;return endGame(win,win?`🏆 ${fmt(money)} aur rating ${Math.round(rating)} — tumne sach mein Empire bana liya!`:`📅 ${DAYS} din khatm. Paisa: ${fmt(money)} (goal ${fmt(goal)}), Rating: ${Math.round(rating)} (goal 70). ${money>=goal?'Rating pe dhyaan do!':'Upgrades jaldi karo, price balance rakho!'}`)}
+  if(day===eventDay){busy=true;const ev=rnd(T.events);eventDay=day+4+Math.floor(Math.random()*4);
+   stage.innerHTML=`<div class="big pop">📰 Breaking News — Day ${day}</div><div class="card" style="font-size:20px;line-height:1.6">${ev[0]}</div><p class="sub">Manager sahab, kya faisla hai?</p>`+
+    ev[1].map((o,k)=>`<button class="btn ${k?'alt':''}" data-ev="${k}">${o[0]}</button>`).join('');
+   stage.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{const o=ev[1][+b.dataset.ev];if(o[1]==='pay')money-=o[2];rating=Math.max(5,Math.min(100,rating+o[3]));busy=false;o[3]>=0?good():bad();
+    render(`📰 Faisla liya gaya! Rating ${o[3]>=0?'+':''}${o[3]} · Kal ki kamaai: ${fmt(income)} − kharcha ${fmt(costs)}`)});return}
+  clickS();render(`📅 Day ${day-1} report: <b>${v} ${T.unit}</b> aaye · Kamaai <b>${fmt(income)}</b> − Kharcha ${fmt(costs)} = <b>${income-costs>=0?'+':''}${fmt(income-costs)}</b>`)};
+ render(`👋 Swagat hai boss! ${fmt(money)} se shuruaat hai. Pehle upgrade karo, phir din chalao. Goal: ${DAYS} din mein ${fmt(goal)}!`)}
+};
+hud();
+</script></body></html>

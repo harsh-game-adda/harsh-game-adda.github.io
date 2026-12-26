@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reverse Story — Harsh Game Adda</title>
+<style>:root{--c1:#431407;--c2:#c2410c;--c3:#1c0a02;--accent:#f97316;--accent2:#eab308;--glow:rgba(249,115,22,.45)}</style><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;overflow-x:hidden}
+body{background:linear-gradient(160deg,var(--c1),var(--c2) 55%,var(--c3));background-attachment:fixed;min-height:100dvh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.28),transparent 32%),radial-gradient(circle at 85% 90%,rgba(255,255,255,.18),transparent 38%),radial-gradient(circle at 80% 15%,var(--glow),transparent 30%);pointer-events:none;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateY(-8px) scale(1)}to{transform:translateY(10px) scale(1.04)}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.shaking{animation:shake .45s}
+#app{position:relative;max-width:760px;margin:0 auto;padding:10px 12px 28px;z-index:2}
+header{display:flex;align-items:center;gap:8px;padding:8px 2px}
+.logo{font-size:30px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:floaty 3s ease-in-out infinite}
+h1{font-size:clamp(19px,5vw,28px);margin:0;line-height:1.05;text-shadow:0 3px 10px rgba(0,0,0,.35)}
+.sub{font-size:12px;opacity:.88}
+#hud{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.pill{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);padding:7px 11px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.iconbtn{margin-left:auto;display:flex;gap:7px}
+button{font:inherit;cursor:pointer;border:0;color:#fff}
+.ibtn{width:42px;height:42px;border-radius:13px;background:rgba(0,0,0,.36);border:1px solid rgba(255,255,255,.4);font-size:19px}
+.ibtn:active{transform:scale(.93)}
+#stage{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.38);border-radius:24px;padding:16px;min-height:430px;box-shadow:0 18px 45px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(10px);position:relative;overflow:hidden}
+#stage:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.13),transparent 45%);pointer-events:none}
+#stage>*{position:relative;z-index:1;animation:rise .35s both}
+.card{background:rgba(10,10,35,.42);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.scene{font-size:clamp(44px,13vw,82px);text-align:center;line-height:1.25;padding:14px 6px;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(0,0,0,.22));border:1px solid rgba(255,255,255,.35);text-shadow:0 8px 18px rgba(0,0,0,.35)}
+.q{font-size:clamp(18px,4.6vw,23px);font-weight:850;line-height:1.35;margin:10px 0}
+.small{font-size:14px;opacity:.92;line-height:1.5}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.choices{grid-template-columns:1fr}}
+.choice,.btn{background:linear-gradient(145deg,var(--accent),var(--accent2));border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:14px 15px;font-weight:850;font-size:16px;text-align:left;box-shadow:0 7px 0 rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.22);transition:transform .12s,filter .12s;line-height:1.35}
+.choice:hover,.btn:hover{filter:brightness(1.12)}
+.choice:active,.btn:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.choice.right{background:linear-gradient(145deg,#16a34a,#4ade80)!important}
+.choice.wrong{background:linear-gradient(145deg,#dc2626,#f97316)!important;animation:shake .4s}
+.choice:disabled{opacity:.75;cursor:default}
+.btn{text-align:center;display:inline-block}
+.btn.alt{background:linear-gradient(145deg,#334155,#64748b)}
+.btn.big{font-size:20px;padding:16px 28px;border-radius:999px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px}
+.grid{display:grid;gap:9px;margin-top:12px}
+.tile{min-height:74px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(0,0,0,.28));border:2px solid rgba(255,255,255,.4);font-size:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;transition:transform .15s}
+.tile small{font-size:12px;font-weight:800}
+.tile:active{transform:scale(.95)}
+.tile.sel{outline:4px solid #fde047;transform:scale(1.04)}
+.tile.good{background:linear-gradient(145deg,#15803d,#4ade80)}
+.tile.bad{background:linear-gradient(145deg,#b91c1c,#fb7185)}
+.tile.dim{opacity:.45}
+.meter{height:16px;background:rgba(0,0,0,.45);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.4);margin:5px 0 10px}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,#facc15,#4ade80);border-radius:999px;transition:width .4s}
+.chat{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.bubble{max-width:86%;padding:11px 14px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.92);color:#172554;font-weight:700;line-height:1.4;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.bubble.me{align-self:flex-end;border-radius:18px 18px 5px 18px;background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff}
+.bubble b{display:block;font-size:12px;opacity:.7;margin-bottom:2px}
+input[type=text],input[type=number]{font:inherit;font-size:22px;font-weight:900;text-align:center;letter-spacing:6px;width:190px;padding:12px;border-radius:15px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.4);color:#fff;outline:none}
+canvas.game{width:100%;height:auto;display:block;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.3));border:1px solid rgba(255,255,255,.4);touch-action:none}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,5,25,.62);backdrop-filter:blur(7px)}
+.overlay.hide{display:none}
+.panel{max-width:520px;width:100%;text-align:center;background:linear-gradient(160deg,var(--c2),var(--c3));border:1px solid rgba(255,255,255,.5);border-radius:28px;padding:26px 22px;box-shadow:0 25px 60px rgba(0,0,0,.5);animation:pop .35s both;max-height:92dvh;overflow:auto}
+.panel .big-emoji{font-size:76px;line-height:1;animation:floaty 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.panel h2{font-size:32px;margin:10px 0 6px}
+.how{text-align:left;background:rgba(0,0,0,.3);border-radius:16px;padding:13px 16px;line-height:1.65;font-size:15px;margin:14px 0}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+.float-score{position:fixed;z-index:31;font-weight:950;font-size:24px;color:#fde047;text-shadow:0 3px 8px rgba(0,0,0,.6);pointer-events:none;animation:floatUp 1s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-70px) scale(1.25);opacity:0}}
+.feedback{min-height:28px;text-align:center;font-weight:900;font-size:17px;margin-top:12px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.progress{height:10px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#fde047,#fb7185,#a78bfa);transition:width .35s}
+.kbd{background:rgba(0,0,0,.45);padding:2px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.4);font-weight:800}
+.shadowed{filter:brightness(0) drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.tag{display:inline-block;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.4);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:850;margin:2px}
+footer{text-align:center;opacity:.75;font-size:12px;margin-top:12px}
+</style></head>
+<body><canvas id="fx"></canvas><div id="app">
+<header><div class="logo">🔄</div><div><h1>Reverse Story</h1><div class="sub">Kahani ka ant diya hai — shuruaat tak ulta jao!</div></div>
+<div class="iconbtn"><button class="ibtn" id="muteBtn" aria-label="Sound">🔊</button><button class="ibtn" id="pauseBtn" aria-label="Pause">⏸️</button><button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></div></header>
+<div id="hud"><span class="pill" id="score">⭐ 0</span><span class="pill" id="level">🎯 Level 1</span><span class="pill" id="lives">❤️❤️❤️</span><span class="pill" id="best">🏆 0</span></div>
+<main id="stage"><div class="scene">🔄</div><p class="q" style="text-align:center">Start dabao, khel shuru!</p></main>
+<footer>Harsh Game Adda • Touch + Keyboard • <span class="kbd">P</span> Pause <span class="kbd">M</span> Mute <span class="kbd">R</span> Restart</footer></div>
+<div class="overlay" id="startOv"><div class="panel"><div class="big-emoji">🔄</div><h2>Reverse Story</h2><p class="small">Kahani ka ant diya hai — shuruaat tak ulta jao!</p>
+<div class="how"><b>🎮 Kaise khelein?</b><br>Scenes ulta-pulta hain. Kahani ko AAKHIR se SHURUAAT ki taraf sahi order mein tap karo. Ulta socho!<br>❤️ 3 lives milengi. 5 level clear karo toh jeet, phir endless mode bhi hai!</div>
+<button class="btn big" id="startBtn">▶️ Khel Shuru Karo</button></div></div>
+<div class="overlay hide" id="pauseOv"><div class="panel"><div class="big-emoji">⏸️</div><h2>Ruka Hua Hai</h2><p class="small">Chai pee lo, phir continue karo ☕</p><button class="btn big" id="resumeBtn">▶️ Continue</button></div></div>
+<div class="overlay hide" id="endOv"><div class="panel"><div class="big-emoji" id="endEmoji">🏆</div><h2 id="endTitle">Jeet Gaye!</h2><p class="small" id="endMsg"></p>
+<div class="row"><button class="btn big" id="continueBtn">♾️ Endless Khelo</button><button class="btn big alt" id="againBtn">↻ Phir Se Khelo</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let AC=null,muted=false;
+function tone(f,d=.14,type='sine',v=.16,delay=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function sfx(n){if(n==='click')tone(620,.07,'triangle',.1);else if(n==='good'){tone(660,.12,'triangle',.16);tone(880,.16,'triangle',.16,.09);tone(1320,.2,'sine',.13,.18)}else if(n==='bad'){tone(220,.22,'sawtooth',.11);tone(150,.28,'sawtooth',.1,.1)}else if(n==='win')[523,659,784,1047,1319].forEach((f,i)=>tone(f,.24,'triangle',.17,i*.12));else if(n==='pop')tone(ri(500,900),.08,'square',.07);else if(n==='coin'){tone(988,.09,'square',.09);tone(1319,.18,'square',.09,.08)}else tone(440,.1)}
+const G={score:0,level:1,lives:3,paused:false,started:false,endless:false,token:0,timers:[],best:+(localStorage.getItem('ga_'+document.title)||0),
+ hud(){$('#score').textContent='⭐ '+this.score;$('#level').textContent='🎯 Level '+this.level;$('#lives').textContent='❤️'.repeat(Math.max(0,this.lives))||'💔';$('#best').textContent='🏆 '+Math.max(this.best,this.score)},
+ add(n,x,y){this.score+=n;this.hud();let d=document.createElement('div');d.className='float-score';d.textContent=(n>0?'+':'')+n;d.style.left=(x||innerWidth/2-20)+'px';d.style.top=(y||innerHeight/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000);if(n>0)sfx('coin')},
+ shake(){$('#stage').classList.remove('shaking');void $('#stage').offsetWidth;$('#stage').classList.add('shaking')},
+ later(fn,ms){let t=this.token,id=setTimeout(()=>{if(t===this.token&&!this.paused)fn();else if(t===this.token)this.later(fn,250)},ms);this.timers.push(id);return id},
+ every(fn,ms){let t=this.token,id=setInterval(()=>{if(t!==this.token){clearInterval(id);return}if(!this.paused)fn()},ms);this.timers.push(id);return id},
+ clearTimers(){this.timers.forEach(id=>{clearTimeout(id);clearInterval(id)});this.timers=[]},
+ loop(fn){let t=this.token,last=performance.now();let step=now=>{if(t!==this.token)return;let dt=Math.min(.033,(now-last)/1000);last=now;if(!this.paused)fn(dt,now/1000);requestAnimationFrame(step)};requestAnimationFrame(step)},
+ confetti(n=90){let c=$('#fx'),x=c.getContext('2d');c.width=innerWidth*Math.min(devicePixelRatio||1,2);c.height=innerHeight*Math.min(devicePixelRatio||1,2);x.scale(Math.min(devicePixelRatio||1,2),Math.min(devicePixelRatio||1,2));let ps=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.4,vx:ri(-90,90),vy:ri(120,340),s:ri(5,11),r:Math.random()*6.28,c:pick(['#fde047','#fb7185','#4ade80','#60a5fa','#c084fc','#fff'])}));let t0=performance.now();let draw=t=>{let dt=(t-t0)/1000;t0=t;x.clearRect(0,0,innerWidth,innerHeight);ps.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.r+=dt*7;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);x.restore()});if(ps.some(p=>p.y<innerHeight+30))requestAnimationFrame(draw);else x.clearRect(0,0,innerWidth,innerHeight)};requestAnimationFrame(draw)},
+ lose(msg){this.lives--;this.hud();sfx('bad');this.shake();if(this.lives<=0)this.over(false,msg||'Lives khatam ho gayi!');return this.lives>0},
+ done(points,msg){this.add(points||100);sfx('good');this.confetti(70);let lv=this.level;this.later(()=>{if(lv>=5&&!this.endless){this.over(true,msg||'5 level clear! Tum toh pro nikle 🔥')}else{this.level++;this.hud();this.begin()}},900)},
+ begin(){this.token++;this.clearTimers();this.paused=false;$('#pauseOv').classList.add('hide');window.initLevel(this.level);this.hud();window.scrollTo({top:0,behavior:'smooth'})},
+ over(win,msg){this.token++;this.clearTimers();this.started=false;if(this.score>this.best){this.best=this.score;localStorage.setItem('ga_'+document.title,this.best)}this.hud();$('#endEmoji').textContent=win?'🏆':'💀';$('#endTitle').textContent=win?'Jeet Gaye! 🎉':'Game Over!';$('#endMsg').innerHTML=(msg||'')+'<br><br>⭐ Score: <b>'+this.score+'</b> &nbsp; 🎯 Level: <b>'+this.level+'</b><br>🏆 Best: <b>'+this.best+'</b>';$('#continueBtn').style.display=win?'inline-block':'none';$('#endOv').classList.remove('hide');if(win){sfx('win');this.confetti(160)}else sfx('bad')},
+ restart(){this.score=0;this.level=1;this.lives=3;this.endless=false;this.started=true;$('#startOv').classList.add('hide');$('#endOv').classList.add('hide');this.begin()},
+ feedback(txt,good){let f=$('#fb');if(f){f.innerHTML=txt;f.style.color=good===false?'#fecaca':'#bbf7d0'}}
+};
+function choiceGame(qHTML,options,correctIdx,explain,points){ // options array strings
+ $('#stage').innerHTML=qHTML+'<div class="choices">'+options.map((o,i)=>'<button class="choice" data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div>';
+ $$('.choice').forEach(b=>b.onclick=e=>{$$('.choice').forEach(x=>x.disabled=true);let i=+b.dataset.i;if(i===correctIdx){b.classList.add('right');G.feedback('✅ Sahi jawab! '+(explain||''),true);G.done(points||100)}else{b.classList.add('wrong');$$('.choice')[correctIdx].classList.add('right');G.feedback('❌ Galat! '+(explain||''),false);if(G.lose('Galat jawabon se lives khatam!'))G.later(()=>G.begin(),1500)}})}
+function shuffledChoices(correct,wrongs){let opts=shuffle([correct,...wrongs]);return{opts,idx:opts.indexOf(correct)}}
+$('#startBtn').onclick=()=>{sfx('click');G.restart()};
+$('#againBtn').onclick=()=>{sfx('click');G.restart()};
+$('#continueBtn').onclick=()=>{G.endless=true;G.level++;G.started=true;$('#endOv').classList.add('hide');G.begin()};
+$('#pauseBtn').onclick=()=>togglePause();
+$('#resumeBtn').onclick=()=>togglePause();
+$('#restartBtn').onclick=()=>{if(G.started||true)G.restart()};
+$('#muteBtn').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(!muted)sfx('click')};
+function togglePause(){if(!G.started)return;G.paused=!G.paused;$('#pauseOv').classList.toggle('hide',!G.paused);sfx('click')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.started&&!G.paused)togglePause()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key.toLowerCase()==='p')togglePause();if(e.key.toLowerCase()==='m')$('#muteBtn').click();if(e.key.toLowerCase()==='r'&&G.started)G.restart()});
+G.hud();
+
+
+const REV=[
+{end:"🏆 Hero ne trophy uthayi, sab taaliyan baja rahe the.",steps:["🏆 Trophy mili","💥 Aakhri shot maara","😰 Score barabar tha","🏏 Match shuru hua","🌅 Subah practice ki"]},
+{end:"🎂 Surprise party mein dost rone laga khushi se.",steps:["😭 Khushi ke aansu","🎉 Sab chillaye 'Surprise!'","🙈 Aankhon par patti bandhi","🎈 Ghar sajaya gaya","📱 Group chat mein plan bana"]},
+{end:"🌈 Baarish ke baad indradhanush nikla, bachche khelne lage.",steps:["🌈 Indradhanush nikla","☀️ Dhoop aayi","🌧️ Baarish ruki","⛈️ Tez baarish hui","☁️ Kaale baadal chhaye"]},
+{end:"🐶 Puppy apne naye ghar mein chain se so gaya.",steps:["😴 Chain ki neend","🥛 Doodh piya","🏠 Ghar aaya","📦 Dabbe mein mila","🌧️ Sadak par bheeg raha tha"]},
+{end:"🎓 Degree haath mein thi, maa ki aankhein bhar aayi.",steps:["🎓 Degree mili","📝 Aakhri exam diya","📚 Raat bhar padhai ki","🎒 College mein admission liya","🏫 School khatam hua"]},
+{end:"🍕 Pizza khatam, sab pet pakadke hass rahe the.",steps:["😋 Pet bhar gaya","🧀 Cheese kheenchha","🍕 Box khula","🛵 Delivery aayi","📱 Order kiya tha"]}];
+window.initLevel=function(lv){let s=pick(REV);let shuffled=shuffle(s.steps.map((t,i)=>({t,i})));let next=0;
+$('#stage').innerHTML='<div class="scene">🔄 📖 ⏪</div><div class="card"><span class="tag">🏁 Kahani ka ANT</span><p class="q">'+s.end+'</p><p class="small">Ab peeche jao — ant se shuruaat tak sahi order mein tap karo. <span id="prog">0/'+s.steps.length+'</span></p></div><div class="progress"><i id="bar" style="width:0%"></i></div><div class="grid" style="grid-template-columns:1fr">'+shuffled.map(o=>'<button class="choice" data-i="'+o.i+'" style="text-align:center">'+o.t+'</button>').join('')+'</div><div class="feedback" id="fb"></div>';
+$$('.choice').forEach(b=>b.onclick=e=>{let i=+b.dataset.i;if(i===next){b.classList.add('right');b.disabled=true;next++;sfx('pop');G.add(25,e.clientX,e.clientY);$('#prog').textContent=next+'/'+s.steps.length;$('#bar').style.width=(next/s.steps.length*100)+'%';if(next===s.steps.length){G.feedback('🔄 Poori kahani ulta samajh aa gayi!',true);G.done(90+lv*15)}}else{b.classList.add('wrong');G.feedback('❌ Ulta socho — ye scene iske baad/pehle?',false);setTimeout(()=>b.classList.remove('wrong'),500);G.lose()}})};
+</script></body></html>
