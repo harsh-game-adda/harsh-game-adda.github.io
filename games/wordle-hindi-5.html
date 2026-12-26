@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🔡 Wordle Hindi 5 — Harsh Game Adda</title>
+<meta name="description" content="5 akshar ka shabd 6 koshishon mein guess karo — desi words bhi hain!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:linear-gradient(160deg,#fff6df,#ffe3ef);padding:14px 10px}
+#grid{display:grid;grid-template-columns:repeat(5,52px);gap:7px;justify-content:center;margin-bottom:16px}
+.tile{width:52px;height:52px;border:3px solid #2b1a12;border-radius:10px 4px 10px 4px;background:#fffaf0;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;box-shadow:2px 2px 0 #2b1a12;text-transform:uppercase}
+.tile.filled{background:#fff;border-color:#2b1a12;transform:scale(1.05)}
+.tile.correct{background:#69b96f;color:#fff}
+.tile.present{background:#ffd23f}
+.tile.absent{background:#b8a89a;color:#fff}
+#kb{display:flex;flex-direction:column;gap:7px}
+.krow{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:44px;padding:13px 0;font-size:16px;background:#fffaf0;border-width:2.5px;border-radius:8px 3px 8px 3px;box-shadow:2px 2px 0 #2b1a12}
+.key.wide{max-width:66px;font-size:13px;background:#ffd23f}
+.key.correct{background:#69b96f;color:#fff}.key.present{background:#ffd23f}.key.absent{background:#b8a89a;color:#fff}
+@media(max-width:380px){#grid{grid-template-columns:repeat(5,46px)}.tile{width:46px;height:46px;font-size:23px}}
+</style>
+</head>
+<body data-slug="wordle-hindi-5">
+<div id="app">
+<header><span class="em">🔡</span>
+<h1>Wordle Hindi 5<small>Shabd pakdo, dimaag lagao!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage"><div id="grid"></div><div id="kb"></div></div>
+<div id="help">📱 Screen keyboard ya ⌨️ asli keyboard — ENTER dabao<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🔡</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const WORDS=['MANGO','DELHI','INDIA','ADRAK','PAISA','DOSTS','PYAAR','KHANA','GAANA','NAACH','BAZAR','SADAK','MOTOR','CYCLE','TRAIN','PLANE','HOTEL','CLASS','BOOKS','PAPER','WATER','RIVER','OCEAN','TIGER','HORSE','EAGLE','APPLE','GRAPE','LEMON','PEACH','BERRY','MELON','ONION','MIRCH','HALDI','JEERA','SUGAR','HONEY','CREAM','PARAN','SABZI','TOFU5','LASSI','KULFI','LADOO','CHAAT','BHELX','PULAO','CURRY','SPICE','CRICK','THROW','SWING','STUMP','GOALS','MEDAL','PRIZE','MUSIC','DANCE','MOVIE','ACTOR','SONGS','RADIO','PHOTO','VIDEO','PHONE','MODEM','TABLE','CHAIR','CLOCK','WATCH','LIGHT','HOUSE','DOORS','GLASS','PLANT','ROSES','TREES','GREEN','CLOUD','RAINS','STORM','SUNNY','LUNAR','STARS','EARTH','ASTRO','VENUS','COMET','ORBIT','SPACE','MAGIC','DREAM','SMILE','HAPPY','LUCKY','BRAVE','SMART','QUICK','PIZZA','FRIES','PASTA','SUSHI','CAKES','CANDY','TOFFY','BREAD','MOCHA','JUICE','SHAKE'];
+const CLEAN=WORDS.map(w=>w.replace(/[0-9X]/g,'')).filter(w=>w.length===5);
+const EXTRA=['CHAI','ROTI','DUDH','BALL','MOON','MARS'];
+let answer='', guesses=[], cur='', row=0, keyState={};
+function startGame(){ setScore(0); playing=true; paused=false; over=false;
+  answer=CLEAN[ri(0,CLEAN.length-1)]; guesses=[]; cur=''; row=0; keyState={};
+  render(); msg('5 akshar ka shabd socho… 6 mauke hain!'); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+function render(){ const g=$('#grid'); g.innerHTML='';
+  for(let r=0;r<6;r++)for(let c=0;c<5;c++){ const d=document.createElement('div'); d.className='tile';
+    if(r<guesses.length){ const {word,marks}=guesses[r]; d.textContent=word[c]; d.classList.add(marks[c]); }
+    else if(r===row&&c<cur.length){ d.textContent=cur[c]; d.classList.add('filled'); }
+    g.appendChild(d); }
+  const kb=$('#kb'); kb.innerHTML='';
+  ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((rowStr,ri2)=>{
+    const rd=document.createElement('div'); rd.className='krow';
+    if(ri2===2){ const b=document.createElement('button'); b.className='key wide'; b.textContent='ENTER';
+      b.addEventListener('click',submit); rd.appendChild(b); }
+    rowStr.split('').forEach(ch=>{ const b=document.createElement('button'); b.className='key';
+      if(keyState[ch])b.classList.add(keyState[ch]); b.textContent=ch;
+      b.addEventListener('click',()=>type(ch)); rd.appendChild(b); });
+    if(ri2===2){ const b=document.createElement('button'); b.className='key wide'; b.textContent='⌫';
+      b.addEventListener('click',back); rd.appendChild(b); }
+    kb.appendChild(rd); }); }
+function type(ch){ if(!playing||paused||cur.length>=5)return; ac(); cur+=ch; beep(650,.05,'triangle',.08); render(); }
+function back(){ if(!playing||paused)return; cur=cur.slice(0,-1); sClick(); render(); }
+function submit(){ if(!playing||paused)return; ac();
+  if(cur.length<5){ sBad(); msg('⚠️ Pehle 5 akshar pure karo!'); shake(); return; }
+  const marks=Array(5).fill('absent'), pool=answer.split('');
+  for(let i=0;i<5;i++)if(cur[i]===answer[i]){marks[i]='correct';pool[i]=null;}
+  for(let i=0;i<5;i++){ if(marks[i]==='correct')continue;
+    const j=pool.indexOf(cur[i]); if(j>=0){marks[i]='present';pool[j]=null;} }
+  guesses.push({word:cur,marks});
+  marks.forEach((m,i)=>{ const ch=cur[i], rank={absent:1,present:2,correct:3};
+    if(!keyState[ch]||rank[m]>rank[keyState[ch]])keyState[ch]=m; });
+  const won=cur===answer; cur=''; row++;
+  if(won){ const pts=(7-row)*150; setScore(pts); render();
+    winGame('🎉','Shabd Pakad Liya!','Jawab tha: '+answer+'\n'+row+' koshish mein ho gaya — kamaal!'); return; }
+  if(row>=6){ render(); gameOver('🔡','Mauke Khatm!','Shabd tha: '+answer+'\nAgli baar pakka!'); return; }
+  const greens=marks.filter(m=>m==='correct').length, yellows=marks.filter(m=>m==='present').length;
+  beep(greens?880:440,.14,'triangle',.13);
+  msg('🟩 '+greens+' sahi jagah, 🟨 '+yellows+' galat jagah — '+(6-row)+' mauke bache');
+  render(); }
+function shake(){ const tiles=$$('#grid .tile'); tiles.slice(row*5,row*5+5).forEach(t=>{
+  t.style.animation='wiggle .18s 3'; setTimeout(()=>t.style.animation='',600); }); }
+addEventListener('keydown',e=>{ if(e.key==='Enter'){ playing?submit():startGame(); }
+  else if(e.key==='Backspace')back();
+  else if(/^[a-zA-Z]$/.test(e.key))type(e.key.toUpperCase());
+  else if(e.key==='Escape')onPauseBtn(); });
+render();
+showOv('🔡','Wordle Hindi 5','5 akshar ka chhupa shabd guess karo!\n🟩 = sahi akshar, sahi jagah\n🟨 = akshar hai, jagah galat\n⬜ = akshar hi nahi\nDesi words bhi aa sakte hain — PAISA, KHANA…','🔡 Guess Karo!',startGame);
+
+</script>
+</body>
+</html>

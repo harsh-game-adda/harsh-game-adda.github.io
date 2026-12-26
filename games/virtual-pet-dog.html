@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🐶 Virtual Pet Dog — Harsh Game Adda</title>
+<meta name="description" content="Sheru ko khilao, khelo, nahlao — khush rakho aur level badhao!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:linear-gradient(180deg,#aee3f5 0 58%,#8fd0a0 58% 100%);padding:14px 12px}
+#room{position:relative;text-align:center;padding:18px 0 8px;min-height:190px}
+#room::before{content:'🏠 🌳 ☀️';position:absolute;top:2px;left:8px;font-size:30px;letter-spacing:8px}
+#dog{font-size:110px;line-height:1.25;display:inline-block;filter:drop-shadow(4px 5px 0 rgba(43,26,18,.3))}
+#bubble{position:absolute;top:26px;right:6%;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 5px 14px 5px;padding:7px 12px;font-weight:900;box-shadow:3px 3px 0 #2b1a12;transform:rotate(2deg);max-width:46%}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.floaty{position:absolute;bottom:26%;font-size:30px;animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-120px) rotate(16deg);opacity:0}}
+#stats{background:#fff6df;border:3px solid #2b1a12;border-radius:14px 5px 14px 5px;padding:10px 12px;box-shadow:3px 3px 0 #2b1a12;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.stat{display:flex;align-items:center;gap:7px;font-weight:900;font-size:13px}
+.stat.wide{grid-column:1/-1}
+.stat span{min-width:66px}.stat b{min-width:52px;text-align:right}
+.bar{flex:1;height:15px;background:rgba(43,26,18,.14);border:2.5px solid #2b1a12;border-radius:8px;overflow:hidden}
+.fill{height:100%;transition:width .4s}
+#controls button{min-width:calc(33% - 8px)}
+</style>
+</head>
+<body data-slug="virtual-pet-dog">
+<div id="app">
+<header><span class="em">🐶</span>
+<h1>Virtual Pet Dog<small>Sheru tumhara intezaar kar raha hai!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage">
+ <div id="room"><div id="dog">🐶</div><div id="bubble">Bhow!</div>
+ <div id="fx"></div></div>
+ <div id="stats"></div>
+</div>
+<div id="controls">
+ <button data-act="feed" style="background:#ff9f1c">🍗 Khilao</button>
+ <button data-act="play" style="background:#69b96f;color:#fff">🎾 Khelo</button>
+ <button data-act="bath" style="background:#7ec8e3">🛁 Nahlao</button>
+ <button data-act="walk" style="background:#c39bd3">🦮 Ghumao</button>
+ <button data-act="sleep" style="background:#4361ee;color:#fff">😴 Sulao</button>
+ <button data-act="pet" style="background:#ff9ecb">🤗 Pyaar Karo</button>
+</div>
+<div id="help">📱 Button dabao &nbsp;•&nbsp; ⌨️ F khilao, P khelo, B nahlao, W ghumao, S sulao, L pyaar<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🐶</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+let st=null, level=1, xp=0, coinsPet=50, tickInt=null, sleeping=false, age=0;
+const STATS=[['hunger','🍗 Pet'],['happy','😊 Khushi'],['energy','⚡ Taakat'],['clean','🫧 Safai']];
+function startGame(){ setScore(0); playing=true; paused=false; over=false;
+  st={hunger:75,happy:75,energy:85,clean:80}; level=1; xp=0; coinsPet=50; age=0; sleeping=false;
+  clearInterval(tickInt); tickInt=setInterval(tick,1000);
+  render(); say('Bhow bhow! 🐶'); msg('Sheru aa gaya! Use khush rakho, level badhao'); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+function say(t){ $('#bubble').textContent=t; }
+function fx(emoji){ const f=document.createElement('span'); f.textContent=emoji;
+  f.className='floaty'; f.style.left=rnd(25,70)+'%'; $('#fx').appendChild(f);
+  setTimeout(()=>f.remove(),1400); }
+function mood(){ const avg=(st.hunger+st.happy+st.energy+st.clean)/4;
+  if(sleeping)return '😴'; if(avg>75)return '🐶'; if(avg>55)return '🐕';
+  if(avg>35)return '🥺'; return '😢'; }
+function render(){ if(!st)return;
+  $('#dog').textContent=mood();
+  $('#dog').style.animation=sleeping?'none':'bouncey 1.4s infinite';
+  const el=$('#stats'); el.innerHTML='';
+  STATS.forEach(([k,label])=>{ const v=Math.round(st[k]);
+    const d=document.createElement('div'); d.className='stat';
+    d.innerHTML='<span>'+label+'</span><div class="bar"><div class="fill" style="width:'+v+'%;background:'+(v<30?'#e63946':v<55?'#ff9f1c':'#69b96f')+'"></div></div><b>'+v+'</b>';
+    el.appendChild(d); });
+  const d=document.createElement('div'); d.className='stat wide';
+  d.innerHTML='<span>⭐ Level '+level+'</span><div class="bar"><div class="fill" style="width:'+(xp%100)+'%;background:#ffd23f"></div></div><b>🪙 '+coinsPet+'</b>';
+  el.appendChild(d);
+  setScore(level*100+Math.round((st.hunger+st.happy+st.energy+st.clean)/4)); }
+function gainXP(n){ xp+=n;
+  if(xp>=level*100){ level++; coinsPet+=30; sWin();
+    say('Level '+level+'! 🎉'); fx('🎉'); fx('⭐'); fx('🪙');
+    msg('⭐ Sheru Level '+level+' ho gaya! +30 sikke'); } }
+function tick(){ if(!playing||paused)return; age++;
+  if(sleeping){ st.energy=Math.min(100,st.energy+6); st.hunger-=0.6;
+    if(st.energy>=100){ sleeping=false; say('Bhow! Taazaa! 🌞'); msg('Sheru jaag gaya, full energy!'); } }
+  else { st.hunger-=1.1; st.happy-=0.8; st.energy-=0.7; st.clean-=0.55; }
+  STATS.forEach(([k])=>st[k]=Math.max(0,Math.min(100,st[k])));
+  if(age%14===0&&!sleeping){ coinsPet+=5; }
+  const worst=STATS.reduce((a,[k])=>st[k]<st[a]?k:a,'hunger');
+  if(st[worst]<25&&!sleeping){ const needs={hunger:'Bhook lagi hai! 🍗',happy:'Bore ho raha hoon 🎾',
+    energy:'Neend aa rahi hai 😴',clean:'Ganda ho gaya 🛁'};
+    say(needs[worst]); }
+  render();
+  if(st.hunger<=0&&st.happy<=0){ clearInterval(tickInt);
+    gameOver('🥺','Sheru Udaas…','Sheru ko khana aur pyaar nahi mila.\nLevel '+level+' tak pahuncha tha. Phir se koshish karo!'); } }
+const ACTIONS={
+ feed:{cost:10,fn(){ st.hunger+=38; st.happy+=6; st.clean-=4; say('Yum yum! 🍗'); fx('🍗'); fx('❤️'); beep(520,.12,'triangle',.14); beep(700,.12,'triangle',.14,.1); }},
+ play:{cost:0,fn(){ if(st.energy<12){say('Thak gaya… 😴');sBad();return false;}
+   st.happy+=30; st.energy-=14; st.hunger-=8; st.clean-=8; say('Bhow bhow! 🎾'); fx('🎾'); fx('⭐'); sGood(); }},
+ bath:{cost:5,fn(){ st.clean=100; st.happy+=8; say('Cham cham! 🫧'); fx('🫧'); fx('🫧'); noise(.3,.1,3000); }},
+ walk:{cost:0,fn(){ if(st.energy<16){say('Thak gaya… 😴');sBad();return false;}
+   st.happy+=24; st.energy-=18; st.hunger-=12; st.clean-=12; coinsPet+=8;
+   say('Sair mazedaar thi! 🌳'); fx('🌳'); fx('🪙'); sCoin(); }},
+ sleep:{cost:0,fn(){ sleeping=true; say('Zzz… 💤'); fx('💤'); beep(392,.3,'sine',.1); }},
+ pet:{cost:0,fn(){ st.happy+=14; say('Pyaar! ❤️'); fx('❤️'); fx('💖'); beep(880,.15,'sine',.12); }},
+};
+$$('#controls button').forEach(b=>b.addEventListener('click',()=>{
+  if(!playing||paused)return; ac(); const act=ACTIONS[b.dataset.act];
+  if(sleeping&&b.dataset.act!=='pet'){ sleeping=false; say('Jaag gaya! 🐶'); }
+  if(coinsPet<act.cost){ sBad(); msg('🪙 Sikke kam hain! Sair par le jao, sikke milenge');
+    say('Sikke chahiye 🪙'); return; }
+  const r=act.fn(); if(r===false)return;
+  coinsPet-=act.cost; STATS.forEach(([k])=>st[k]=Math.max(0,Math.min(100,st[k])));
+  gainXP(16); render(); }));
+addEventListener('keydown',e=>{ const map={f:'feed',p:'play',b:'bath',w:'walk',s:'sleep',l:'pet'};
+  if(e.key==='Enter'&&!playing)startGame();
+  else if(e.key==='Escape')onPauseBtn();
+  else if(map[e.key.toLowerCase()]){ const b=$('[data-act="'+map[e.key.toLowerCase()]+'"]'); if(b)b.click(); } });
+st={hunger:75,happy:75,energy:85,clean:80}; render();
+showOv('🐶','Virtual Pet Dog','Sheru tumhara naya dost hai!\n🍗 Khilao 🎾 Khelo 🛁 Nahlao\n🦮 Ghumao 😴 Sulao 🤗 Pyaar karo\nStats girne mat do — level badhao!','🐶 Sheru Ko Lao!',startGame);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🍭 Candy Crush Match 3 — Harsh Game Adda</title>
+<meta name="description" content="Mithaas wali candies swap karo, 3 ya zyada milao aur dhamaka karo!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:10px;background:linear-gradient(160deg,#ffe3ef,#fff3cf)}
+.cell{aspect-ratio:1;font-size:clamp(21px,6.4vw,32px);padding:0;background:#fffaf0;border:2.5px solid #2b1a12;border-radius:10px 4px 10px 4px;box-shadow:2px 2px 0 #2b1a12;display:flex;align-items:center;justify-content:center}
+.cell.sel{background:#ffd23f;transform:scale(1.12) rotate(-3deg)}
+.cell.hint{background:#c39bd3;animation:wiggle .3s infinite}
+.cell.popc{background:#ff6b4a;transform:scale(1.25);transition:transform .25s}
+</style>
+</head>
+<body data-slug="candy-crush-match3">
+<div id="app">
+<header><span class="em">🍭</span>
+<h1>Candy Crush Match 3<small>Swap karo, match karo, score badhao!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage"><div id="board"></div></div>
+<div id="controls"><button id="hintBtn" style="background:#c39bd3">💡 Hint</button>
+<button id="shuffleBtn" style="background:#7ec8e3">🔀 Shuffle (<span id="shLeft">2</span>)</button></div>
+<div id="help">📱 Candy tap karo, phir padosi candy tap karo &nbsp;•&nbsp; ⌨️ H = hint, P = pause<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🍭</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const N=8, CANDY=['🍓','🍋','🍇','🍊','🫐','🍬'];
+let grid=[], sel=null, moves=0, target=0, busy=false, shuffles=2, timer=null, timeLeft=0;
+function startGame(){ setScore(0); playing=true; paused=false; over=false; busy=false; sel=null;
+  moves=28; target=1400; shuffles=2; $('#shLeft').textContent=2;
+  do{ grid=Array.from({length:N*N},()=>ri(0,5)); }while(findMatches().length||!findMove());
+  render(); updMsg();
+  msg('Do padosi candies tap karke swap karo! Target: '+target); }
+function updMsg(){ msg('🎯 Target '+target+'  •  👆 Moves bache: '+moves); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+const idx=(r,c)=>r*N+c;
+function findMatches(g){ g=g||grid; const m=new Set();
+  for(let r=0;r<N;r++)for(let c=0;c<N-2;c++){ const v=g[idx(r,c)];
+    if(v>=0&&v===g[idx(r,c+1)]&&v===g[idx(r,c+2)]){let k=c;while(k<N&&g[idx(r,k)]===v)m.add(idx(r,k++));} }
+  for(let c=0;c<N;c++)for(let r=0;r<N-2;r++){ const v=g[idx(r,c)];
+    if(v>=0&&v===g[idx(r+1,c)]&&v===g[idx(r+2,c)]){let k=r;while(k<N&&g[idx(k,c)]===v)m.add(idx(k++,c));} }
+  return [...m]; }
+function findMove(){ for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[dr,dc]of[[0,1],[1,0]]){
+  const r2=r+dr,c2=c+dc; if(r2>=N||c2>=N)continue;
+  const g=grid.slice(); [g[idx(r,c)],g[idx(r2,c2)]]=[g[idx(r2,c2)],g[idx(r,c)]];
+  if(findMatches(g).length)return [idx(r,c),idx(r2,c2)]; } return null; }
+function render(popSet){ const b=$('#board'); b.innerHTML='';
+  grid.forEach((v,i)=>{ const d=document.createElement('button'); d.className='cell';
+    d.textContent=v<0?'💥':CANDY[v]; d.dataset.i=i;
+    if(sel===i)d.classList.add('sel'); if(popSet&&popSet.includes(i))d.classList.add('popc');
+    d.addEventListener('click',()=>tap(i)); b.appendChild(d); }); }
+function tap(i){ if(!playing||paused||busy)return; ac();
+  if(sel===null){ sel=i; sClick(); render(); return; }
+  if(sel===i){ sel=null; render(); return; }
+  const r1=Math.floor(sel/N),c1=sel%N,r2=Math.floor(i/N),c2=i%N;
+  if(Math.abs(r1-r2)+Math.abs(c1-c2)!==1){ sel=i; sClick(); render(); return; }
+  busy=true; const a=sel; sel=null;
+  [grid[a],grid[i]]=[grid[i],grid[a]]; render(); beep(500,.08,'triangle',.12);
+  setTimeout(()=>{ if(!findMatches().length){ [grid[a],grid[i]]=[grid[i],grid[a]];
+      render(); sBad(); msg('❌ Match nahi bana! Wapas swap ho gaya.'); busy=false; }
+    else { moves--; cascade(1); } },240); }
+function cascade(chain){ const m=findMatches();
+  if(!m.length){ busy=false; afterMove(); return; }
+  const pts=m.length*30*chain+(m.length>=5?150:m.length===4?60:0);
+  addScore(pts); render(m); noise(.18,.16,1800); beep(700+chain*120,.15,'triangle',.15);
+  msg((chain>1?'🔥 Chain x'+chain+'! ':'🍭 Match! ')+'+'+pts);
+  setTimeout(()=>{ m.forEach(i=>grid[i]=-1);
+    for(let c=0;c<N;c++){ const col=[]; for(let r=N-1;r>=0;r--)if(grid[idx(r,c)]>=0)col.push(grid[idx(r,c)]);
+      for(let r=N-1;r>=0;r--)grid[idx(r,c)]=col.length?col.shift():ri(0,5); }
+    render(); setTimeout(()=>cascade(chain+1),230); },300); }
+function afterMove(){ if(score>=target){ const bonus=moves*20; setScore(score+bonus);
+    winGame('🏆','Mithaas Jeet!','Target '+target+' pura! '+moves+' moves bache the — bonus +'+bonus); return; }
+  if(moves<=0){ gameOver('🍭','Moves Khatm!','Target '+target+' tha, tum '+score+' tak pahunche.'); return; }
+  if(!findMove()){ msg('😵 Koi move nahi bacha — board shuffle ho raha hai!');
+    do{ shuffle(grid); }while(findMatches().length||!findMove()); render(); }
+  else updMsg(); }
+$('#hintBtn').addEventListener('click',()=>{ if(!playing||busy)return; const mv=findMove(); if(!mv)return;
+  sClick(); const cells=$$('#board .cell'); mv.forEach(i=>cells[i].classList.add('hint'));
+  setTimeout(()=>render(),1100); msg('💡 Chamkti hui candies swap karo!'); });
+$('#shuffleBtn').addEventListener('click',()=>{ if(!playing||busy||shuffles<=0)return;
+  shuffles--; $('#shLeft').textContent=shuffles; sGood();
+  do{ shuffle(grid); }while(findMatches().length||!findMove()); render(); updMsg(); });
+addEventListener('keydown',e=>{ if(e.key===' '){e.preventDefault(); if(!playing)startGame();}
+  if(e.key==='p'||e.key==='Escape')onPauseBtn(); if(e.key==='h')$('#hintBtn').click(); });
+grid=Array.from({length:N*N},(_,i)=>i%6); render();
+showOv('🍭','Candy Crush','Do padosi candies tap karke swap karo.\n3 ya zyada ek jaise milao = dhamaka! 💥\n28 moves mein 1400 score lao.\nChain match par double maza!','🍬 Khelna Shuru!',startGame);
+
+</script>
+</body>
+</html>

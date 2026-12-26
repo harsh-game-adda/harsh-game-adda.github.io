@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🎨 Drawing Color Book — Harsh Game Adda</title>
+<meta name="description" content="Rang chuno, hisse par tap karo — apni painting sajao aur stars jeeto!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:#fffaf0;padding:12px}
+#picTabs{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+#picTabs button{flex:1;padding:9px 4px;font-size:14px;background:#fff6df}
+#picTabs button.on{background:#ffd23f;transform:rotate(-1.5deg) scale(1.04)}
+#canvasBox svg{width:100%;height:auto;display:block}
+#canvasBox .reg{stroke:#2b1a12;stroke-width:3;cursor:pointer;transition:fill .15s}
+#canvasBox .reg:hover{stroke-width:4.5}
+#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+.swatch{height:44px;border-radius:50% 42% 52% 44%;padding:0}
+.swatch.on{outline:4px solid #2b1a12;transform:scale(1.14) rotate(-6deg)}
+</style>
+</head>
+<body data-slug="drawing-color-book">
+<div id="app">
+<header><span class="em">🎨</span>
+<h1>Drawing Color Book<small>Rang bharo, kala dikhao!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage">
+ <div id="picTabs"></div>
+ <div id="canvasBox"></div>
+ <div id="palette"></div>
+</div>
+<div id="controls"><button id="undoBtn" style="background:#7ec8e3">↩️ Undo</button>
+<button id="clearBtn" style="background:#ff9ecb">🧽 Saaf Karo</button>
+<button id="doneBtn" style="background:#69b96f;color:#fff">⭐ Painting Tayyar!</button></div>
+<div id="help">📱 Rang tap → hissa tap &nbsp;•&nbsp; ⌨️ 1-4 tasveer badlo<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🎨</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const COLORS=['#e63946','#ff9f1c','#ffd23f','#69b96f','#2a9d8f','#4361ee','#7b2cbf','#ff6b9d','#8a5a33','#2b1a12','#ffffff','#aee3f5'];
+const PICS=[
+ {name:'🏠 Ghar',svg:`<svg viewBox="0 0 300 240">
+  <rect class="reg" data-n="Aasmaan" x="4" y="4" width="292" height="150" fill="#fff"/>
+  <circle class="reg" data-n="Sooraj" cx="252" cy="44" r="26" fill="#fff"/>
+  <ellipse class="reg" data-n="Baadal" cx="62" cy="42" rx="40" ry="17" fill="#fff"/>
+  <rect class="reg" data-n="Zameen" x="4" y="154" width="292" height="82" fill="#fff"/>
+  <polygon class="reg" data-n="Chhat" points="70,110 150,48 230,110" fill="#fff"/>
+  <rect class="reg" data-n="Deewar" x="88" y="110" width="124" height="84" fill="#fff"/>
+  <rect class="reg" data-n="Darwaza" x="132" y="140" width="36" height="54" fill="#fff"/>
+  <rect class="reg" data-n="Khidki" x="98" y="122" width="26" height="26" fill="#fff"/>
+  <rect class="reg" data-n="Khidki" x="176" y="122" width="26" height="26" fill="#fff"/>
+  <circle class="reg" data-n="Ped" cx="42" cy="128" r="28" fill="#fff"/>
+  <rect class="reg" data-n="Ped ka tana" x="37" y="148" width="10" height="42" fill="#fff"/>
+  <circle class="reg" data-n="Phool" cx="252" cy="196" r="13" fill="#fff"/>
+  <circle class="reg" data-n="Phool" cx="222" cy="212" r="11" fill="#fff"/>
+ </svg>`},
+ {name:'🚀 Rocket',svg:`<svg viewBox="0 0 300 240">
+  <rect class="reg" data-n="Antariksh" x="4" y="4" width="292" height="232" fill="#fff"/>
+  <circle class="reg" data-n="Chaand" cx="48" cy="42" r="24" fill="#fff"/>
+  <circle class="reg" data-n="Grah" cx="254" cy="190" r="30" fill="#fff"/>
+  <ellipse class="reg" data-n="Grah ka challa" cx="254" cy="190" rx="48" ry="12" fill="#fff"/>
+  <path class="reg" data-n="Rocket" d="M150 18 C186 58 192 108 186 150 L114 150 C108 108 114 58 150 18Z" fill="#fff"/>
+  <circle class="reg" data-n="Khidki" cx="150" cy="88" r="21" fill="#fff"/>
+  <polygon class="reg" data-n="Pankh" points="116,128 82,176 118,168" fill="#fff"/>
+  <polygon class="reg" data-n="Pankh" points="184,128 218,176 182,168" fill="#fff"/>
+  <rect class="reg" data-n="Patti" x="114" y="140" width="72" height="16" fill="#fff"/>
+  <path class="reg" data-n="Aag" d="M128 158 Q150 226 172 158 Q160 176 150 168 Q140 176 128 158Z" fill="#fff"/>
+  <polygon class="reg" data-n="Taara" points="52,120 58,136 74,136 62,146 66,162 52,152 38,162 42,146 30,136 46,136" fill="#fff"/>
+  <polygon class="reg" data-n="Taara" points="248,52 253,65 267,65 256,73 260,87 248,79 237,87 241,73 230,65 244,65" fill="#fff"/>
+ </svg>`},
+ {name:'🦋 Titli',svg:`<svg viewBox="0 0 300 240">
+  <rect class="reg" data-n="Baag" x="4" y="4" width="292" height="232" fill="#fff"/>
+  <circle class="reg" data-n="Sooraj" cx="262" cy="36" r="22" fill="#fff"/>
+  <ellipse class="reg" data-n="Upar wala pankh" cx="94" cy="78" rx="62" ry="44" fill="#fff" transform="rotate(-24 94 78)"/>
+  <ellipse class="reg" data-n="Upar wala pankh" cx="206" cy="78" rx="62" ry="44" fill="#fff" transform="rotate(24 206 78)"/>
+  <ellipse class="reg" data-n="Neeche wala pankh" cx="100" cy="158" rx="50" ry="38" fill="#fff" transform="rotate(20 100 158)"/>
+  <ellipse class="reg" data-n="Neeche wala pankh" cx="200" cy="158" rx="50" ry="38" fill="#fff" transform="rotate(-20 200 158)"/>
+  <circle class="reg" data-n="Pankh ka gola" cx="88" cy="72" r="17" fill="#fff"/>
+  <circle class="reg" data-n="Pankh ka gola" cx="212" cy="72" r="17" fill="#fff"/>
+  <circle class="reg" data-n="Pankh ka gola" cx="104" cy="156" r="13" fill="#fff"/>
+  <circle class="reg" data-n="Pankh ka gola" cx="196" cy="156" r="13" fill="#fff"/>
+  <ellipse class="reg" data-n="Shareer" cx="150" cy="122" rx="15" ry="62" fill="#fff"/>
+  <circle class="reg" data-n="Sir" cx="150" cy="52" r="17" fill="#fff"/>
+  <circle class="reg" data-n="Phool" cx="40" cy="204" r="15" fill="#fff"/>
+  <circle class="reg" data-n="Phool" cx="262" cy="208" r="15" fill="#fff"/>
+ </svg>`},
+ {name:'🐠 Machli',svg:`<svg viewBox="0 0 300 240">
+  <rect class="reg" data-n="Samundar" x="4" y="4" width="292" height="232" fill="#fff"/>
+  <ellipse class="reg" data-n="Machli" cx="140" cy="118" rx="86" ry="52" fill="#fff"/>
+  <polygon class="reg" data-n="Poonchh" points="218,118 272,76 272,160" fill="#fff"/>
+  <path class="reg" data-n="Patti" d="M112 72 Q132 118 112 164 Q142 118 112 72Z" fill="#fff"/>
+  <path class="reg" data-n="Patti" d="M158 68 Q178 118 158 168 Q188 118 158 68Z" fill="#fff"/>
+  <circle class="reg" data-n="Aankh" cx="92" cy="104" r="11" fill="#fff"/>
+  <polygon class="reg" data-n="Pankh" points="140,140 168,176 128,172" fill="#fff"/>
+  <circle class="reg" data-n="Bulbula" cx="52" cy="52" r="13" fill="#fff"/>
+  <circle class="reg" data-n="Bulbula" cx="82" cy="30" r="9" fill="#fff"/>
+  <circle class="reg" data-n="Bulbula" cx="238" cy="44" r="11" fill="#fff"/>
+  <path class="reg" data-n="Ghaas" d="M30 236 Q22 190 34 160 Q44 196 40 236Z" fill="#fff"/>
+  <path class="reg" data-n="Ghaas" d="M262 236 Q254 186 268 156 Q276 196 272 236Z" fill="#fff"/>
+  <polygon class="reg" data-n="Taara machli" points="150,196 157,212 174,212 161,222 165,238 150,228 136,238 140,222 126,212 144,212" fill="#fff"/>
+ </svg>`},
+];
+let curColor=COLORS[0], picIdx=0, history=[], filled=new Set();
+function startGame(){ setScore(0); playing=true; paused=false; over=false;
+  loadPic(0); msg('🎨 Rang chuno, phir tasveer ke hisse par tap karo!'); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+function loadPic(i){ picIdx=i; history=[]; filled=new Set();
+  $$('#picTabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('#canvasBox').innerHTML=PICS[i].svg;
+  $$('#canvasBox .reg').forEach((el,idx)=>{ el.dataset.idx=idx;
+    el.addEventListener('click',()=>fill(el)); });
+  updScore(); }
+function updScore(){ const total=$$('#canvasBox .reg').length||1;
+  setScore(Math.round(filled.size/total*100));
+  if(playing)msg('🖌️ '+filled.size+'/'+total+' hisse range — '+score+'% pura!'); }
+function fill(el){ if(!playing||paused)return; ac();
+  history.push({idx:el.dataset.idx,prev:el.getAttribute('fill'),was:filled.has(el.dataset.idx)});
+  el.setAttribute('fill',curColor); filled.add(el.dataset.idx);
+  beep(500+Math.random()*500,.09,'triangle',.11);
+  msg('🎨 '+el.dataset.n+' ranga gaya!');
+  const total=$$('#canvasBox .reg').length;
+  setScore(Math.round(filled.size/total*100));
+  if(filled.size===total)setTimeout(()=>finish(true),450); }
+function finish(auto){ if(!playing)return;
+  const pct=score, stars=pct>=100?'⭐⭐⭐':pct>=70?'⭐⭐':pct>=40?'⭐':'🎨';
+  winGame('🖼️','Painting Tayyar!',stars+'\n'+PICS[picIdx].name+' '+pct+'% rangi gayi.\n'+(pct>=100?'Poori tasveer rang di — wah kalakar!':'Aur rang bharne ke liye phir khelo!')); }
+$('#doneBtn').addEventListener('click',()=>finish(false));
+$('#undoBtn').addEventListener('click',()=>{ if(!history.length)return; const h=history.pop();
+  const el=$$('#canvasBox .reg')[h.idx]; if(el)el.setAttribute('fill',h.prev);
+  if(!h.was)filled.delete(h.idx); sClick(); updScore(); });
+$('#clearBtn').addEventListener('click',()=>{ if(!playing)return;
+  $$('#canvasBox .reg').forEach(el=>el.setAttribute('fill','#fff'));
+  filled.clear(); history=[]; sClick(); updScore(); msg('🧽 Tasveer saaf! Naye rang bharo'); });
+// tabs + palette
+PICS.forEach((p,i)=>{ const b=document.createElement('button'); b.textContent=p.name;
+  b.addEventListener('click',()=>{ if(!playing)return; ac(); sClick(); loadPic(i);
+    msg(p.name+' — rang bharna shuru karo!'); });
+  $('#picTabs').appendChild(b); });
+COLORS.forEach(c=>{ const b=document.createElement('button'); b.className='swatch';
+  b.style.background=c; b.dataset.c=c;
+  b.addEventListener('click',()=>{ curColor=c; ac(); sClick();
+    $$('.swatch').forEach(s=>s.classList.toggle('on',s.dataset.c===c)); });
+  $('#palette').appendChild(b); });
+$$('.swatch')[0].classList.add('on');
+addEventListener('keydown',e=>{ if(e.key==='Enter'&&!playing)startGame();
+  else if(e.key==='Escape')onPauseBtn();
+  else if(e.key>='1'&&e.key<='4'&&playing)loadPic(+e.key-1); });
+loadPic(0);
+showOv('🎨','Drawing Color Book','4 tasveerein: 🏠 Ghar, 🚀 Rocket,\n🦋 Titli, 🐠 Machli\nNeeche se rang chuno, hisse par tap karo.\nPoori tasveer rango = ⭐⭐⭐ stars!','🎨 Rang Bharo!',startGame);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🎣 Fishing Pond Pro | Harsh Game Adda</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#ade8f4,#fff8e7 55%,#0096c7);min-height:100vh;color:#222;display:flex;flex-direction:column;align-items:center;padding:10px}
+h1{margin:4px 0 2px;font-size:clamp(22px,6vw,34px);text-align:center;text-shadow:2px 2px 0 #fff}.sub{margin:0 0 8px;font-weight:600;opacity:.8;text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}.pill{background:#fff;border:3px solid #222;border-radius:999px;padding:5px 14px;font-weight:900;box-shadow:3px 3px 0 #222}
+button{font:inherit;font-weight:900;border:3px solid #222;border-radius:14px;padding:9px 16px;background:#0096c7;color:#111;box-shadow:3px 3px 0 #222;cursor:pointer}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #222}
+.wrap{position:relative;width:min(96vw,430px)}canvas{width:100%;aspect-ratio:420/560;display:block;background:#fff;border:4px solid #222;border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.85);touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,248,231,.88);border-radius:20px;text-align:center;padding:20px;z-index:2}
+#overlay .big{font-size:64px}#overlay h2{margin:0;font-size:30px}#overlay p{margin:0;font-weight:700;max-width:320px}
+.hint{max-width:430px;text-align:center;font-weight:700;opacity:.85;margin:8px}
+a{color:#03045e;font-weight:900}</style></head><body>
+<h1>🎣 Fishing Pond Pro</h1><p class="sub">Sahi time pe kaanta dalo, machli pakdo!</p>
+<div class="bar"><span class="pill">Score: <span id="score">0</span></span><span class="pill">Best: <span id="best">0</span></span><span class="pill" id="extra"></span></div>
+<div class="wrap"><canvas id="cv" width="420" height="560"></canvas>
+<div id="overlay"><div class="big">🎣</div><h2 id="ovTitle">Ready ho?</h2><p id="ovText">Kaanta jhool raha hai — sahi jagah tap karke dalo, machli paas aaye to phir tap karke kheecho!</p><button id="ovBtn">▶ Start Karo</button></div></div>
+<div class="bar"><button id="btnStart">▶ Start</button><button id="btnPause">⏸ Pause</button><button id="btnRestart">↻ Restart</button><button id="btnMute">🔊 Sound</button></div>
+<p class="hint">Kaanta jhool raha hai — sahi jagah tap karke dalo, machli paas aaye to phir tap karke kheecho!</p><a href="../index.html">← Game Adda pe wapas</a>
+<script>
+"use strict";
+const SLUG="fishing-pond-pro",W=420,H=560,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+let state='menu',score=0,best=+(localStorage.getItem('best-'+SLUG)||0),muted=false,AC=null,particles=[],keys={},pointer={x:W/2,y:H/2,down:false},shake=0,time=0;
+const $=id=>document.getElementById(id);
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function jingle(a){a.forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle',.14),i*110));}
+function burst(x,y,c,n){for(let i=0;i<(n||16);i++){let a=Math.random()*6.283,s=40+Math.random()*160;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.7+Math.random()*.5,c:c,r:2+Math.random()*4});}}
+function drawParticles(dt){particles=particles.filter(p=>p.l>0);particles.forEach(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function txt(s,x,y,size,color,align){ctx.fillStyle=color||'#222';ctx.font='900 '+(size||20)+'px system-ui';ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
+function bg(c1,c2){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function setScore(v){score=Math.max(0,Math.floor(v));$('score').textContent=score;if(score>best){best=score;localStorage.setItem('best-'+SLUG,best);$('best').textContent=best;}}
+function addScore(v){setScore(score+v);}
+function setExtra(s){$('extra').textContent=s;}
+function showOverlay(t,p,b){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;$('overlay').style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function startGame(){score=0;$('score').textContent=0;particles=[];game.reset();state='playing';hideOverlay();beep(660,.12,'triangle');}
+function gameOver(msg){if(state==='over')return;state='over';setScore(score);jingle([523,659,784]);showOverlay('Game Khatam! 🎉',(msg||'')+' Score: '+score+' | Best: '+best,'↻ Phir Khelo');}
+function togglePause(){if(state==='playing'){state='paused';showOverlay('Pause ⏸','Chai break! Resume dabao.','▶ Resume');}else if(state==='paused'){state='playing';hideOverlay();}}
+$('btnStart').onclick=startGame;$('btnRestart').onclick=startGame;$('btnPause').onclick=togglePause;
+$('ovBtn').onclick=()=>{if(state==='paused')togglePause();else startGame();};
+$('btnMute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇 Mute':'🔊 Sound';};
+$('best').textContent=best;
+function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height};}
+let touchStart=null;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();let p=pos(e);pointer.x=p.x;pointer.y=p.y;pointer.down=true;touchStart=p;if(state==='playing'&&game.pointer)game.pointer(p.x,p.y,'down');});
+cv.addEventListener('pointermove',e=>{let p=pos(e);pointer.x=p.x;pointer.y=p.y;if(state==='playing'&&game.pointer)game.pointer(p.x,p.y,'move');});
+cv.addEventListener('pointerup',e=>{let p=pos(e);pointer.down=false;if(state==='playing'){if(game.pointer)game.pointer(p.x,p.y,'up');if(touchStart&&game.swipe){let dx=p.x-touchStart.x,dy=p.y-touchStart.y;if(Math.hypot(dx,dy)>28)game.swipe(dx,dy);}}touchStart=null;});
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='p'||e.key==='P')togglePause();if(state==='playing'&&game.key)game.key(e.key);});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let last=performance.now();
+function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;time+=dt;ctx.save();if(shake>0){shake-=dt;ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);}game.draw();if(state==='playing')game.update(dt);drawParticles(state==='paused'?0:dt);ctx.restore();requestAnimationFrame(loop);}
+
+let fishes=[],hook={x:210,y:120,state:'swing',t:0},timer=60,caught=0,msg='Tap = kaanta dalo! 🎣';
+const game={reset(){fishes=[];for(let i=0;i<7;i++)fishes.push(newFish());hook={x:210,y:120,state:'swing',t:0};timer=60;caught=0;msg='Tap = kaanta dalo! 🎣';setExtra('⏰60 🐟0');},
+key(k){if(k===' ')this.act();},
+pointer(x,y,t){if(t==='down')this.act();},
+act(){if(hook.state==='swing'){hook.state='drop';beep(600,.1);msg='Machli paas aaye to tap = kheecho!';}
+else if(hook.state==='wait'){hook.state='reel';beep(800,.1);}},
+update(dt){timer-=dt;setExtra('⏰'+Math.ceil(timer)+' 🐟'+caught);if(timer<=0){gameOver(caught+' machli pakdi! 🎣');return;}
+fishes.forEach(f=>{f.x+=f.v*dt;f.y+=Math.sin(time*2+f.ph)*14*dt;if(f.x<-50)f.x=W+40;if(f.x>W+50)f.x=-40;});
+if(hook.state==='swing'){hook.t+=dt;hook.x=210+Math.sin(hook.t*2.2)*150;hook.y=118;}
+else if(hook.state==='drop'){hook.y+=330*dt;if(hook.y>=470){hook.y=470;hook.state='wait';}}
+else if(hook.state==='wait'){hook.y=470+Math.sin(time*3)*6;
+let near=fishes.find(f=>Math.hypot(f.x-hook.x,f.y-hook.y)<46);
+if(near)msg='Abhi kheecho! Tap tap! 🐟';}
+else if(hook.state==='reel'){hook.y-=430*dt;
+let hit=fishes.find(f=>Math.hypot(f.x-hook.x,f.y-hook.y)<52);
+if(hit&&!hook.fish){hook.fish=hit;}
+if(hook.fish){hook.fish.x=hook.x;hook.fish.y=hook.y+16;}
+if(hook.y<=122){hook.y=118;hook.state='swing';hook.t=0;
+if(hook.fish){caught++;let pts=hook.fish.pts;addScore(pts);msg=hook.fish.e+' pakdi! +'+pts;burst(hook.x,130,'#90e0ef',24);jingle([659,880,1046]);
+fishes.splice(fishes.indexOf(hook.fish),1);fishes.push(newFish());hook.fish=null;}
+else{msg='Khali haath! Phir try karo 😅';beep(220,.18,'square');}}}},
+draw(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#caf0f8');g.addColorStop(.32,'#90e0ef');g.addColorStop(.34,'#0077b6');g.addColorStop(1,'#023e8a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+txt('☀️',368,44,44);txt('☁️',70,42,42);txt('🌴',34,128,54);txt('🛶',210,158,64);txt('🧑‍🎣',196,116,44);
+ctx.strokeStyle='rgba(255,255,255,.55)';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,205+i*66+Math.sin(time*2+i)*4);ctx.lineTo(W,205+i*66+Math.cos(time*2+i)*4);ctx.stroke();}
+fishes.forEach(f=>{ctx.save();ctx.translate(f.x,f.y);if(f.v<0)ctx.scale(-1,1);txt(f.e,0,0,f.s);ctx.restore();});
+txt('🪸',50,528,42);txt('🐚',370,532,34);txt('🦀',330,520,32);
+ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(214,104);ctx.lineTo(hook.x,hook.y);ctx.stroke();txt('🪝',hook.x,hook.y,28);
+if(hook.state==='swing'){ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(hook.x,196,26,7,0,0,7);ctx.fill();}
+txt(msg,210,26,19,'#023e8a');}};
+function newFish(){let kinds=[{e:'🐟',pts:20,s:38},{e:'🐠',pts:35,s:40},{e:'🐡',pts:50,s:44},{e:'🦐',pts:70,s:36},{e:'🦑',pts:100,s:48}];let k=kinds[Math.floor(Math.random()*kinds.length)];
+return{x:Math.random()*W,y:250+Math.random()*240,v:(Math.random()<.5?-1:1)*(36+Math.random()*66),ph:Math.random()*7,e:k.e,pts:k.pts,s:k.s};}
+
+game.reset();setExtra(game.extra?game.extra():'');requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#caf0f8"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient></defs>
+<rect width="400" height="260" fill="url(#g)"/>
+<circle cx="322" cy="48" r="32" fill="#fff6df" stroke="#2b1a12" stroke-width="3"/>
+<g fill="#fffaf0" stroke="#2b1a12" stroke-width="2.5"><ellipse cx="70" cy="50" rx="44" ry="16"/><ellipse cx="238" cy="36" rx="38" ry="14"/></g>
+<polygon points="0,150 45,142 90,152 140,144 190,150 240,143 290,151 340,145 400,152 400,260 0,260" fill="#1d7874" stroke="#2b1a12" stroke-width="3"/>
+<polygon points="0,198 50,190 100,200 155,192 210,199 265,191 320,198 400,193 400,260 0,260" fill="#264653" stroke="#2b1a12" stroke-width="3"/>
+<g font-family="Arial Black,Arial" text-anchor="middle"><text x="204" y="146" font-size="92">🎾</text>
+<text x="200" y="142" font-size="92">🎾</text></g>
+<rect x="18" y="212" width="364" height="36" rx="6" fill="#fff6df" stroke="#2b1a12" stroke-width="3" transform="rotate(-1 200 230)"/>
+<text x="200" y="237" font-family="Arial Black,Arial" font-size="23" font-weight="900" fill="#7a1f1f" text-anchor="middle">TENNIS RALLY PRO</text>
+</svg>

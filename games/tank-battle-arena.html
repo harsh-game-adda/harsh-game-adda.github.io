@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Tank Battle Arena — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07040f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center}
+#wrap{position:relative;width:min(100vw,520px);height:100dvh;overflow:hidden;background:linear-gradient(180deg,#606c38,#1a2410);box-shadow:0 0 80px rgba(0,0,0,.8)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:7px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+#scorebox{flex:1;background:rgba(8,5,24,.74);border:2px solid #dda15e;border-radius:16px;padding:4px 12px 6px;backdrop-filter:blur(5px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#scoreLine{font-weight:900;font-size:25px;line-height:1.05}
+#scoreLine small{color:#dda15e;font-size:13px;font-weight:800}
+#subLine{font-size:13px;font-weight:700;color:#e9e2ff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{pointer-events:auto;width:44px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(8,5,24,.74);color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.ibtn:active{transform:scale(.92)}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#hint{flex:1;font-size:12.5px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.85);background:rgba(8,5,24,.55);border-radius:12px;padding:7px 10px;line-height:1.3}
+.abtn{pointer-events:auto;border:2px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#dda15e,#bc6c25);color:#1c0d00;font-weight:900;font-size:15px;border-radius:16px;padding:14px 16px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.35)}
+.abtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 32%,rgba(20,10,50,.18),rgba(4,2,16,.8));backdrop-filter:blur(2px)}
+#card{width:min(92%,390px);text-align:center;background:linear-gradient(180deg,rgba(40,22,80,.97),rgba(16,8,40,.98));border:2px solid #dda15e;border-radius:26px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8) translateY(30px);opacity:0}}
+#ovEmoji{font-size:60px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#ovTitle{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:.3px}
+#ovMsg{font-size:15px;line-height:1.45;color:#e9e2ff;font-weight:600}
+#ovBest{margin:12px 0 4px;font-weight:900;color:#dda15e;font-size:16px}
+#startBtn{margin-top:14px;width:100%;font-size:19px;padding:16px}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud"><div id="scorebox"><div id="scoreLine">0 <small>BEST 0</small></div><div id="subLine"></div></div>
+<button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button>
+<button class="ibtn" id="muteBtn" aria-label="Sound">🔊</button>
+<button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></div>
+<div id="bar"><div id="hint"></div><button class="abtn hidden" id="actionBtn"></button></div>
+<div id="ov"><div id="card"><div id="ovEmoji">🛡️</div><div id="ovTitle">Tank Battle Arena</div>
+<div id="ovMsg">Arena mein tank jung — drag se chalao, FIRE se gola maro! Dushman tank ghirege, deewaro ke peeche chhupo. Wave dar wave ladte raho!</div><div id="ovBest"></div>
+<button class="abtn" id="startBtn">▶ KHEL SHURU KARO</button></div></div>
+</div>
+<script>
+"use strict";
+const SLUG="tank-battle-arena",TITLE="Tank Battle Arena";
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),wrap=document.getElementById("wrap");
+let W=400,H=700,DPR=1;
+function resize(){const r=wrap.getBoundingClientRect();W=Math.max(280,r.width);H=Math.max(420,r.height);DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",resize);resize();
+const $=id=>document.getElementById(id);
+let state="menu",score=0,best=+(localStorage.getItem("hga-best-"+SLUG)||0),muted=localStorage.getItem("hga-muted")==="1",T=0,shake=0;
+const keys={};
+function updHud(){$("scoreLine").innerHTML=score+" <small>BEST "+Math.max(best,score)+"</small>";}
+function setSub(s){$("subLine").textContent=s;}
+function addScore(n){score+=n;if(score<0)score=0;updHud();}
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();}
+function tone(f,d,type,v,slide,delay){if(muted||!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+const sfx={pop:()=>tone(520,.09,"triangle",.14,900),hit:()=>{tone(160,.14,"square",.1,70);},good:()=>{tone(660,.1,"triangle",.14);tone(880,.14,"triangle",.14,null,.08);tone(1320,.2,"triangle",.12,null,.16);},
+bad:()=>tone(220,.28,"sawtooth",.09,90),shoot:()=>tone(900,.16,"sawtooth",.07,180),boom:()=>{tone(90,.4,"sawtooth",.2,35);tone(55,.5,"sine",.22,28);},
+coin:()=>{tone(1180,.07,"square",.07);tone(1560,.14,"square",.07,null,.06);},bounce:()=>tone(340,.07,"triangle",.1,520),whistle:()=>tone(2100,.22,"sine",.08,2400)};
+let parts=[],floats=[];
+function burst(x,y,color,n,sp){for(let i=0;i<(n||16);i++){const a=Math.random()*6.283,s=(sp||150)*(0.3+Math.random());parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.5+Math.random()*.6,t:0,c:color,r:2+Math.random()*4});}}
+function floatText(x,y,txt,color){floats.push({x:x,y:y,txt:txt,c:color||"#ffd166",t:0});}
+function drawFx(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.l){parts.splice(i,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;ctx.globalAlpha=1-p.t/p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+ctx.globalAlpha=1;ctx.textAlign="center";ctx.font="900 22px system-ui";
+for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1.15){floats.splice(i,1);continue;}ctx.globalAlpha=1-f.t/1.15;ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.65)";ctx.strokeText(f.txt,f.x,f.y-f.t*55);ctx.fillStyle=f.c;ctx.fillText(f.txt,f.x,f.y-f.t*55);}
+ctx.globalAlpha=1;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function grad(y0,y1,stops){const g=ctx.createLinearGradient(0,y0,0,y1);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;}
+function emoji(e,x,y,size){ctx.font=size+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e,x,y);ctx.textBaseline="alphabetic";}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function dist(x1,y1,x2,y2){return Math.hypot(x2-x1,y2-y1);}
+function startGame(){audio();score=0;parts=[];floats=[];initGame();state="play";$("ov").classList.add("hidden");$("pauseBtn").textContent="⏸";updHud();}
+function endGame(msg){state="over";if(score>best){best=score;localStorage.setItem("hga-best-"+SLUG,best);}
+$("ovEmoji").textContent=score>=best&&score>0?"🏆":"🛡️";$("ovTitle").textContent="Khel Khatam!";
+$("ovMsg").innerHTML=msg+"<br><b style='font-size:20px'>Score: "+score+"</b>";
+$("ovBest").textContent="⭐ Best: "+best;$("startBtn").textContent="↻ PHIR SE KHELO";$("ov").classList.remove("hidden");updHud();}
+function togglePause(){if(state==="play"){state="pause";$("pauseBtn").textContent="▶";setSub("⏸ Ruka hua hai — ▶ dabao");}
+else if(state==="pause"){state="play";$("pauseBtn").textContent="⏸";}}
+$("startBtn").addEventListener("click",startGame);
+$("pauseBtn").addEventListener("click",()=>{audio();togglePause();});
+$("restartBtn").addEventListener("click",()=>{audio();startGame();});
+function updMute(){$("muteBtn").textContent=muted?"🔇":"🔊";}
+$("muteBtn").addEventListener("click",()=>{muted=!muted;localStorage.setItem("hga-muted",muted?"1":"0");updMute();audio();sfx.pop();});
+updMute();
+$("actionBtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();if(state==="play"&&typeof action==="function")action();});
+let pDown=false;
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();audio();const p=pos(e);pDown=true;try{cv.setPointerCapture(e.pointerId);}catch(err){}if(state==="play")down(p.x,p.y);});
+cv.addEventListener("pointermove",e=>{if(!pDown||state!=="play")return;const p=pos(e);move(p.x,p.y);});
+function pUp(e){if(!pDown)return;pDown=false;if(state==="play"){const p=pos(e);up(p.x,p.y);}}
+cv.addEventListener("pointerup",pUp);cv.addEventListener("pointercancel",pUp);
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;audio();
+if(e.key===" "){e.preventDefault();if(state==="menu"||state==="over")startGame();else if(state==="play"&&typeof action==="function")action();}
+if(e.key==="Enter"&&(state==="menu"||state==="over"))startGame();
+const k=e.key.toLowerCase();if(k==="p"||k==="escape")togglePause();if(k==="m")$("muteBtn").click();if(k==="r")startGame();});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+function keyX(){return (keys["arrowright"]||keys["d"]?1:0)-(keys["arrowleft"]||keys["a"]?1:0);}
+function keyY(){return (keys["arrowdown"]||keys["s"]?1:0)-(keys["arrowup"]||keys["w"]?1:0);}
+
+const HINT="🛡️ Drag / WASD = tank chalao (turret khud nishana legi). FIRE / Space = gola!";
+const ACTION_LABEL="💥 FIRE";
+let tank,enemies,shells,eshells,walls,wave,kills,msg,msgT,reload,spawnLeft,joy;
+function initGame(){tank={x:W/2,y:H*0.72,vx:0,vy:0,ang:-Math.PI/2,hp:100};
+ enemies=[];shells=[];eshells=[];wave=0;kills=0;msg="Arena mein swagat hai! 🛡️";msgT=0;reload=0;joy=null;
+ walls=[{x:W*0.14,y:H*0.34,w:W*0.26,h:20},{x:W*0.6,y:H*0.34,w:W*0.26,h:20},
+  {x:W*0.37,y:H*0.55,w:W*0.26,h:20},{x:W*0.1,y:H*0.68,w:20,h:H*0.14},{x:W*0.86,y:H*0.68,w:20,h:H*0.14}];
+ nextWave();}
+function nextWave(){wave++;spawnLeft=2+wave;msg="WAVE "+wave+" aa gayi! 🔥";msgT=0;sfx.whistle();
+ setSub("🛡️ Wave "+wave+"  •  HP "+Math.round(tank.hp)+"%  •  Dushman mare: "+kills);}
+function fire(){if(reload>0)return;reload=0.42;sfx.boom();
+ shells.push({x:tank.x+Math.cos(tank.ang)*40,y:tank.y+Math.sin(tank.ang)*40,
+  vx:Math.cos(tank.ang)*620,vy:Math.sin(tank.ang)*620});
+ burst(tank.x+Math.cos(tank.ang)*46,tank.y+Math.sin(tank.ang)*46,"#ffd60a",10,140);shake=Math.max(shake,3);}
+function action(){fire();}
+function down(x,y){joy={sx:x,sy:y,x:x,y:y};}
+function move(x,y){if(joy){joy.x=x;joy.y=y;}}
+function up(x,y){joy=null;}
+function blocked(x,y,r){return walls.some(w=>x>w.x-r&&x<w.x+w.w+r&&y>w.y-r&&y<w.y+w.h+r);}
+function updSub(){setSub("🛡️ Wave "+wave+"  •  HP "+Math.max(0,Math.round(tank.hp))+"%  •  Dushman mare: "+kills);}
+function updateGame(dt){msgT+=dt;reload-=dt;
+ let tx=keyX(),ty=keyY();
+ if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.hypot(dx,dy);
+  if(d>14){tx=dx/d;ty=dy/d;}}
+ tank.vx+=tx*dt*900;tank.vy+=ty*dt*900;tank.vx*=Math.exp(-4*dt);tank.vy*=Math.exp(-4*dt);
+ let nx=clamp(tank.x+tank.vx*dt,34,W-34),ny=clamp(tank.y+tank.vy*dt,H*0.14,H*0.92);
+ if(!blocked(nx,tank.y,24))tank.x=nx;if(!blocked(tank.x,ny,24))tank.y=ny;
+ // turret auto-aim nearest enemy
+ let near=null,nd=1e9;enemies.forEach(e=>{const d=dist(e.x,e.y,tank.x,tank.y);if(d<nd){nd=d;near=e;}});
+ if(near)tank.ang=Math.atan2(near.y-tank.y,near.x-tank.x);
+ else if(Math.hypot(tank.vx,tank.vy)>30)tank.ang=Math.atan2(tank.vy,tank.vx);
+ if(spawnLeft>0&&enemies.length<3&&Math.random()<dt*1.4){spawnLeft--;
+  const side=Math.floor(Math.random()*3);
+  enemies.push({x:side===0?40:side===1?W-40:W*(0.2+Math.random()*0.6),y:H*0.16+Math.random()*30,
+   hp:2+Math.floor(wave/2),ang:Math.PI/2,fireT:1.2+Math.random()*1.6,ph:Math.random()*6});}
+ enemies.forEach(e=>{const d=dist(e.x,e.y,tank.x,tank.y),a=Math.atan2(tank.y-e.y,tank.x-e.x);
+  e.ang=a;const want=d>190?1:d<120?-0.6:0;
+  const sp=(52+wave*6)*want;
+  let ex=e.x+Math.cos(a)*sp*dt+Math.sin(T*1.7+e.ph)*22*dt;
+  let ey=e.y+Math.sin(a)*sp*dt+Math.cos(T*1.3+e.ph)*16*dt;
+  ex=clamp(ex,34,W-34);ey=clamp(ey,H*0.14,H*0.92);
+  if(!blocked(ex,e.y,24))e.x=ex;if(!blocked(e.x,ey,24))e.y=ey;
+  e.fireT-=dt;
+  if(e.fireT<=0&&d<430){e.fireT=Math.max(1.1,2.4-wave*0.14)+Math.random();
+   eshells.push({x:e.x+Math.cos(a)*38,y:e.y+Math.sin(a)*38,vx:Math.cos(a)*330,vy:Math.sin(a)*330});
+   sfx.shoot();}});
+ shells.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;});
+ eshells.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;});
+ const wallHit=s=>walls.some(w=>s.x>w.x&&s.x<w.x+w.w&&s.y>w.y&&s.y<w.y+w.h);
+ shells.forEach(s=>{if(wallHit(s)){s.dead=true;burst(s.x,s.y,"#dda15e",10,130);sfx.hit();}
+  enemies.forEach(e=>{if(!s.dead&&dist(s.x,s.y,e.x,e.y)<30){s.dead=true;e.hp--;shake=6;sfx.boom();
+   burst(e.x,e.y,"#fb8500",22,220);
+   if(e.hp<=0){e.dead=true;kills++;const pts=60+wave*10;addScore(pts);
+    burst(e.x,e.y,"#ffd60a",36,260);floatText(e.x,e.y-36,"+"+pts+" 💥","#ffd60a");sfx.good();
+    if(kills%5===0){tank.hp=Math.min(100,tank.hp+18);msg="Repair mila! 🔧 HP +18";msgT=0;}
+    updSub();}}});});
+ shells=shells.filter(s=>!s.dead&&s.x>-20&&s.x<W+20&&s.y>0&&s.y<H);
+ enemies=enemies.filter(e=>!e.dead);
+ eshells.forEach(s=>{if(wallHit(s)){s.dead=true;burst(s.x,s.y,"#dda15e",8,110);}
+  if(!s.dead&&dist(s.x,s.y,tank.x,tank.y)<28){s.dead=true;tank.hp-=11;shake=10;sfx.boom();
+   burst(tank.x,tank.y,"#e63946",24,220);msg=tank.hp>0?"Gola laga! HP "+Math.round(tank.hp)+"%":"Tank khatam!";msgT=0;updSub();
+   if(tank.hp<=0)setTimeout(()=>{if(state==="play")endGame("Wave "+wave+" tak lade, "+kills+" tank mare! "+(kills>=16?"Arena ke Badshah! 👑🛡️":kills>=9?"Kya jung thi! ⭐":"Garage se naya tank lao! 💪"));},800);}});
+ eshells=eshells.filter(s=>!s.dead&&s.x>-20&&s.x<W+20&&s.y>0&&s.y<H);
+ if(spawnLeft<=0&&enemies.length===0&&state==="play"){addScore(100);msg="Wave saaf! +100 🎉";msgT=0;sfx.good();nextWave();}}
+function drawTank(x,y,ang,body,turret,isPlayer,hp,maxHp){ctx.save();ctx.translate(x,y);
+ ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(3,22,36,13,0,0,6.283);ctx.fill();
+ // tracks
+ ctx.fillStyle="#212529";rr(-30,-24,17,48,8);ctx.fill();rr(13,-24,17,48,8);ctx.fill();
+ ctx.fillStyle="#495057";for(let i=0;i<5;i++){ctx.fillRect(-28,-20+i*10,13,5);ctx.fillRect(15,-20+i*10,13,5);}
+ const g=grad(-26,26,[[0,body],[1,"#1a2410"]]);ctx.fillStyle=g;rr(-22,-27,44,54,13);ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=2;rr(-22,-27,44,54,13);ctx.stroke();
+ if(isPlayer){ctx.fillStyle="#ffd60a";ctx.fillRect(-22,-4,44,8);}
+ ctx.rotate(ang+Math.PI/2);
+ // barrel
+ ctx.fillStyle="#343a40";rr(-4.5,-52,9,36,4);ctx.fill();
+ ctx.fillStyle="#212529";rr(-6.5,-56,13,11,4);ctx.fill();
+ circle(0,0,19,turret);ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(0,0,19,0,6.283);ctx.stroke();
+ circle(0,0,9,"rgba(0,0,0,.35)");
+ emoji(isPlayer?"😎":"👿",0,1,17);
+ ctx.restore();
+ if(!isPlayer&&hp<maxHp){ctx.fillStyle="rgba(0,0,0,.55)";rr(x-24,y-46,48,8,4);ctx.fill();
+  ctx.fillStyle="#e63946";rr(x-22,y-44,44*clamp(hp/maxHp,0,1),4,2);ctx.fill();}}
+function drawGame(){ctx.fillStyle=grad(0,H,[[0,"#606c38"],[1,"#283618"]]);ctx.fillRect(0,0,W,H);
+ // arena floor pattern
+ for(let i=0;i<9;i++)for(let j=0;j<13;j++){if((i+j)%2)continue;
+  ctx.fillStyle="rgba(255,255,255,.045)";ctx.fillRect(i*W/9,j*H/13,W/9,H/13);}
+ ctx.strokeStyle="rgba(254,250,224,.5)";ctx.lineWidth=5;rr(14,H*0.115,W-28,H*0.845,22);ctx.stroke();
+ ctx.strokeStyle="rgba(254,250,224,.22)";ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(W/2,H*0.53,58,0,6.283);ctx.stroke();
+ emoji("⭐",W/2,H*0.53,30);
+ // craters
+ [[0.2,0.46],[0.78,0.6],[0.55,0.24],[0.3,0.82]].forEach(c=>{
+  ctx.fillStyle="rgba(40,30,10,.4)";ctx.beginPath();ctx.ellipse(W*c[0],H*c[1],30,13,0.4,0,6.283);ctx.fill();});
+ // walls (sandbags / brick)
+ walls.forEach(w=>{ctx.fillStyle="rgba(0,0,0,.35)";rr(w.x+4,w.y+6,w.w,w.h,7);ctx.fill();
+  ctx.fillStyle="#9c6644";rr(w.x,w.y,w.w,w.h,7);ctx.fill();
+  ctx.fillStyle="#b08968";const horiz=w.w>w.h,n=Math.floor((horiz?w.w:w.h)/26);
+  for(let i=0;i<n;i++){if(horiz)rr(w.x+3+i*26,w.y+3,22,w.h-6,6);else rr(w.x+3,w.y+3+i*26,w.w-6,22,6);ctx.fill();}
+  ctx.strokeStyle="rgba(60,35,10,.6)";ctx.lineWidth=2;rr(w.x,w.y,w.w,w.h,7);ctx.stroke();});
+ enemies.forEach(e=>drawTank(e.x,e.y,e.ang,"#9d0208","#6a040f",false,e.hp,2+Math.floor(wave/2)));
+ // shells
+ shells.forEach(s=>{circle(s.x,s.y,6,"#ffd60a");circle(s.x-s.vx*0.02,s.y-s.vy*0.02,4,"rgba(255,140,0,.7)");});
+ eshells.forEach(s=>{circle(s.x,s.y,6,"#ff1744");circle(s.x-s.vx*0.02,s.y-s.vy*0.02,4,"rgba(255,23,68,.6)");});
+ drawTank(tank.x,tank.y,tank.ang,"#606c38","#dda15e",true,tank.hp,100);
+ if(reload>0){ctx.fillStyle="rgba(8,5,24,.6)";rr(tank.x-26,tank.y+38,52,8,4);ctx.fill();
+  ctx.fillStyle="#ffd60a";rr(tank.x-24,tank.y+40,48*(1-reload/0.42),4,2);ctx.fill();}
+ // joystick
+ if(joy){ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(joy.sx,joy.sy,44,0,6.283);ctx.stroke();
+  const dx=joy.x-joy.sx,dy=joy.y-joy.sy,d=Math.min(Math.hypot(dx,dy),44),a=Math.atan2(dy,dx);
+  circle(joy.sx+Math.cos(a)*d,joy.sy+Math.sin(a)*d,20,"rgba(255,214,10,.85)");}
+ // HP bar
+ ctx.fillStyle="rgba(8,5,24,.7)";rr(12,H-112,130,20,10);ctx.fill();
+ ctx.fillStyle=tank.hp>45?"#80ed99":tank.hp>22?"#ffd60a":"#ff1744";
+ rr(15,H-109,124*clamp(tank.hp,0,100)/100,14,7);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="900 12px system-ui";ctx.textAlign="left";ctx.fillText("TANK HP",19,H-98);
+ if(msgT<2){ctx.font="900 25px system-ui";ctx.textAlign="center";ctx.lineWidth=7;ctx.strokeStyle="rgba(0,0,0,.55)";
+  ctx.strokeText(msg,W/2,H*0.24);ctx.fillStyle="#ffd60a";ctx.fillText(msg,W/2,H*0.24);}
+}
+
+$("hint").textContent=HINT;
+if(ACTION_LABEL){$("actionBtn").textContent=ACTION_LABEL;$("actionBtn").classList.remove("hidden");}
+$("ovBest").textContent=best>0?"⭐ Best: "+best:"";
+initGame();updHud();
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
+if(state==="play")updateGame(dt);
+ctx.save();if(shake>0){shake-=dt*30;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);}
+drawGame();ctx.restore();drawFx(state==="pause"?0:dt);
+if(state==="pause"){ctx.fillStyle="rgba(4,2,16,.55)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="900 34px system-ui";ctx.textAlign="center";ctx.fillText("⏸ PAUSE",W/2,H/2);}}
+requestAnimationFrame(loop);
+</script></body></html>

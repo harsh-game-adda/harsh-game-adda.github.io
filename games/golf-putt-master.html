@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Golf Putt Master — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07040f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center}
+#wrap{position:relative;width:min(100vw,520px);height:100dvh;overflow:hidden;background:linear-gradient(180deg,#95d5b2,#1b4332);box-shadow:0 0 80px rgba(0,0,0,.8)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:7px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+#scorebox{flex:1;background:rgba(8,5,24,.74);border:2px solid #ffd166;border-radius:16px;padding:4px 12px 6px;backdrop-filter:blur(5px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#scoreLine{font-weight:900;font-size:25px;line-height:1.05}
+#scoreLine small{color:#ffd166;font-size:13px;font-weight:800}
+#subLine{font-size:13px;font-weight:700;color:#e9e2ff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{pointer-events:auto;width:44px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(8,5,24,.74);color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.ibtn:active{transform:scale(.92)}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#hint{flex:1;font-size:12.5px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.85);background:rgba(8,5,24,.55);border-radius:12px;padding:7px 10px;line-height:1.3}
+.abtn{pointer-events:auto;border:2px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#ffd166,#f4a261);color:#1c0d00;font-weight:900;font-size:15px;border-radius:16px;padding:14px 16px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.35)}
+.abtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 32%,rgba(20,10,50,.18),rgba(4,2,16,.8));backdrop-filter:blur(2px)}
+#card{width:min(92%,390px);text-align:center;background:linear-gradient(180deg,rgba(40,22,80,.97),rgba(16,8,40,.98));border:2px solid #ffd166;border-radius:26px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8) translateY(30px);opacity:0}}
+#ovEmoji{font-size:60px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#ovTitle{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:.3px}
+#ovMsg{font-size:15px;line-height:1.45;color:#e9e2ff;font-weight:600}
+#ovBest{margin:12px 0 4px;font-weight:900;color:#ffd166;font-size:16px}
+#startBtn{margin-top:14px;width:100%;font-size:19px;padding:16px}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud"><div id="scorebox"><div id="scoreLine">0 <small>BEST 0</small></div><div id="subLine"></div></div>
+<button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button>
+<button class="ibtn" id="muteBtn" aria-label="Sound">🔊</button>
+<button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></div>
+<div id="bar"><div id="hint"></div><button class="abtn hidden" id="actionBtn"></button></div>
+<div id="ov"><div id="card"><div id="ovEmoji">⛳</div><div id="ovTitle">Golf Putt Master</div>
+<div id="ovMsg">6 hole ka golf course — peeche drag karke power set karo, chhodo toh putt! Ret (sand) ball slow karti hai, paani mein gayi toh penalty!</div><div id="ovBest"></div>
+<button class="abtn" id="startBtn">▶ KHEL SHURU KARO</button></div></div>
+</div>
+<script>
+"use strict";
+const SLUG="golf-putt-master",TITLE="Golf Putt Master";
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),wrap=document.getElementById("wrap");
+let W=400,H=700,DPR=1;
+function resize(){const r=wrap.getBoundingClientRect();W=Math.max(280,r.width);H=Math.max(420,r.height);DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",resize);resize();
+const $=id=>document.getElementById(id);
+let state="menu",score=0,best=+(localStorage.getItem("hga-best-"+SLUG)||0),muted=localStorage.getItem("hga-muted")==="1",T=0,shake=0;
+const keys={};
+function updHud(){$("scoreLine").innerHTML=score+" <small>BEST "+Math.max(best,score)+"</small>";}
+function setSub(s){$("subLine").textContent=s;}
+function addScore(n){score+=n;if(score<0)score=0;updHud();}
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();}
+function tone(f,d,type,v,slide,delay){if(muted||!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+const sfx={pop:()=>tone(520,.09,"triangle",.14,900),hit:()=>{tone(160,.14,"square",.1,70);},good:()=>{tone(660,.1,"triangle",.14);tone(880,.14,"triangle",.14,null,.08);tone(1320,.2,"triangle",.12,null,.16);},
+bad:()=>tone(220,.28,"sawtooth",.09,90),shoot:()=>tone(900,.16,"sawtooth",.07,180),boom:()=>{tone(90,.4,"sawtooth",.2,35);tone(55,.5,"sine",.22,28);},
+coin:()=>{tone(1180,.07,"square",.07);tone(1560,.14,"square",.07,null,.06);},bounce:()=>tone(340,.07,"triangle",.1,520),whistle:()=>tone(2100,.22,"sine",.08,2400)};
+let parts=[],floats=[];
+function burst(x,y,color,n,sp){for(let i=0;i<(n||16);i++){const a=Math.random()*6.283,s=(sp||150)*(0.3+Math.random());parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.5+Math.random()*.6,t:0,c:color,r:2+Math.random()*4});}}
+function floatText(x,y,txt,color){floats.push({x:x,y:y,txt:txt,c:color||"#ffd166",t:0});}
+function drawFx(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.l){parts.splice(i,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;ctx.globalAlpha=1-p.t/p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+ctx.globalAlpha=1;ctx.textAlign="center";ctx.font="900 22px system-ui";
+for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1.15){floats.splice(i,1);continue;}ctx.globalAlpha=1-f.t/1.15;ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.65)";ctx.strokeText(f.txt,f.x,f.y-f.t*55);ctx.fillStyle=f.c;ctx.fillText(f.txt,f.x,f.y-f.t*55);}
+ctx.globalAlpha=1;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function grad(y0,y1,stops){const g=ctx.createLinearGradient(0,y0,0,y1);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;}
+function emoji(e,x,y,size){ctx.font=size+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e,x,y);ctx.textBaseline="alphabetic";}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function dist(x1,y1,x2,y2){return Math.hypot(x2-x1,y2-y1);}
+function startGame(){audio();score=0;parts=[];floats=[];initGame();state="play";$("ov").classList.add("hidden");$("pauseBtn").textContent="⏸";updHud();}
+function endGame(msg){state="over";if(score>best){best=score;localStorage.setItem("hga-best-"+SLUG,best);}
+$("ovEmoji").textContent=score>=best&&score>0?"🏆":"⛳";$("ovTitle").textContent="Khel Khatam!";
+$("ovMsg").innerHTML=msg+"<br><b style='font-size:20px'>Score: "+score+"</b>";
+$("ovBest").textContent="⭐ Best: "+best;$("startBtn").textContent="↻ PHIR SE KHELO";$("ov").classList.remove("hidden");updHud();}
+function togglePause(){if(state==="play"){state="pause";$("pauseBtn").textContent="▶";setSub("⏸ Ruka hua hai — ▶ dabao");}
+else if(state==="pause"){state="play";$("pauseBtn").textContent="⏸";}}
+$("startBtn").addEventListener("click",startGame);
+$("pauseBtn").addEventListener("click",()=>{audio();togglePause();});
+$("restartBtn").addEventListener("click",()=>{audio();startGame();});
+function updMute(){$("muteBtn").textContent=muted?"🔇":"🔊";}
+$("muteBtn").addEventListener("click",()=>{muted=!muted;localStorage.setItem("hga-muted",muted?"1":"0");updMute();audio();sfx.pop();});
+updMute();
+$("actionBtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();if(state==="play"&&typeof action==="function")action();});
+let pDown=false;
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();audio();const p=pos(e);pDown=true;try{cv.setPointerCapture(e.pointerId);}catch(err){}if(state==="play")down(p.x,p.y);});
+cv.addEventListener("pointermove",e=>{if(!pDown||state!=="play")return;const p=pos(e);move(p.x,p.y);});
+function pUp(e){if(!pDown)return;pDown=false;if(state==="play"){const p=pos(e);up(p.x,p.y);}}
+cv.addEventListener("pointerup",pUp);cv.addEventListener("pointercancel",pUp);
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;audio();
+if(e.key===" "){e.preventDefault();if(state==="menu"||state==="over")startGame();else if(state==="play"&&typeof action==="function")action();}
+if(e.key==="Enter"&&(state==="menu"||state==="over"))startGame();
+const k=e.key.toLowerCase();if(k==="p"||k==="escape")togglePause();if(k==="m")$("muteBtn").click();if(k==="r")startGame();});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+function keyX(){return (keys["arrowright"]||keys["d"]?1:0)-(keys["arrowleft"]||keys["a"]?1:0);}
+function keyY(){return (keys["arrowdown"]||keys["s"]?1:0)-(keys["arrowup"]||keys["w"]?1:0);}
+
+const HINT="⛳ Ball se peeche drag = power + disha, chhodo = putt! Arrow + Space bhi";
+const ACTION_LABEL=null;
+let hole,ball,holePos,obs,strokes,totalStrokes,drag,msg,msgT,sunk,aimA;
+const HOLES=[
+ {ball:[0.5,0.86],hole:[0.5,0.2],obs:[["sand",0.28,0.5,0.16],["tree",0.76,0.42,0.07]]},
+ {ball:[0.22,0.88],hole:[0.8,0.18],obs:[["water",0.5,0.52,0.17],["sand",0.78,0.62,0.12]]},
+ {ball:[0.8,0.88],hole:[0.2,0.16],obs:[["tree",0.5,0.5,0.08],["tree",0.34,0.68,0.07],["sand",0.66,0.3,0.13]]},
+ {ball:[0.5,0.9],hole:[0.5,0.15],obs:[["water",0.5,0.52,0.2],["sand",0.16,0.3,0.11],["sand",0.84,0.3,0.11]]},
+ {ball:[0.16,0.84],hole:[0.86,0.2],obs:[["tree",0.4,0.6,0.08],["water",0.68,0.42,0.14],["sand",0.3,0.26,0.12]]},
+ {ball:[0.5,0.9],hole:[0.5,0.13],obs:[["tree",0.3,0.62,0.07],["tree",0.7,0.62,0.07],["water",0.5,0.4,0.15],["sand",0.5,0.68,0.12]]}];
+function loadHole(){const h=HOLES[hole];ball={x:W*h.ball[0],y:H*h.ball[1],vx:0,vy:0};holePos={x:W*h.hole[0],y:H*h.hole[1]};
+ obs=h.obs.map(o=>({type:o[0],x:W*o[1],y:H*o[2],r:W*o[3]}));strokes=0;sunk=false;drag=null;
+ setSub("⛳ Hole "+(hole+1)+"/6  •  Strokes: 0  •  Kul: "+totalStrokes);}
+function initGame(){hole=0;totalStrokes=0;msg="Pehla hole — shubhkamnayein! 🍀";msgT=0;aimA=-Math.PI/2;loadHole();}
+function putt(vx,vy){if(sunk||Math.hypot(ball.vx,ball.vy)>8)return;ball.vx=vx;ball.vy=vy;strokes++;totalStrokes++;sfx.hit();
+ setSub("⛳ Hole "+(hole+1)+"/6  •  Strokes: "+strokes+"  •  Kul: "+totalStrokes);}
+function action(){putt(Math.cos(aimA)*430,Math.sin(aimA)*430);}
+function down(x,y){if(Math.hypot(ball.vx,ball.vy)<=8)drag={x:x,y:y};}
+function move(x,y){if(drag){drag.x=x;drag.y=y;}}
+function up(x,y){if(!drag)return;const dx=ball.x-x,dy=ball.y-y;drag=null;const d=Math.hypot(dx,dy);
+ if(d>18)putt(clamp(dx*3.4,-760,760),clamp(dy*3.4,-760,760));}
+function nextHole(){const par=3;let pts=Math.max(20,140-strokes*22)+(strokes===1?120:strokes<=par?40:0);
+ addScore(pts);msg=strokes===1?"HOLE IN ONE!!! ⛳🔥":strokes<=2?"Birdie! Kya putt tha ⭐":strokes<=3?"Par! Solid 👍":"Hole ho gaya! +"+pts;msgT=0;
+ floatText(holePos.x,holePos.y-30,"+"+pts,"#ffd166");sfx.good();burst(holePos.x,holePos.y,"#ffd166",30,200);
+ hole++;if(hole>=6)setTimeout(()=>{if(state==="play")endGame("Kul "+totalStrokes+" strokes mein 6 hole! "+(totalStrokes<=16?"Golf ke Raja ho tum! 👑⛳":totalStrokes<=22?"Pro level khel! ⭐":"Agli baar under-par pakka! 💪"));},900);
+ else setTimeout(()=>{if(state==="play")loadHole();},950);}
+function updateGame(dt){msgT+=dt;aimA+=keyX()*1.8*dt;
+ if(sunk)return;
+ let fr=0.55;obs.forEach(o=>{if(o.type==="sand"&&dist(ball.x,ball.y,o.x,o.y)<o.r)fr=3.2;});
+ ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;const damp=Math.exp(-fr*dt);ball.vx*=damp;ball.vy*=damp;
+ if(Math.hypot(ball.vx,ball.vy)<7){ball.vx=0;ball.vy=0;}
+ const m=16;if(ball.x<m){ball.x=m;ball.vx*=-0.65;sfx.bounce();}if(ball.x>W-m){ball.x=W-m;ball.vx*=-0.65;sfx.bounce();}
+ if(ball.y<H*0.1){ball.y=H*0.1;ball.vy*=-0.65;sfx.bounce();}if(ball.y>H-58){ball.y=H-58;ball.vy*=-0.65;sfx.bounce();}
+ obs.forEach(o=>{if(o.type==="tree"&&dist(ball.x,ball.y,o.x,o.y)<o.r+9){const a=Math.atan2(ball.y-o.y,ball.x-o.x);
+   ball.x=o.x+Math.cos(a)*(o.r+10);ball.y=o.y+Math.sin(a)*(o.r+10);
+   const sp=Math.hypot(ball.vx,ball.vy)*0.55;ball.vx=Math.cos(a)*sp;ball.vy=Math.sin(a)*sp;sfx.bounce();burst(ball.x,ball.y,"#95d5b2",8,90);}
+  if(o.type==="water"&&dist(ball.x,ball.y,o.x,o.y)<o.r*0.92&&Math.hypot(ball.vx,ball.vy)>0){
+   burst(ball.x,ball.y,"#4cc9f0",24,170);sfx.bad();msg="Paani mein gayi! 💦 +1 penalty";msgT=0;totalStrokes++;
+   const h=HOLES[hole];ball.x=W*h.ball[0];ball.y=H*h.ball[1];ball.vx=0;ball.vy=0;
+   setSub("⛳ Hole "+(hole+1)+"/6  •  Strokes: "+strokes+"  •  Kul: "+totalStrokes);}});
+ const dh=dist(ball.x,ball.y,holePos.x,holePos.y),sp=Math.hypot(ball.vx,ball.vy);
+ if(dh<26&&sp>0&&sp<520){ball.vx+=(holePos.x-ball.x)*9*dt;ball.vy+=(holePos.y-ball.y)*9*dt;}
+ if(dh<13&&sp<560){sunk=true;ball.x=holePos.x;ball.y=holePos.y;ball.vx=ball.vy=0;nextHole();}
+ else if(dh<13&&sp>=560&&msgT>1){msg="Bahut tez! Hole ke upar se nikal gayi 😖";msgT=0;}}
+function drawGame(){ctx.fillStyle=grad(0,H,[[0,"#74c69d"],[1,"#2d6a4f"]]);ctx.fillRect(0,0,W,H);
+ // mowing stripes
+ for(let i=0;i<8;i++){if(i%2)continue;ctx.fillStyle="rgba(255,255,255,.07)";ctx.fillRect(0,H*i/8,W,H/8);}
+ // fairway blob
+ ctx.fillStyle="rgba(216,243,220,.35)";ctx.beginPath();ctx.ellipse(W/2,H*0.52,W*0.36,H*0.42,0,0,6.283);ctx.fill();
+ ctx.strokeStyle="rgba(27,67,50,.5)";ctx.lineWidth=5;rr(9,H*0.085,W-18,H*0.885,26);ctx.stroke();
+ obs.forEach(o=>{if(o.type==="sand"){ctx.fillStyle="#e9c46a";ctx.beginPath();ctx.ellipse(o.x,o.y,o.r,o.r*0.72,0.4,0,6.283);ctx.fill();
+   ctx.fillStyle="#d9a441";for(let i=0;i<9;i++)circle(o.x+Math.sin(i*7.3)*o.r*0.6,o.y+Math.cos(i*5.1)*o.r*0.4,3,"#d9a441");}
+  else if(o.type==="water"){const g=ctx.createRadialGradient(o.x-o.r*0.3,o.y-o.r*0.3,6,o.x,o.y,o.r);g.addColorStop(0,"#90e0ef");g.addColorStop(1,"#0077b6");
+   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(o.x,o.y,o.r,o.r*0.74,-0.3,0,6.283);ctx.fill();
+   ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2.5;
+   for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(o.x,o.y,o.r*(0.35+i*0.22)+Math.sin(T*2+i)*2,o.r*(0.26+i*0.16),-0.3,0.3,2.6);ctx.stroke();}}
+  else{circle(o.x+5,o.y+8,o.r,"rgba(0,0,0,.25)");circle(o.x,o.y,o.r,"#1b4332");circle(o.x-o.r*0.35,o.y-o.r*0.3,o.r*0.62,"#2d6a4f");circle(o.x+o.r*0.3,o.y-o.r*0.15,o.r*0.5,"#40916c");emoji("🌳",o.x,o.y,o.r*1.15);}});
+ // green + hole + flag
+ circle(holePos.x,holePos.y,44,"rgba(183,228,199,.55)");
+ circle(holePos.x,holePos.y,14,"#081c15");ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(holePos.x,holePos.y,14,0,6.283);ctx.stroke();
+ ctx.strokeStyle="#f8f9fa";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(holePos.x,holePos.y);ctx.lineTo(holePos.x,holePos.y-72);ctx.stroke();
+ ctx.fillStyle="#e63946";const wav=Math.sin(T*5)*4;ctx.beginPath();ctx.moveTo(holePos.x,holePos.y-72);ctx.lineTo(holePos.x+42,holePos.y-60+wav);ctx.lineTo(holePos.x,holePos.y-48);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.fillText(hole+1,holePos.x+13,holePos.y-54);
+ if(msgT<2.4){ctx.font="900 23px system-ui";ctx.lineWidth=6;ctx.strokeStyle="rgba(0,0,0,.5)";ctx.strokeText(msg,W/2,H*0.135);ctx.fillStyle="#ffd166";ctx.fillText(msg,W/2,H*0.135);}
+ // aim arrow
+ const still=Math.hypot(ball.vx,ball.vy)<=8;
+ if(drag&&still){const dx=ball.x-drag.x,dy=ball.y-drag.y,d=Math.min(Math.hypot(dx,dy),190),a=Math.atan2(dy,dx);
+  const ex=ball.x+Math.cos(a)*d*1.15,ey=ball.y+Math.sin(a)*d*1.15;
+  ctx.strokeStyle=d>150?"#e63946":d>85?"#ffd166":"#80ed99";ctx.lineWidth=6;ctx.setLineDash([12,8]);
+  ctx.beginPath();ctx.moveTo(ball.x,ball.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=ctx.strokeStyle;ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle="rgba(8,5,24,.7)";rr(W/2-70,H-108,140,26,13);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 14px system-ui";ctx.fillText("Power "+Math.round(d/190*100)+"%",W/2,H-90);}
+ else if(still&&!sunk){ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=3;ctx.setLineDash([6,9]);
+  ctx.beginPath();ctx.moveTo(ball.x,ball.y);ctx.lineTo(ball.x+Math.cos(aimA)*64,ball.y+Math.sin(aimA)*64);ctx.stroke();ctx.setLineDash([]);}
+ // club + ball
+ if(still&&!sunk)emoji("🏌️",ball.x+34,ball.y+8,34);
+ if(!sunk){circle(ball.x+3,ball.y+5,11,"rgba(0,0,0,.3)");const g=ctx.createRadialGradient(ball.x-4,ball.y-4,2,ball.x,ball.y,11);
+  g.addColorStop(0,"#fff");g.addColorStop(1,"#adb5bd");circle(ball.x,ball.y,11,g);
+  circle(ball.x-3,ball.y-2,1.8,"rgba(0,0,0,.25)");circle(ball.x+3,ball.y+3,1.8,"rgba(0,0,0,.25)");}
+}
+
+$("hint").textContent=HINT;
+if(ACTION_LABEL){$("actionBtn").textContent=ACTION_LABEL;$("actionBtn").classList.remove("hidden");}
+$("ovBest").textContent=best>0?"⭐ Best: "+best:"";
+initGame();updHud();
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
+if(state==="play")updateGame(dt);
+ctx.save();if(shake>0){shake-=dt*30;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);}
+drawGame();ctx.restore();drawFx(state==="pause"?0:dt);
+if(state==="pause"){ctx.fillStyle="rgba(4,2,16,.55)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="900 34px system-ui";ctx.textAlign="center";ctx.fillText("⏸ PAUSE",W/2,H/2);}}
+requestAnimationFrame(loop);
+</script></body></html>

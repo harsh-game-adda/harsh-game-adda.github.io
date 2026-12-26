@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🎬 Hangman Bollywood — Harsh Game Adda</title>
+<meta name="description" content="Bollywood film ka naam akshar-akshar karke guess karo, hero ko bachao!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:linear-gradient(160deg,#3b2a5e,#6a3b7d);padding:16px 12px;color:#fff6df}
+#heroBox{text-align:center}
+#hero{font-size:74px;line-height:1.15;display:inline-block}
+#hearts{font-size:20px;letter-spacing:3px;margin:2px 0 10px}
+#word{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px;min-height:52px}
+.lt{width:34px;height:46px;background:#fff6df;color:#2b1a12;border:3px solid #2b1a12;border-radius:8px 3px 8px 3px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;box-shadow:2px 2px 0 #2b1a12}
+.lt.show{background:#ffd23f}
+.sp{width:20px}
+#hintBox{text-align:center;font-weight:700;background:rgba(255,246,223,.16);border:2.5px dashed #ffd23f;border-radius:12px;padding:9px;margin-bottom:14px;line-height:1.45}
+#kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.key{padding:11px 0;font-size:16px;background:#fff6df;border-width:2.5px;border-radius:8px 3px 8px 3px;box-shadow:2px 2px 0 #2b1a12}
+.key.good{background:#69b96f;color:#fff;opacity:1}
+.key.bad{background:#e63946;color:#fff;opacity:.55}
+</style>
+</head>
+<body data-slug="hangman-bollywood">
+<div id="app">
+<header><span class="em">🎬</span>
+<h1>Hangman Bollywood<small>Film ka naam batao, hero bachao!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage">
+ <div id="heroBox"><div id="hero">🦸</div><div id="hearts"></div></div>
+ <div id="word"></div>
+ <div id="hintBox"></div>
+ <div id="kb"></div>
+</div>
+<div id="help">📱 Akshar tap karo &nbsp;•&nbsp; ⌨️ Keyboard se bhi type karo<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🎬</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const MOVIES=[
+ ['SHOLAY','1975 ki sabse mashhoor dosti-wali film, Jai-Veeru!'],
+ ['DANGAL','Pahalwan pita aur betiyon ki kushti wali film'],
+ ['LAGAAN','Cricket khelkar lagaan maaf karwaya tha'],
+ ['DILWALE','Raj aur Simran wali train wali film ka pehla shabd'],
+ ['KUCH KUCH','Pyaar dosti hai — film ke naam ki shuruaat'],
+ ['ANDHADHUN','Andha hone ka natak karne wala pianist'],
+ ['ZINDAGI','Hrithik-Farhan-Abhay ki road trip film ka pehla shabd'],
+ ['CHAK DE','Mahila hockey team ko jeet dilane wale coach'],
+ ['MUNNA BHAI','MBBS wala bhai, jadoo ki jhappi!'],
+ ['TAARE ZAMEEN','Padhai mein kamzor bacche par bani film ki shuruaat'],
+ ['GULLY BOY','Apna time aayega — rapper wali film'],
+ ['QUEEN','Akele honeymoon par gayi Rani'],
+ ['BARFI','Bol na sakne wale ladke ki pyaari kahani'],
+ ['PIKU','Pita-beti aur kabz ki comedy'],
+ ['STREE','O stree kal aana — bhootni wali comedy'],
+ ['BAJRANGI','Pakistan gayi chhoti Munni ko ghar pahunchaya'],
+ ['SULTAN','Haryana ke pahalwan ki film'],
+ ['RAEES','Gujarat ke sharab ke saudagar'],
+ ['PADMAAVAT','Rani Padmini ki kahani'],
+ ['KESARI','21 Sikh sipahiyon ki ladai'],
+ ['URI','Surgical strike wali film'],
+ ['ARTICLE','Kashmir par bani film, number 370'],
+ ['SUPER','30 baccho ko IIT pahunchane wale teacher'],
+ ['CHHICHHORE','Hostel ke doston ki kahani'],
+ ['DREAM GIRL','Ladki ki awaaz mein baat karne wala ladka'],
+ ['BALA','Baal jhadne ki pareshaani wali comedy'],
+ ['GOOD NEWS','Bacche ki adla-badli wali comedy'],
+ ['TANHAJI','Maratha yodha ki kahani'],
+ ['SHERSHAAH','Captain Vikram Batra ki kahani'],
+ ['GANGUBAI','Mumbai ki mashhoor aurat ki kahani'],
+ ['PATHAAN','SRK ki comeback action film'],
+ ['JAWAN','SRK ka double role, jailer wala'],
+ ['ANIMAL','Ranbir ki khoon-kharabe wali film'],
+ ['DUNKI','Videsh jaane ke jugaad wali film'],
+ ['FIGHTER','Hawai jahaz udane wale sipahi'],
+ ['MERRY','Christmas par bani Katrina wali film ka pehla shabd'],
+ ['CREW','Hawai jahaz ki teen hostess ki chori'],
+ ['MAIDAAN','Football coach ki kahani'],
+ ['CHANDU','Boxer banne wale ladke ki kahani'],
+ ['SRIKANTH','Andhe udyogpati ki kahani'],
+ ['MR AND MRS','Cricket khelne wali biwi ki film ki shuruaat'],
+ ['KILL','Train mein khooni ladai wali film'],
+ ['STREE TWO','Bhootni phir aa gayi, dusra hissa'],
+ ['BHOOL','Lab mein bhoot dekhne wali comedy ka pehla shabd'],
+ ['SINGHAM','Bajirao ki teesri baari'],
+ ['PUSHPA','Jhukega nahi sala — dusra hissa bhi aaya'],
+ ['KGF','Sone ki khaan wala Rocky'],
+ ['RRR','Ram aur Bheem ki dosti'],
+ ['BAHUBALI','Katappa ne kyun maara?'],
+ ['ROBOT','Chitti robot wali film'],
+ ['ENTHIRAN','Rajinikanth ki robot film ka Tamil naam'],
+ ['JAILER','Rajinikanth ki jail wali film'],
+ ['LEO','Vijay ki coffee shop wali film'],
+ ['VIKRAM','Kamal Haasan ki action film'],
+ ['PONNIYIN','Chola samrajya ki kahani ka pehla shabd'],
+ ['KANTARA','Bhoota kola wali Kannada film'],
+ ['HIT','Teesra case, Nani wali film ka pehla shabd'],
+ ['MANJUMMEL','Gufa mein phanse doston ki Malayalam film ka pehla shabd'],
+ ['PREMALU','Hyderabad mein pyaar wali Malayalam film'],
+ ['AADUJEEVITHAM','Registan mein phanse aadmi ki kahani'],
+ ['TURBO','Mammootty ki jeep wali film'],
+ ['MARCO','Khoon-kharabe wali Malayalam film'],
+ ['ARM','Ajayante Randam Moshanam ka chhota naam'],
+];
+let movie='', hint='', guessed=new Set(), wrong=0, round=0, streak=0;
+function startGame(){ setScore(0); playing=true; paused=false; over=false; round=0; streak=0;
+  nextRound(); }
+function nextRound(){ round++; const m=MOVIES[ri(0,MOVIES.length-1)];
+  movie=m[0]; hint=m[1]; guessed=new Set(); wrong=0; render();
+  msg('🎬 Round '+round+' — film guess karo! Galtiyan: 6 maaf'); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+function render(){ const faces=['🦸','😀','😐','😟','😨','🥵','💀'];
+  $('#hero').textContent=faces[Math.min(wrong,6)];
+  $('#hero').style.animation=wrong>=4?'wiggle .3s infinite':'bouncey 1.6s infinite';
+  $('#hearts').textContent='❤️'.repeat(6-wrong)+'🖤'.repeat(wrong);
+  const w=$('#word'); w.innerHTML='';
+  movie.split('').forEach(ch=>{ const d=document.createElement('span');
+    if(ch===' '){ d.className='sp'; d.textContent=''; }
+    else { d.className='lt'+(guessed.has(ch)?' show':'');
+      d.textContent=guessed.has(ch)?ch:'_'; }
+    w.appendChild(d); });
+  $('#hintBox').textContent='💡 Hint: '+hint;
+  const kb=$('#kb'); kb.innerHTML='';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{
+    const b=document.createElement('button'); b.className='key'; b.textContent=ch;
+    if(guessed.has(ch)){ b.disabled=true;
+      b.classList.add(movie.includes(ch)?'good':'bad'); }
+    b.addEventListener('click',()=>guess(ch)); kb.appendChild(b); }); }
+function guess(ch){ if(!playing||paused||guessed.has(ch))return; ac();
+  guessed.add(ch);
+  if(movie.includes(ch)){ const n=movie.split('').filter(c=>c===ch).length;
+    addScore(n*20); sGood(); msg('✅ '+ch+' hai film mein! +'+(n*20)); }
+  else { wrong++; sBad(); noise(.12,.12,500);
+    msg('❌ '+ch+' nahi hai! '+(6-wrong)+' galtiyan bachi'); }
+  render();
+  const won=movie.split('').every(c=>c===' '||guessed.has(c));
+  if(won){ streak++; const bonus=100+(6-wrong)*30+streak*20; addScore(bonus);
+    playing=false;
+    showOv('🎉','Film Pakad Li!','"'+movie+'" sahi jawab!\nBonus +'+bonus+' • Streak: '+streak+' 🔥\nScore: '+score,
+      '🎬 Agli Film',()=>{playing=true;nextRound();});
+    sWin(); return; }
+  if(wrong>=6){ render();
+    gameOver('💀','Hero Gaya!','Film thi: "'+movie+'"\n'+round+' round mein '+streak+' ki streak bani.'); } }
+addEventListener('keydown',e=>{ if(/^[a-zA-Z]$/.test(e.key))guess(e.key.toUpperCase());
+  else if(e.key==='Enter'&&!$('#ov').hidden)$('#ovB').click();
+  else if(e.key==='Escape')onPauseBtn(); });
+movie='SHOLAY'; hint='Hint yahan aayega'; render();
+showOv('🎬','Hangman Bollywood','Bollywood film ka naam guess karo!\nAkshar tap karo — sahi hua to khul jayega,\ngalat hua to hero ki ek jaan gayi ❤️\n6 galtiyan = khel khatm!','🎬 Film Guess Karo!',startGame);
+
+</script>
+</body>
+</html>

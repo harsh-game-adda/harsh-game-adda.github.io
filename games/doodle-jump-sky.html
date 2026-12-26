@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🐰 Doodle Jump Sky — Harsh Game Adda</title>
+<meta name="description" content="Khargosh ko platform se platform kudao, baadalon ke upar tak jao!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+</style>
+</head>
+<body data-slug="doodle-jump-sky">
+<div id="app">
+<header><span class="em">🐰</span>
+<h1>Doodle Jump Sky<small>Upar, aur upar, bas girna mat!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="controls">
+ <button id="leftBtn" style="background:#7ec8e3">⬅️ LEFT</button>
+ <button id="rightBtn" style="background:#ff9ecb">RIGHT ➡️</button>
+</div>
+<div id="help">📱 Screen par ungli ghumao ya LEFT/RIGHT dabao &nbsp;•&nbsp; ⌨️ ← → &nbsp;•&nbsp; P = pause<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🐰</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const cv=$('#cv'); let ctx,W,H;
+function resize(){ const r=fitCanvas(cv,1.18); ctx=r.ctx;W=r.W;H=r.H; }
+addEventListener('resize',resize);
+let bunny, plats, camY, keys={}, raf, lastT, stars;
+function newPlat(y){ const r=Math.random();
+  return {x:rnd(8,W-78),y,w:rnd(58,82),type:r<0.12?'spring':(r<0.3&&camY<-600?'move':'norm'),vx:rnd(40,90)*(Math.random()<.5?-1:1),gone:false}; }
+function startGame(){ resize(); setScore(0); playing=true; paused=false; over=false; camY=0; stars=[];
+  bunny={x:W/2,y:H-90,vx:0,vy:-780};
+  plats=[{x:W/2-45,y:H-40,w:90,type:'norm',vx:0}];
+  for(let y=H-130;y>-200;y-=rnd(62,92))plats.push(newPlat(y));
+  for(let i=0;i<26;i++)stars.push({x:rnd(0,W),y:rnd(0,H),s:rnd(2,5)});
+  msg('⬅️ ➡️ se khargosh ghumao — platform par kudte raho!');
+  cancelAnimationFrame(raf); lastT=performance.now(); raf=requestAnimationFrame(loop); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(()=>{lastT=performance.now();raf=requestAnimationFrame(loop);}); }
+function loop(t){ if(!playing||paused)return; const dt=Math.min((t-lastT)/1000,0.033); lastT=t; step(dt); draw();
+  raf=requestAnimationFrame(loop); }
+function step(dt){
+  const acc=2600;
+  if(keys.left)bunny.vx-=acc*dt; if(keys.right)bunny.vx+=acc*dt;
+  if(!keys.left&&!keys.right)bunny.vx*=Math.pow(0.0018,dt);
+  bunny.vx=Math.max(-420,Math.min(420,bunny.vx));
+  bunny.vy+=1500*dt; bunny.x+=bunny.vx*dt; bunny.y+=bunny.vy*dt;
+  if(bunny.x<-24)bunny.x=W+20; if(bunny.x>W+24)bunny.x=-20;
+  plats.forEach(p=>{ if(p.type==='move'){ p.x+=p.vx*dt; if(p.x<4||p.x>W-p.w-4)p.vx*=-1; } });
+  if(bunny.vy>0){ for(const p of plats){ if(p.gone)continue;
+    if(bunny.x>p.x-16&&bunny.x<p.x+p.w+16&&bunny.y+22>p.y&&bunny.y+22<p.y+26){
+      if(p.type==='spring'){ bunny.vy=-1250; beep(300,.2,'sine',.18); beep(900,.25,'sine',.14,.08); msg('🌀 Spring! Super jump!'); }
+      else { bunny.vy=-800; beep(520,.09,'triangle',.1); }
+      bunny.y=p.y-22; break; } } }
+  if(bunny.y<H*0.38){ const dy=H*0.38-bunny.y; bunny.y=H*0.38; camY-=dy;
+    plats.forEach(p=>p.y+=dy); setScore(Math.max(score,Math.floor(-camY/10))); }
+  plats=plats.filter(p=>p.y<H+40);
+  let topY=Math.min(...plats.map(p=>p.y));
+  while(topY>-60){ topY-=rnd(62,96)+Math.min(26,-camY/900); plats.push(newPlat(topY)); }
+  if(bunny.y>H+40){ draw(); gameOver('🐰','Gir Gaya!','Khargosh baadalon se neeche aa gaya.\nHeight: '+score+' meter'); }
+}
+function draw(){ if(!ctx)return;
+  const hgt=Math.min(1,-camY/6000);
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,hgt>0.6?'#2b2a5e':'#7ec8e3'); sky.addColorStop(1,hgt>0.6?'#6a5acd':'#fff3cf');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  if(hgt>0.35){ ctx.fillStyle='#fff6df'; stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,(s.y-camY*0.1%H+H)%H,s.s/2,0,7);ctx.fill();}); }
+  ctx.font='30px serif';ctx.textAlign='center';
+  ctx.fillText(hgt>0.6?'🌙':'☀️',W-42,44);
+  ctx.fillStyle='rgba(255,250,240,.92)';
+  for(let i=0;i<6;i++){ const cx=((i*170+((camY*0.22)%(H+120)))%(W+160)+W+160)%(W+160)-80;
+    const cy=((i*137-camY*0.3)%(H+80)+H+80)%(H+80)-40;
+    ctx.beginPath();ctx.ellipse(cx,cy,44,16,0,0,7);ctx.ellipse(cx+28,cy+5,30,12,0,0,7);ctx.fill(); }
+  plats.forEach(p=>{ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(p.x)*0.02);
+    ctx.fillStyle=p.type==='spring'?'#ff6b4a':(p.type==='move'?'#c39bd3':'#69b96f');
+    ctx.strokeStyle='#2b1a12';ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(0,0,p.w,15,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,246,223,.85)';ctx.fillRect(6,3,p.w-12,4);
+    if(p.type==='spring'){ctx.font='20px serif';ctx.fillText('🌀',p.w/2,-4);}
+    if(p.type==='move'){ctx.font='13px serif';ctx.fillText('↔️',p.w/2,13);}
+    ctx.restore(); });
+  // bunny with squash
+  const sq=bunny.vy>500?0.85:1.08;
+  ctx.save();ctx.translate(bunny.x,bunny.y);ctx.scale(bunny.vx<-30?-1:1,1);ctx.scale(2-sq,sq);
+  ctx.font='46px serif';ctx.textAlign='center';ctx.fillText('🐰',0,18);ctx.restore();
+  ctx.fillStyle='#fff6df';ctx.strokeStyle='#2b1a12';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(10,10,118,30,9);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2b1a12';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+  ctx.fillText('⬆️ '+score+' m',20,31);
+}
+function hold(id,key){ const el=$(id);
+  const on=e=>{e.preventDefault();ac();keys[key]=true;}, off=e=>{e.preventDefault();keys[key]=false;};
+  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+  el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off); }
+hold('#leftBtn','left'); hold('#rightBtn','right');
+cv.addEventListener('pointermove',e=>{ if(!playing)return; const r=cv.getBoundingClientRect();
+  const tx=e.clientX-r.left; keys.left=tx<bunny.x-14; keys.right=tx>bunny.x+14; });
+cv.addEventListener('pointerup',()=>{keys.left=keys.right=false;});
+addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+  if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+  if(e.key===' '){e.preventDefault(); if(!playing)startGame();}
+  if(e.key==='p'||e.key==='Escape')onPauseBtn(); });
+addEventListener('keyup',e=>{ if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
+  if(e.key==='ArrowRight'||e.key==='d')keys.right=false; });
+resize(); bunny={x:200,y:300,vx:0,vy:0}; plats=[]; camY=0; stars=[]; draw();
+showOv('🐰','Doodle Jump Sky','Khargosh khud kudta hai — tum bas\n⬅️ ➡️ ghumao aur platform par girao!\n🌀 Spring = super jump, ↔️ platform hilta hai.\nKitna upar ja sakte ho?','🐰 Kudna Shuru!',startGame);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🥁 Music Beat Maker — Harsh Game Adda</title>
+<meta name="description" content="16-step beat banao — dhol, taali, seeti aur synth bajao!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:linear-gradient(160deg,#2b1a12,#4a2c1a);padding:14px 10px}
+#grid{display:grid;grid-template-columns:64px repeat(16,1fr);gap:4px;align-items:center}
+.rlabel{color:#fff6df;font-weight:900;font-size:13px}
+.cell{aspect-ratio:.82;padding:0;background:rgba(255,246,223,.14);border:2px solid rgba(255,246,223,.35);border-radius:7px 3px 7px 3px;box-shadow:none}
+.cell.beat{background:rgba(255,246,223,.28)}
+.cell.on{background:var(--c);border-color:#2b1a12;box-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.cell.now{outline:3px solid #fff6df;transform:scale(1.12)}
+#tempoRow{display:flex;align-items:center;gap:10px;color:#fff6df;font-weight:900;margin-top:14px}
+#tempo{flex:1;accent-color:#ffd23f;height:28px}
+@media(max-width:420px){#grid{grid-template-columns:52px repeat(16,1fr);gap:3px}.rlabel{font-size:11px}}
+</style>
+</head>
+<body data-slug="music-beat-maker">
+<div id="app">
+<header><span class="em">🥁</span>
+<h1>Music Beat Maker<small>Apni dhun, apna style!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage">
+ <div id="grid"></div>
+ <div id="tempoRow"><span>🐢 Tempo</span>
+  <input type="range" id="tempo" min="70" max="170" value="112">
+  <span id="bpm">112 BPM</span></div>
+</div>
+<div id="controls">
+ <button id="playBtn" style="background:#ff6b4a;color:#fff">▶️ Bajao</button>
+ <button id="presetBtn" style="background:#c39bd3">🎛️ Preset</button>
+ <button id="randBtn" style="background:#7ec8e3">🎲 Random</button>
+ <button id="clearBtn" style="background:#ff9ecb">🧽 Saaf</button>
+</div>
+<div id="help">📱 Khane tap karo &nbsp;•&nbsp; ⌨️ Space = bajao/roko<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🥁</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const ROWS=[
+ {name:'🥁 Dhol',col:'#e63946'},
+ {name:'👏 Taali',col:'#ff9f1c'},
+ {name:'🎩 Topi',col:'#ffd23f'},
+ {name:'🎹 Sur',col:'#4361ee'},
+];
+const NOTES=[261.6,329.6,392,523.3,392,329.6,293.7,349.2,440,587.3,440,349.2,261.6,329.6,392,659.3];
+let pat=ROWS.map(()=>Array(16).fill(false));
+let step=0, playingBeat=false, timerInt=null, presetIdx=0;
+const PRESETS=[
+ {name:'Bhangra Dhamaka',rows:['1000100010001000','0000100000001000','1010101010101010','1000001001000010']},
+ {name:'Chai Time Chill',rows:['1000000010000000','0000100000001000','0010001000100010','1001000010010000']},
+ {name:'Shaadi Band',rows:['1010101010101010','0000100000001000','1111111111111111','1010010101001010']},
+ {name:'Baarish Lo-fi',rows:['1000001000100000','0000000010000000','1000100010001000','1000000010000100']},
+];
+function startGame(){ setScore(0); playing=true; paused=false; over=false;
+  loadPreset(0); msg('🎛️ Preset: '+PRESETS[0].name+' — ▶️ Bajao dabao, khane tap karke badlo!'); }
+function onPauseBtn(){ if(playing&&!paused){ const was=playingBeat; stopBeat();
+  pauseOverlay(()=>{ if(was)startBeat(); }); } }
+function render(){ const g=$('#grid'); g.innerHTML='';
+  ROWS.forEach((row,r)=>{ const lab=document.createElement('div'); lab.className='rlabel';
+    lab.textContent=row.name; g.appendChild(lab);
+    for(let s=0;s<16;s++){ const b=document.createElement('button');
+      b.className='cell'+(pat[r][s]?' on':'')+(s%4===0?' beat':'');
+      b.style.setProperty('--c',row.col); b.dataset.r=r; b.dataset.s=s;
+      b.addEventListener('click',()=>toggle(r,s,b)); g.appendChild(b); } });
+  updScore(); }
+function updScore(){ const n=pat.flat().filter(Boolean).length;
+  let groove=0; for(let s=0;s<16;s+=4)if(pat[0][s])groove+=10;
+  setScore(n*10+groove); }
+function toggle(r,s,btn){ if(!playing||paused)return; ac();
+  pat[r][s]=!pat[r][s]; btn.classList.toggle('on',pat[r][s]);
+  if(pat[r][s])playSound(r,s); updScore(); }
+function playSound(r,s){ if(muted)return; const c=ac(); if(!c)return;
+  if(r===0){ const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+    o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+.22);
+    g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+.26); }
+  else if(r===1){ noise(.12,.3,1600); noise(.1,.22,1600,.03); noise(.16,.26,1500,.07); }
+  else if(r===2){ noise(.05,.13,7000); }
+  else { beep(NOTES[s],.24,'triangle',.17); beep(NOTES[s]*2,.12,'sine',.05); } }
+function tick(){ $$('#grid .cell').forEach(b=>b.classList.toggle('now',+b.dataset.s===step));
+  ROWS.forEach((_,r)=>{ if(pat[r][step])playSound(r,step); });
+  step=(step+1)%16; }
+function startBeat(){ ac(); if(playingBeat)return; playingBeat=true; step=0;
+  $('#playBtn').textContent='⏸️ Roko';
+  const spb=60000/+$('#tempo').value/4;
+  tick(); timerInt=setInterval(tick,spb); }
+function stopBeat(){ playingBeat=false; clearInterval(timerInt);
+  $('#playBtn').textContent='▶️ Bajao';
+  $$('#grid .cell').forEach(b=>b.classList.remove('now')); }
+$('#playBtn').addEventListener('click',()=>{ if(!playing)return;
+  playingBeat?stopBeat():startBeat(); });
+$('#tempo').addEventListener('input',e=>{ $('#bpm').textContent=e.target.value+' BPM';
+  if(playingBeat){ stopBeat(); startBeat(); } });
+function loadPreset(i){ presetIdx=i;
+  pat=PRESETS[i].rows.map(row=>row.split('').map(ch=>ch==='1')); render(); }
+$('#presetBtn').addEventListener('click',()=>{ if(!playing)return; ac(); sClick();
+  loadPreset((presetIdx+1)%PRESETS.length);
+  msg('🎛️ Preset: '+PRESETS[presetIdx].name); });
+$('#randBtn').addEventListener('click',()=>{ if(!playing)return; ac(); sGood();
+  pat=ROWS.map((_,r)=>Array.from({length:16},(_,s)=>
+    Math.random()<(r===0?(s%4===0?.75:.16):r===1?(s%8===4?.8:.07):r===2?.42:.2)));
+  render(); msg('🎲 Random beat tayyar! Bajao dabao'); });
+$('#clearBtn').addEventListener('click',()=>{ if(!playing)return;
+  pat=ROWS.map(()=>Array(16).fill(false)); render(); sClick();
+  msg('🧽 Saaf slate — apni beat banao!'); });
+addEventListener('keydown',e=>{ if(e.key===' '){ e.preventDefault();
+    playing?$('#playBtn').click():startGame(); }
+  else if(e.key==='Escape')onPauseBtn(); });
+loadPreset(0);
+showOv('🥁','Music Beat Maker','16 khano wali beat machine!\n🥁 Dhol 👏 Taali 🎩 Topi 🎹 Sur\nKhane tap karke on/off karo,\ntempo ghumao aur ▶️ Bajao dabao!','🥁 Beat Banao!',startGame);
+
+</script>
+</body>
+</html>

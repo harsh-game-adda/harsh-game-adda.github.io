@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>♟️ Chess Mini Battle — Harsh Game Adda</title>
+<meta name="description" content="6x6 ki chhoti shatranj — bot ko harao, uske Raja ko pakdo!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:8px;background:#8a5a33}
+.sq{aspect-ratio:1;border:none;border-radius:0;box-shadow:none;padding:0;font-size:clamp(30px,9.5vw,44px);position:relative;display:flex;align-items:center;justify-content:center}
+.sq.light{background:#f7e3b0}.sq.dark{background:#c97b4a}
+.sq.sel{background:#ffd23f!important}
+.sq.last{box-shadow:inset 0 0 0 4px #7ec8e3}
+.sq.dot::after{content:'';width:26%;height:26%;border-radius:50%;background:rgba(43,26,18,.45);position:absolute}
+.sq.cap{box-shadow:inset 0 0 0 5px #e63946}
+.pc.w{color:#fffaf0;text-shadow:2px 2px 0 #2b1a12,-1px -1px 0 #2b1a12,1px -1px 0 #2b1a12,-1px 1px 0 #2b1a12}
+.pc.b{color:#2b1a12;text-shadow:1px 1px 0 rgba(255,246,223,.6)}
+#captured{text-align:center;font-weight:900;font-size:20px;min-height:28px;margin-top:8px}
+</style>
+</head>
+<body data-slug="chess-mini-battle">
+<div id="app">
+<header><span class="em">♟️</span>
+<h1>Chess Mini Battle<small>Chhota board, badi chaal!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage"><div id="board"></div></div>
+<div id="controls"><button id="undoBtn" style="background:#7ec8e3">↩️ Undo</button>
+<button id="diffBtn" style="background:#c39bd3">🤖 Bot: <span id="diffName">Chalak</span></button></div>
+<div id="captured"></div>
+<div id="help">📱 Mohra tap karo, phir chamka khana &nbsp;•&nbsp; ⌨️ U = undo, P = pause<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">♟️</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const N=6, GLYPH={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const VAL={P:10,N:30,B:30,R:50,Q:90,K:1000};
+let board=[], sel=null, legal=[], turn='w', history=[], diff=1, capturedByMe=[];
+const DIFFS=['Baccha','Chalak','Ustad'];
+function setup(){ board=Array(N*N).fill(null);
+  const back=['R','N','Q','K','B','R'];
+  back.forEach((p,c)=>{ board[c]={t:p,c:'b'}; board[5*N+c]={t:p,c:'w'};
+    board[N+c]={t:'P',c:'b'}; board[4*N+c]={t:'P',c:'w'}; }); }
+function startGame(){ setScore(0); playing=true; paused=false; over=false; sel=null; legal=[];
+  turn='w'; history=[]; capturedByMe=[]; setup(); render();
+  msg('Tum safed ho ⚪ — apna mohra tap karo!'); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+const rc=i=>[Math.floor(i/N),i%N];
+function movesFor(i,b){ b=b||board; const p=b[i]; if(!p)return []; const [r,c]=rc(i), out=[];
+  const at=(r2,c2)=>(r2<0||c2<0||r2>=N||c2>=N)?undefined:b[r2*N+c2];
+  const slide=dirs=>dirs.forEach(([dr,dc])=>{ let r2=r+dr,c2=c+dc;
+    while(r2>=0&&c2>=0&&r2<N&&c2<N){ const q=b[r2*N+c2];
+      if(!q)out.push(r2*N+c2); else { if(q.c!==p.c)out.push(r2*N+c2); break; } r2+=dr;c2+=dc; } });
+  const step=dirs=>dirs.forEach(([dr,dc])=>{ const r2=r+dr,c2=c+dc;
+    if(r2<0||c2<0||r2>=N||c2>=N)return; const q=b[r2*N+c2];
+    if(!q||q.c!==p.c)out.push(r2*N+c2); });
+  if(p.t==='P'){ const dir=p.c==='w'?-1:1, startRow=p.c==='w'?4:1;
+    if(!at(r+dir,c))out.push((r+dir)*N+c);
+    if(r===startRow&&!at(r+dir,c)&&!at(r+2*dir,c))out.push((r+2*dir)*N+c);
+    [-1,1].forEach(dc=>{ const q=at(r+dir,c+dc); if(q&&q.c!==p.c)out.push((r+dir)*N+c+dc); }); }
+  else if(p.t==='N')step([[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]);
+  else if(p.t==='K')step([[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]);
+  else if(p.t==='B')slide([[-1,-1],[-1,1],[1,-1],[1,1]]);
+  else if(p.t==='R')slide([[-1,0],[1,0],[0,-1],[0,1]]);
+  else if(p.t==='Q')slide([[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]);
+  return out; }
+function allMoves(color,b){ const out=[]; (b||board).forEach((p,i)=>{ if(p&&p.c===color)
+  movesFor(i,b).forEach(to=>out.push({from:i,to})); }); return out; }
+function doMove(m,b){ const nb=(b||board).map(p=>p?{...p}:null); const p=nb[m.from], cap=nb[m.to];
+  nb[m.to]=p; nb[m.from]=null; const [r]=rc(m.to);
+  if(p.t==='P'&&(r===0||r===N-1))p.t='Q';
+  return {board:nb,cap}; }
+function render(lastMove){ const el=$('#board'); el.innerHTML='';
+  board.forEach((p,i)=>{ const [r,c]=rc(i); const d=document.createElement('button');
+    d.className='sq '+((r+c)%2?'dark':'light');
+    if(sel===i)d.classList.add('sel');
+    if(legal.includes(i))d.classList.add(board[i]?'cap':'dot');
+    if(lastMove&&(i===lastMove.from||i===lastMove.to))d.classList.add('last');
+    d.innerHTML=p?'<span class="pc '+p.c+'">'+GLYPH[p.t]+'</span>':'';
+    d.addEventListener('click',()=>tap(i)); el.appendChild(d); });
+  $('#captured').textContent=capturedByMe.length?'Tumne pakde: '+capturedByMe.map(t=>GLYPH[t]).join(' '):''; }
+function tap(i){ if(!playing||paused||turn!=='w')return; ac();
+  if(sel!==null&&legal.includes(i)){ playerMove({from:sel,to:i}); return; }
+  const p=board[i];
+  if(p&&p.c==='w'){ sel=i; legal=movesFor(i); sClick(); render();
+    msg(legal.length?'Chamke hue khane par chaal chalo!':'Ye mohra band hai 😬'); }
+  else { sel=null; legal=[]; render(); } }
+function playerMove(m){ history.push({board:board.map(p=>p?{...p}:null),score,capturedByMe:capturedByMe.slice()});
+  const {board:nb,cap}=doMove(m); board=nb; sel=null; legal=[];
+  if(cap){ capturedByMe.push(cap.t); addScore(VAL[cap.t]); sCoin();
+    if(cap.t==='K'){ render(m); addScore(500); winGame('👑','Shah Mat!','Bot ka Raja pakad liya! Tum asli ustad ho.'); return; }
+    msg('⚔️ '+cap.t+' pakda! +'+VAL[cap.t]); }
+  else { beep(440,.08,'triangle',.1); msg('Bot soch raha hai… 🤖'); }
+  render(m); turn='b';
+  if(!allMoves('b').length){ winGame('🏆','Bot Band!','Bot ke paas koi chaal nahi bachi!'); return; }
+  setTimeout(botMove,550); }
+function evaluate(b){ let s=0; b.forEach(p=>{ if(p)s+=(p.c==='b'?1:-1)*VAL[p.t]; }); return s; }
+function botMove(){ if(!playing||paused){ if(playing)setTimeout(botMove,400); return; }
+  const ms=allMoves('b'); if(!ms.length)return;
+  let m;
+  if(diff===0&&Math.random()<0.65) m=ms[ri(0,ms.length-1)];
+  else { let bestVal=-1e9, cands=[];
+    ms.forEach(mv=>{ const {board:nb}=doMove(mv); let v=evaluate(nb)+rnd(0,diff===2?4:26);
+      if(diff===2){ const replies=allMoves('w',nb);
+        let worst=1e9; replies.forEach(rm=>{ worst=Math.min(worst,evaluate(doMove(rm,nb).board)); });
+        if(replies.length)v=worst+rnd(0,3); }
+      if(v>bestVal){bestVal=v;cands=[mv];} else if(v===bestVal)cands.push(mv); });
+    m=cands[ri(0,cands.length-1)]; }
+  const {board:nb,cap}=doMove(m); board=nb; turn='w'; render(m);
+  if(cap){ noise(.15,.15,900); sBad();
+    if(cap.t==='K'){ gameOver('♟️','Raja Gaya!','Bot ne tumhara Raja pakad liya. Badla lo!'); return; }
+    msg('😱 Bot ne tumhara '+cap.t+' kha liya! Tumhari baari.'); }
+  else { beep(330,.09,'triangle',.1); msg('Tumhari baari ⚪'); }
+  if(!allMoves('w').length)gameOver('♟️','Band Ho Gaye!','Tumhare paas koi chaal nahi bachi.'); }
+$('#undoBtn').addEventListener('click',()=>{ if(!history.length||turn!=='w'||!playing)return;
+  const h=history.pop(); board=h.board; capturedByMe=h.capturedByMe; setScore(h.score);
+  sel=null;legal=[]; render(); sClick(); msg('↩️ Chaal wapas! Dobara socho.'); });
+$('#diffBtn').addEventListener('click',()=>{ diff=(diff+1)%3; $('#diffName').textContent=DIFFS[diff]; sClick();
+  msg('🤖 Bot level: '+DIFFS[diff]); });
+addEventListener('keydown',e=>{ if(e.key===' '){e.preventDefault(); if(!playing)startGame();}
+  if(e.key==='p'||e.key==='Escape')onPauseBtn(); if(e.key==='u')$('#undoBtn').click(); });
+setup(); render();
+showOv('♟️','Chess Mini Battle','6x6 ki chhoti shatranj, bot ke khilaf!\nMohra tap karo → chamke khane par chaal.\nBot ka 👑 Raja pakdo = jeet!\nPyada aakhri line par Wazir ban jata hai.','♟️ Chaal Chalo!',startGame);
+
+</script>
+</body>
+</html>

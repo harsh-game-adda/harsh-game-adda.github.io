@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>⌨️ Typing Race Hindi — Harsh Game Adda</title>
+<style>:root{--a:#c4502e;--b:#6e2410}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#14101f;font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center}
+#wrap{position:relative;width:min(100vw,500px);height:100dvh;display:flex;flex-direction:column;background:linear-gradient(165deg,var(--a),var(--b));box-shadow:0 0 60px rgba(0,0,0,.65);overflow:hidden}
+#wrap:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 8%,rgba(255,255,255,.28),transparent 34%),radial-gradient(circle at 8% 92%,rgba(255,255,255,.16),transparent 38%);pointer-events:none}
+#hud{position:relative;z-index:5;display:flex;align-items:center;gap:7px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px}
+#titleBox{flex:1;min-width:0;background:rgba(10,8,28,.55);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:5px 11px 6px;backdrop-filter:blur(4px)}
+#gname{font-weight:900;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreLine{font-size:13px;font-weight:800;color:#ffe9a8}#scoreLine b{font-size:19px;color:#fff}
+.iconBtn{width:44px;height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:rgba(10,8,28,.55);color:#fff;font-size:19px;cursor:pointer;font-family:inherit;flex:none}
+.iconBtn:active{transform:scale(.92)}
+#stage{position:relative;flex:1;min-height:0;margin:2px 8px;border-radius:20px;overflow:hidden;border:2px solid rgba(255,255,255,.35);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.28);background:rgba(255,255,255,.14)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#controls{position:relative;z-index:5;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+.cbtn{flex:1 1 auto;min-height:54px;border:none;border-radius:16px;padding:8px 10px;font-family:inherit;font-size:17px;font-weight:900;color:#241436;background:linear-gradient(180deg,#fff7d6,#ffd166);box-shadow:0 5px 0 rgba(0,0,0,.35);cursor:pointer}
+.cbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cbtn.alt{background:linear-gradient(180deg,#e0f7ff,#7dd3fc)}
+.cbtn.pink{background:linear-gradient(180deg,#ffe0ef,#ff8fb8)}
+.cbtn.green{background:linear-gradient(180deg,#dcffd9,#6ee7a0)}
+.cbtn.sel{outline:4px solid #fff;outline-offset:-4px}
+.cbtn:disabled{opacity:.45}
+.grid2{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+#typeInput{flex:1 1 100%;min-height:56px;border-radius:16px;border:3px solid #fff;padding:8px 14px;font-size:22px;font-weight:800;font-family:inherit;text-align:center;color:#241436;outline:none}
+#overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,8,32,.55);backdrop-filter:blur(3px)}
+#card{background:linear-gradient(170deg,#fffdf4,#ffe9c9);color:#2b1745;border-radius:26px;padding:24px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.45);border:3px solid #fff;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-2deg);opacity:0}}
+#ovEmoji{font-size:62px;line-height:1}
+#ovTitle{font-size:29px;font-weight:900;margin:6px 0 4px;line-height:1.12}
+#ovMsg{font-size:16px;font-weight:700;color:#5b4370;line-height:1.45;white-space:pre-line}
+#ovBtn,#ovBtn2{display:block;width:100%;margin-top:14px;border:none;border-radius:16px;padding:15px;font-family:inherit;font-size:19px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ff7b9c,#e84393);box-shadow:0 5px 0 #a4133c}
+#ovBtn:active,#ovBtn2:active{transform:translateY(3px);box-shadow:0 2px 0 #a4133c}
+#ovBtn2{background:linear-gradient(180deg,#38bdf8,#2563eb);box-shadow:0 5px 0 #1e3a8a}
+.hidden{display:none!important}
+#pop{position:absolute;left:0;right:0;top:36%;z-index:8;text-align:center;font-size:44px;font-weight:900;pointer-events:none;opacity:0;text-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.4)}
+#pop.show{animation:popTxt .9s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes popTxt{0%{opacity:0;transform:scale(.5) rotate(-5deg)}35%{opacity:1;transform:scale(1.15) rotate(2deg)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-26px) scale(1.02)}}
+</style></head>
+<body><div id="wrap">
+<div id="hud"><div id="titleBox"><div id="gname">⌨️ Typing Race Hindi</div>
+<div id="scoreLine">Score <b id="score">0</b> &nbsp;⭐ Best <span id="best">0</span></div></div>
+<button class="iconBtn" id="muteBtn" aria-label="Awaaz band/chalu">🔊</button>
+<button class="iconBtn" id="restartBtn" aria-label="Restart">↻</button>
+<button class="iconBtn" id="pauseBtn" aria-label="Pause">⏸️</button></div>
+<div id="stage"><canvas id="cv"></canvas><div id="pop"></div></div>
+<div id="controls"></div>
+<div id="overlay"><div id="card"><div id="ovEmoji">⌨️</div><div id="ovTitle"></div>
+<div id="ovMsg"></div><button id="ovBtn"></button><button id="ovBtn2" class="hidden"></button></div></div>
+</div>
+<script>
+const SLUG="typing-race-hindi";
+
+const $=id=>document.getElementById(id);
+const cvs=$('cv'),ctx=cvs.getContext('2d');
+let W=360,H=480,state='menu',score=0,lastT=0;
+let best=+(localStorage.getItem('best-'+SLUG)||0);
+let muted=localStorage.getItem('mute-all')==='1';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a),randi=(a,b)=>Math.floor(rand(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function resize(){const r=$('stage').getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+ W=Math.max(280,r.width);H=Math.max(300,r.height);cvs.width=W*dpr;cvs.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);
+function setScore(v){score=v;$('score').textContent=score;if(score>best){best=score;localStorage.setItem('best-'+SLUG,best);$('best').textContent=best}}
+function addScore(v){setScore(score+v)}
+let AC=null;
+function tone(f,d=.12,type='sine',v=.16,when=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;
+ o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function sfx(n){if(n==='click')tone(620,.07,'triangle',.12);
+ else if(n==='good'){tone(660,.1,'triangle');tone(880,.14,'triangle',.16,.08)}
+ else if(n==='great'){[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.17,i*.09))}
+ else if(n==='bad'){tone(220,.22,'sawtooth',.1);tone(160,.3,'sawtooth',.09,.1)}
+ else if(n==='hit')tone(180,.09,'square',.12);
+ else if(n==='pop')tone(920,.08,'sine',.18);
+ else if(n==='win'){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.11))}
+ else if(n==='lose'){[440,349,262].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.16))}}
+function popText(t,color){const p=$('pop');p.textContent=t;p.style.color=color||'#fff';p.classList.remove('show');void p.offsetWidth;p.classList.add('show')}
+function showOverlay(title,msg,btn,fn,btn2,fn2){$('ovTitle').textContent=title;$('ovMsg').textContent=msg;
+ const b=$('ovBtn');b.textContent=btn;b.onclick=()=>{sfx('click');fn()};
+ const b2=$('ovBtn2');if(btn2){b2.textContent=btn2;b2.classList.remove('hidden');b2.onclick=()=>{sfx('click');fn2()}}else b2.classList.add('hidden');
+ $('overlay').classList.remove('hidden')}
+function hideOverlay(){$('overlay').classList.add('hidden')}
+function startGame(){hideOverlay();state='playing';setScore(0);initGame();$('pauseBtn').textContent='⏸️'}
+function togglePause(){if(state==='playing'){state='paused';$('pauseBtn').textContent='▶️';
+  showOverlay('⏸️ Ruk Gaye!','Saans le lo babu 😌\nScore: '+score+'  •  Best: '+best,'▶️ Wapas Khelo',()=>{hideOverlay();state='playing';$('pauseBtn').textContent='⏸️'},'↻ Restart',startGame)}
+ else if(state==='paused'){hideOverlay();state='playing';$('pauseBtn').textContent='⏸️'}}
+function endGame(title,msg,win){state='over';if(score>best){best=score;localStorage.setItem('best-'+SLUG,best)}
+ $('best').textContent=best;sfx(win?'win':'lose');
+ showOverlay(title,msg+'\n\n🏆 Score: '+score+'   ⭐ Best: '+best,'↻ Phir Se Khelo',startGame)}
+$('pauseBtn').onclick=()=>{sfx('click');togglePause()};
+$('restartBtn').onclick=()=>{sfx('click');startGame()};
+function syncMute(){$('muteBtn').textContent=muted?'🔇':'🔊'}
+$('muteBtn').onclick=()=>{muted=!muted;localStorage.setItem('mute-all',muted?'1':'0');syncMute();if(!muted)sfx('click')};
+syncMute();$('best').textContent=best;
+function makeBtn(label,fn,cls){const b=document.createElement('button');b.className='cbtn '+(cls||'');b.innerHTML=label;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();fn(b)});$('controls').appendChild(b);return b}
+function clearControls(){$('controls').innerHTML='';$('controls').className=''}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function txt(s,x,y,size,color,align,weight){ctx.fillStyle=color||'#fff';ctx.font=(weight||900)+' '+size+'px ui-rounded,system-ui,sans-serif';
+ ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function bgGrad(c1,c2){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function hills(c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,H);
+ for(let x=0;x<=W;x+=W/8)ctx.lineTo(x,H-46-Math.abs(Math.sin(x*.021))*54);ctx.lineTo(W,H);ctx.fill()}
+function pos(e){const r=cvs.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='playing'&&typeof onTap==='function'){const p=pos(e);onTap(p.x,p.y,e)}});
+cvs.addEventListener('pointermove',e=>{if(state==='playing'&&typeof onMove==='function'){const p=pos(e);onMove(p.x,p.y,e)}});
+cvs.addEventListener('pointerup',e=>{if(typeof onUp==='function')onUp(e)});
+addEventListener('keydown',e=>{const k=e.key;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k)&&document.activeElement.tagName!=='INPUT')e.preventDefault();
+ if(k==='p'||k==='P'||k==='Escape'){togglePause();return}
+ if(k==='m'||k==='M'){$('muteBtn').click();return}
+ if((k==='r'||k==='R')&&document.activeElement.tagName!=='INPUT'&&(state==='playing'||state==='over'||state==='paused')){startGame();return}
+ if(state==='menu'||state==='over'){if(k===' '||k==='Enter'){startGame();return}}
+ if(state==='paused'&&(k===' '||k==='Enter')){togglePause();return}
+ if(state==='playing'&&typeof gameKey==='function')gameKey(e)});
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+ if(state==='playing'&&typeof update==='function')update(dt);
+ if(typeof draw==='function')draw();requestAnimationFrame(loop)}
+
+
+const WORDS=['babu','chai','dost','gaon','masti','khel','baarish','khana','safar','pyar','hasna','nachna','gana','kitaab','school','cricket','samosa','jalebi','pakode','mohalla','bazaar','railgaadi','chandni','sitara','hawa','paani','aag','mitti','khet','ped','phool','aam','kela','seb','angoor','dhoodh','roti','sabzi','mithaas','khushi','umeed','sapna','mehnat','jeet','haar','koshish','himmat','duniya','zindagi','yaadein','kahaani','shayari','ghazal','mehfil','dhun','sur','taal','rang','roshni','andhera','subah','shaam','raat','din','waqt','lamha','pal','ghadi','calendar','mobile','computer','internet','video','photo','camera','guitar','tabla','harmonium','rickshaw','scooter','cycle','bus','train','jahaz','naav','pul','sadak','gali','chowk','mandir','masjid','gurudwara','girja','tyohar','diwali','holi','eid','christmas','janmadin','shaadi','baraat','dhol','baja','mithai','ladoo','barfi','kheer','halwa'];
+let word='',typed='',timeLeft=60,doneWords=0,correctChars=0,streak=0,bestStreak=0,shake=0,inputEl=null,startedTyping=false;
+function buildControls(){clearControls();inputEl=document.createElement('input');
+ inputEl.id='typeInput';inputEl.placeholder='Yahan type karo... ✍️';inputEl.autocomplete='off';
+ inputEl.autocapitalize='none';inputEl.spellcheck=false;
+ inputEl.addEventListener('input',onType);$('controls').appendChild(inputEl)}
+function initGame(){timeLeft=60;doneWords=0;correctChars=0;streak=0;bestStreak=0;shake=0;startedTyping=false;
+ nextWord();if(inputEl){inputEl.value='';setTimeout(()=>inputEl.focus(),60)}}
+function nextWord(){let w;do{w=WORDS[randi(0,WORDS.length-1)]}while(w===word);word=w;typed=''}
+function onType(){if(state!=='playing'){inputEl.value='';return}startedTyping=true;
+ let v=inputEl.value.toLowerCase().replace(/[^a-z]/g,'');inputEl.value=v;
+ if(word.startsWith(v)){typed=v;
+  if(v===word){doneWords++;correctChars+=word.length;streak++;bestStreak=Math.max(bestStreak,streak);
+   addScore(word.length*10+(streak>=5?25:0));sfx(streak>=5?'great':'good');
+   if(streak>0&&streak%5===0)popText('🔥 '+streak+' streak!','#ffd166');
+   inputEl.value='';nextWord()}}
+ else{streak=0;shake=.35;sfx('bad');inputEl.value=typed}}
+function update(dt){shake=Math.max(0,shake-dt);
+ if(startedTyping){timeLeft-=dt;
+  if(timeLeft<=0){timeLeft=0;const wpm=Math.round(doneWords);
+   endGame('⌨️ Race Khatm!',doneWords+' shabd sahi type kiye!\n🔥 Best streak: '+bestStreak+'\n⚡ Speed: ~'+wpm+' shabd/minute',doneWords>=15)}}}
+function gameKey(e){}
+function draw(){bgGrad('#fff1e0','#ffd9b8');hills('#ffc79a');
+ txt('🏁 Typing Race',W/2,34,25,'#7a2e12');
+ // timer bar
+ ctx.fillStyle='rgba(122,46,18,.2)';rr(30,58,W-60,18,9);ctx.fill();
+ ctx.fillStyle=timeLeft<10?'#ef4444':'#f97316';rr(30,58,(W-60)*clamp(timeLeft/60,0,1),18,9);ctx.fill();
+ txt('⏱️ '+Math.ceil(timeLeft)+'s    ✅ '+doneWords+' shabd    🔥 streak '+streak,W/2,96,16,'#7a2e12');
+ // race track
+ const prog=clamp(doneWords/25,0,1);
+ ctx.fillStyle='#8a5a3b';rr(24,126,W-48,44,14);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.7)';ctx.setLineDash([10,10]);ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(34,148);ctx.lineTo(W-34,148);ctx.stroke();ctx.setLineDash([]);
+ txt('🏃',34+prog*(W-80),146,34);txt('🏁',W-40,146,28);txt('🐢',34+clamp(doneWords/32,0,1)*(W-80),172,20);
+ // word card
+ const shx=shake>0?Math.sin(performance.now()/22)*7*shake:0;
+ ctx.save();ctx.translate(shx,0);
+ ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(122,46,18,.3)';ctx.shadowBlur=18;
+ rr(28,H*.42,W-56,150,24);ctx.fill();ctx.restore();
+ txt('ye shabd type karo 👇',W/2,H*.42+30,15,'#b07a55');
+ // letters
+ const fs=word.length>8?40:52,total=word.length*fs*.62;let lx=W/2-total/2;
+ for(let i=0;i<word.length;i++){const done=i<typed.length;
+  txt(word[i],lx+fs*.31,H*.42+88,fs,done?'#16a34a':'#2b1745','center',900);
+  if(i===typed.length){ctx.fillStyle='#f97316';ctx.fillRect(lx+4,H*.42+88+fs*.42,fs*.55,5)}
+  lx+=fs*.62}
+ txt(startedTyping?'Galti pe streak tootegi, sambhal ke!':'Type karna shuru karo, timer tab chalega ⏱️',W/2,H*.42+196,15,'#7a2e12');
+ txt('25 shabd = finish line 🏁',W/2,H-26,14,'#b07a55')}
+
+resize();buildControls();initGame();setScore(0);
+showOverlay("Typing Race Hindi","Hinglish shabdon ki race! Sahi-sahi type karo, 60 second mein kitne shabd paar karte ho?\n\n\u2328\ufe0f Neeche box mein shabd type karo\n\u2705 Poora shabd sahi = agla shabd + point\n\ud83d\udd25 Bina galti ki streak pe bonus!",'▶️ Khel Shuru Karo',startGame);
+requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>💰 Quiz Crorepati — Harsh Game Adda</title>
+<meta name="description" content="KBC style quiz — 12 sawal, 3 lifeline, 1 crore ka sapna!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:linear-gradient(160deg,#1b1b4d,#3b2a7d);padding:12px;color:#fff6df}
+#ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
+.rung{background:rgba(255,246,223,.12);border:2px solid rgba(255,210,63,.5);border-radius:8px 3px 8px 3px;padding:5px 4px;font-size:12px;font-weight:900;text-align:center}
+.rung.cur{background:#ffd23f;color:#2b1a12;transform:scale(1.06)}
+.rung.done{background:#69b96f;color:#fff}
+.rung.safe{border-color:#7ec8e3}
+#timerBar{height:12px;background:rgba(255,246,223,.2);border:2.5px solid #2b1a12;border-radius:8px;overflow:hidden;margin-bottom:12px}
+#timerFill{height:100%;width:100%;background:#69b96f;transition:width .1s linear}
+#qText{font-size:clamp(18px,5vw,22px);font-weight:900;text-align:center;background:#fff6df;color:#2b1a12;border:3px solid #2b1a12;border-radius:14px 5px 14px 5px;padding:14px 12px;box-shadow:3px 3px 0 #2b1a12;margin-bottom:12px;line-height:1.4}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opt{background:#2a2a72;color:#fff6df;border-color:#ffd23f;text-align:left;font-size:15px;padding:13px 12px;box-shadow:3px 3px 0 rgba(0,0,0,.5);line-height:1.35}
+.opt.picked{background:#ff9f1c;color:#2b1a12}
+.opt.right{background:#69b96f!important;color:#fff!important}
+.opt.wrong{background:#e63946!important;color:#fff!important}
+.aud{background:#ffd23f;color:#2b1a12;border-radius:8px;padding:1px 7px;font-size:13px}
+#lifelines{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#lifelines button{flex:1;min-width:105px;font-size:14px;padding:11px 6px}
+@media(max-width:420px){#opts{grid-template-columns:1fr}.rung{font-size:10.5px}}
+</style>
+</head>
+<body data-slug="quiz-crorepati">
+<div id="app">
+<header><span class="em">💰</span>
+<h1>Quiz Crorepati<small>Computer ji, sawal lock kiya jaye?</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage">
+ <div id="ladder"></div>
+ <div id="qBox"><div id="timerBar"><div id="timerFill"></div></div>
+ <div id="qText"></div><div id="opts"></div></div>
+ <div id="lifelines">
+  <button id="llFifty">✂️ 50-50</button>
+  <button id="llAudience">👥 Audience</button>
+  <button id="llPhone">📞 Phone Dost</button>
+  <button id="walkBtn" style="background:#ff9ecb">🚶 Quit Karo</button>
+ </div>
+</div>
+<div id="help">📱 Jawab tap karo &nbsp;•&nbsp; ⌨️ A/B/C/D keys bhi chalti hain<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">💰</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const PRIZES=['₹1,000','₹2,000','₹3,000','₹5,000','₹10,000','₹20,000','₹40,000','₹80,000','₹1,60,000','₹3,20,000','₹6,40,000','₹1 CRORE'];
+const PRIZEVAL=[1000,2000,3000,5000,10000,20000,40000,80000,160000,320000,640000,10000000];
+const QS=[
+ ['Bharat ki rajdhani kya hai?',['Mumbai','New Delhi','Kolkata','Chennai'],1],
+ ['Ek saal mein kitne mahine hote hain?',['10','11','12','13'],2],
+ ['Paani ka chemical formula kya hai?',['CO2','H2O','O2','NaCl'],1],
+ ['Cricket mein ek over mein kitni gend hoti hain?',['4','5','6','8'],2],
+ ['Taj Mahal kis shahar mein hai?',['Delhi','Agra','Jaipur','Lucknow'],1],
+ ['Suraj kis disha se ugta hai?',['Paschim','Uttar','Purab','Dakshin'],2],
+ ['Bharat ka rashtriya pashu kaun sa hai?',['Sher','Bagh (Tiger)','Hathi','Hiran'],1],
+ ['2 + 2 x 2 = ?',['8','6','4','10'],1],
+ ['Ganga nadi kahan se nikalti hai?',['Yamunotri','Gangotri','Kedarnath','Badrinath'],1],
+ ['Computer ka dimaag kise kehte hain?',['RAM','Monitor','CPU','Keyboard'],2],
+ ['Bharat ke pehle Rashtrapati kaun the?',['Nehru','Dr. Rajendra Prasad','Gandhi','Patel'],1],
+ ['Chand par pehla kadam kisne rakha?',['Yuri Gagarin','Neil Armstrong','Buzz Aldrin','Rakesh Sharma'],1],
+ ['Ek ghante mein kitne second hote hain?',['360','3600','600','60'],1],
+ ['Himalaya ki sabse unchi choti kaun si hai?',['K2','Kanchenjunga','Mount Everest','Nanda Devi'],2],
+ ['Sholay film mein Gabbar ka role kisne kiya?',['Amjad Khan','Danny','Pran','Prem Chopra'],0],
+ ['Bharat mein kul kitne rajya hain (2024)?',['27','28','29','30'],1],
+ ['Sabse bada grah kaun sa hai?',['Shani','Brihaspati (Jupiter)','Mangal','Prithvi'],1],
+ ['Vitamin D humein sabse zyada kahan se milta hai?',['Doodh','Dhoop','Chawal','Aloo'],1],
+ ['Olympics kitne saal mein hote hain?',['2','3','4','5'],2],
+ ['Bharat ka samvidhan kab lagu hua?',['15 Aug 1947','26 Jan 1950','2 Oct 1949','26 Nov 1949'],1],
+ ['Internet par www ka matlab kya hai?',['World Wide Web','Web World Wide','Wide World Web','World Web Wide'],0],
+ ['Sabse tez daudne wala janwar kaun sa hai?',['Sher','Cheetah','Ghoda','Hiran'],1],
+ ['Mona Lisa painting kisne banayi?',['Picasso','Van Gogh','Leonardo da Vinci','Michelangelo'],2],
+ ['Bharat ki sabse lambi nadi kaun si hai?',['Yamuna','Ganga','Godavari','Brahmaputra'],1],
+ ['Shah Jahan ne Taj Mahal kiske liye banwaya?',['Apni maa','Mumtaz Mahal','Apni beti','Khud ke liye'],1],
+ ['Ek cricket team mein kitne khiladi hote hain?',['9','10','11','12'],2],
+ ['Light ki speed lagbhag kitni hai?',['3 lakh km/s','1 lakh km/s','10 lakh km/s','30 hazaar km/s'],0],
+ ['Bharat ka pehla upgrah (satellite) kaun sa tha?',['INSAT','Aryabhata','Rohini','Chandrayaan'],1],
+ ['Kis dhatu ko "liquid silver" bhi kehte hain?',['Chandi','Para (Mercury)','Sona','Tamba'],1],
+ ['World Cup cricket 2011 Bharat ne kise harakar jeeta?',['Australia','Pakistan','Sri Lanka','England'],2],
+];
+let qIdx=0, order=[], curQ=null, lifelines={}, timerInt=null, timeLeft=30, locked=false;
+function startGame(){ setScore(0); playing=true; paused=false; over=false; qIdx=0;
+  order=shuffle(QS.map((_,i)=>i)).slice(0,12);
+  lifelines={fifty:true,audience:true,phone:true};
+  ['llFifty','llAudience','llPhone'].forEach(id=>$('#'+id).disabled=false);
+  showQ(); msg('💰 Pehla sawal — '+PRIZES[0]+' ke liye!'); }
+function onPauseBtn(){ if(playing&&!paused){ clearInterval(timerInt);
+  pauseOverlay(()=>startTimer()); } }
+function renderLadder(){ const l=$('#ladder'); l.innerHTML='';
+  PRIZES.forEach((p,i)=>{ const d=document.createElement('div');
+    d.className='rung'+(i===qIdx?' cur':i<qIdx?' done':'')+((i===4||i===9)?' safe':'');
+    d.textContent=(i+1)+'. '+p+((i===4||i===9)?' 🛡️':''); l.appendChild(d); }); }
+function showQ(){ locked=false; curQ=QS[order[qIdx]]; renderLadder();
+  $('#qText').textContent='Q'+(qIdx+1)+'. '+curQ[0];
+  const o=$('#opts'); o.innerHTML='';
+  curQ[1].forEach((opt,i)=>{ const b=document.createElement('button'); b.className='opt';
+    b.innerHTML='<b>'+'ABCD'[i]+'.</b> '+opt; b.dataset.i=i;
+    b.addEventListener('click',()=>answer(i,b)); o.appendChild(b); });
+  timeLeft=qIdx<5?45:30; startTimer(); }
+function startTimer(){ clearInterval(timerInt); updTimer();
+  timerInt=setInterval(()=>{ if(paused)return; timeLeft-=0.1; updTimer();
+    if(timeLeft<=0){ clearInterval(timerInt); wrong('⏰ Time khatm ho gaya!'); } },100); }
+function updTimer(){ const max=qIdx<5?45:30;
+  $('#timerFill').style.width=Math.max(0,timeLeft/max*100)+'%';
+  $('#timerFill').style.background=timeLeft<8?'#e63946':'#69b96f'; }
+function safePrize(){ if(qIdx>9)return PRIZES[9]; if(qIdx>4)return PRIZES[4]; return '₹0'; }
+function answer(i,btn){ if(!playing||paused||locked||btn.disabled)return; ac(); locked=true;
+  clearInterval(timerInt); btn.classList.add('picked'); beep(500,.15,'triangle',.14);
+  msg('🤔 Computer ji… lock kiya jaye?');
+  setTimeout(()=>{ const correct=curQ[2];
+    $$('#opts .opt').forEach(b=>{ if(+b.dataset.i===correct)b.classList.add('right'); });
+    if(i===correct){ sGood(); setScore(PRIZEVAL[qIdx]/100);
+      if(qIdx===11){ winGame('💰','1 CRORE!!!','Tum Crorepati ban gaye! 🎉\nSaare 12 sawal sahi!'); return; }
+      msg('✅ Sahi jawab! '+PRIZES[qIdx]+' jeet liye!');
+      setTimeout(()=>{ qIdx++; showQ();
+        msg('💰 Agla sawal — '+PRIZES[qIdx]+' ke liye!'); },1400); }
+    else { btn.classList.add('wrong'); wrong('❌ Galat jawab! Sahi tha: '+'ABCD'[correct]+'. '+curQ[1][correct]); }
+  },1100); }
+function wrong(why){ clearInterval(timerInt);
+  const won=safePrize(); setScore(won==='₹0'?0:(qIdx>9?3200:100));
+  gameOver('💸','Khel Khatm!',why+'\nTum ghar le gaye: '+won+' 🛡️'); }
+$('#walkBtn').addEventListener('click',()=>{ if(!playing||locked)return;
+  clearInterval(timerInt); const won=qIdx===0?'₹0':PRIZES[qIdx-1];
+  if(qIdx>0)setScore(PRIZEVAL[qIdx-1]/100);
+  winGame('🚶','Samajhdari Se Quit!','Tum '+won+' lekar ghar gaye.\nAgli baar crore pakka!'); });
+$('#llFifty').addEventListener('click',e=>{ if(!playing||locked||!lifelines.fifty)return;
+  lifelines.fifty=false; e.currentTarget.disabled=true; ac(); sClick();
+  const wrongs=shuffle([0,1,2,3].filter(i=>i!==curQ[2])).slice(0,2);
+  $$('#opts .opt').forEach(b=>{ if(wrongs.includes(+b.dataset.i)){b.disabled=true;b.style.opacity=.25;} });
+  msg('✂️ 50-50 — do galat jawab gayab!'); });
+$('#llAudience').addEventListener('click',e=>{ if(!playing||locked||!lifelines.audience)return;
+  lifelines.audience=false; e.currentTarget.disabled=true; ac(); sClick();
+  const pct=[8,10,12,14]; let rest=100;
+  const correctPct=ri(48,72); rest-=correctPct;
+  const others=shuffle([0,1,2,3].filter(i=>i!==curQ[2]));
+  const shares={}; shares[curQ[2]]=correctPct;
+  others.forEach((o,i)=>{ shares[o]=i===2?rest:ri(4,Math.max(5,rest-8)); rest-=shares[o]; });
+  $$('#opts .opt').forEach(b=>{ if(!b.disabled)
+    b.innerHTML+=' <span class="aud">👥 '+shares[+b.dataset.i]+'%</span>'; });
+  msg('👥 Audience ne vote diya hai!'); });
+$('#llPhone').addEventListener('click',e=>{ if(!playing||locked||!lifelines.phone)return;
+  lifelines.phone=false; e.currentTarget.disabled=true; ac(); beep(880,.15,'sine',.12);
+  const sure=Math.random()<0.8; const pick=sure?curQ[2]:ri(0,3);
+  msg('📞 Dost bola: "Bhai, '+'ABCD'[pick]+' pakka hai… shayad!" 😅'); });
+addEventListener('keydown',e=>{ const k=e.key.toLowerCase();
+  if('abcd'.includes(k)){ const b=$$('#opts .opt')['abcd'.indexOf(k)]; if(b)answer('abcd'.indexOf(k),b); }
+  else if(e.key==='Enter'&&!playing)startGame();
+  else if(e.key==='Escape')onPauseBtn(); });
+renderLadder(); $('#qText').textContent='Sawal yahan aayega…';
+showOv('💰','Quiz Crorepati','12 sawal, ₹1 CRORE ka sapna!\n🛡️ 5ve aur 10ve sawal par safe zone\nLifelines: ✂️ 50-50, 👥 Audience, 📞 Phone Dost\nGalat jawab = safe zone tak gir jaoge!','💰 Hot Seat Par Baitho!',startGame);
+
+</script>
+</body>
+</html>

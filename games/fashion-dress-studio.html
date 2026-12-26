@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>👗 Fashion Dress Studio — Harsh Game Adda</title>
+<meta name="description" content="Theme ke hisaab se outfit sajao — shaadi, party, beach ya office look!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+#stage{background:#fff0f5;padding:12px}
+#themeBox{text-align:center;font-weight:900;font-size:16px;background:#fff6df;border:3px solid #2b1a12;border-radius:12px 5px 12px 5px;padding:9px;box-shadow:3px 3px 0 #2b1a12;margin-bottom:10px}
+#runway{border:3px solid #2b1a12;border-radius:16px 6px 16px 6px;box-shadow:4px 4px 0 #2b1a12;min-height:248px;position:relative;overflow:hidden;transition:background .3s}
+#model{text-align:center;padding-top:14px;position:relative}
+.bgEm{position:absolute;top:8px;left:12px;font-size:44px;opacity:.85}
+.mHair{font-size:64px;line-height:1.1;animation:bouncey 2s infinite;display:inline-block}
+.mBody{width:118px;height:104px;margin:-8px auto 0;border:3.5px solid #2b1a12;border-radius:44px 44px 14px 14px;display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:4px 4px 0 rgba(43,26,18,.45);transition:background .25s}
+.mAcc{position:absolute;right:16%;top:104px;font-size:40px;transform:rotate(8deg)}
+.mShoes{font-size:34px;margin-top:6px;letter-spacing:14px}
+#wardrobe{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.wrow{display:flex;align-items:center;gap:8px}
+.wlabel{min-width:76px;font-weight:900;font-size:13.5px}
+.wopts{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.wopt{flex:1;min-width:52px;padding:6px 2px;font-size:22px;background:#fffaf0;border-width:2.5px;border-radius:10px 4px 10px 4px;box-shadow:2px 2px 0 #2b1a12;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.wopt small{font-size:10px;font-weight:900}
+.wopt.on{background:#ffd23f;transform:rotate(-2deg) scale(1.07)}
+</style>
+</head>
+<body data-slug="fashion-dress-studio">
+<div id="app">
+<header><span class="em">👗</span>
+<h1>Fashion Dress Studio<small>Style dikhao, stars jeeto!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage">
+ <div id="themeBox"></div>
+ <div id="runway"><div id="model"></div></div>
+ <div id="wardrobe"></div>
+</div>
+<div id="controls"><button id="shuffleLook" style="background:#7ec8e3">🎲 Random Look</button>
+<button id="submitBtn" style="background:#ff6b9d;color:#fff">📸 Look Dikhao!</button></div>
+<div id="help">📱 Cheezein tap karke look banao &nbsp;•&nbsp; ⌨️ Enter = look dikhao, R = random<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">👗</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const THEMES=[
+ {name:'💒 Shaadi',want:{outfit:'lehenga',hair:'juda',shoes:'jutti',acc:'jhumke',bg:'mahal'}},
+ {name:'🎉 Party',want:{outfit:'gown',hair:'khule',shoes:'heels',acc:'clutch',bg:'disco'}},
+ {name:'🏖️ Beach',want:{outfit:'sundress',hair:'ponytail',shoes:'chappal',acc:'chashma',bg:'beach'}},
+ {name:'💼 Office',want:{outfit:'suit',hair:'ponytail',shoes:'heels',acc:'bag',bg:'office'}},
+ {name:'🪔 Diwali',want:{outfit:'saree',hair:'juda',shoes:'jutti',acc:'jhumke',bg:'diya'}},
+ {name:'🏏 Cricket Match',want:{outfit:'jersey',hair:'ponytail',shoes:'sneakers',acc:'topi',bg:'stadium'}},
+];
+const CATS=[
+ {key:'outfit',label:'👗 Outfit',opts:[
+   ['lehenga','👗','Lehenga'],['gown','🥻','Gown'],['sundress','👚','Sundress'],
+   ['suit','🧥','Suit'],['saree','🥻','Saree'],['jersey','👕','Jersey']]},
+ {key:'hair',label:'💇 Baal',opts:[
+   ['juda','👱‍♀️','Juda'],['khule','👩','Khule'],['ponytail','👧','Ponytail'],['gajra','🌸','Gajra']]},
+ {key:'shoes',label:'👠 Joote',opts:[
+   ['jutti','🥿','Jutti'],['heels','👠','Heels'],['chappal','🩴','Chappal'],['sneakers','👟','Sneakers']]},
+ {key:'acc',label:'👜 Saaman',opts:[
+   ['jhumke','💎','Jhumke'],['clutch','👝','Clutch'],['chashma','🕶️','Chashma'],
+   ['bag','👜','Bag'],['topi','🧢','Topi']]},
+ {key:'bg',label:'🖼️ Jagah',opts:[
+   ['mahal','🏰','Mahal'],['disco','🪩','Disco'],['beach','🏖️','Beach'],
+   ['office','🏢','Office'],['diya','🪔','Diya'],['stadium','🏟️','Stadium']]},
+];
+const OUTFIT_COL={lehenga:'#e63946',gown:'#7b2cbf',sundress:'#ffd23f',suit:'#4361ee',saree:'#ff6b9d',jersey:'#2a9d8f'};
+const BG_GRAD={mahal:'linear-gradient(180deg,#ffe3ef,#ffd9a0)',disco:'linear-gradient(180deg,#2b2a5e,#7b2cbf)',
+ beach:'linear-gradient(180deg,#aee3f5,#ffe9b8)',office:'linear-gradient(180deg,#dfe9f5,#b8c9e0)',
+ diya:'linear-gradient(180deg,#3b2a5e,#8a3b2e)',stadium:'linear-gradient(180deg,#aee3f5,#8fd0a0)'};
+let look={}, theme=null, round=0, totalStars=0;
+function startGame(){ setScore(0); playing=true; paused=false; over=false; round=0; totalStars=0;
+  nextRound(); }
+function nextRound(){ round++; theme=THEMES[ri(0,THEMES.length-1)];
+  look={}; CATS.forEach(c=>look[c.key]=c.opts[ri(0,c.opts.length-1)][0]);
+  render(); msg('🎯 Theme: '+theme.name+' — usi hisaab se sajao!'); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(); }
+function optOf(key,val){ return CATS.find(c=>c.key===key).opts.find(o=>o[0]===val); }
+function render(){ $('#themeBox').innerHTML='🎯 Theme: <b>'+theme.name+'</b> &nbsp;•&nbsp; Round '+round+' &nbsp;•&nbsp; ⭐ '+totalStars;
+  $('#runway').style.background=BG_GRAD[look.bg];
+  const hairEmoji=optOf('hair',look.hair)[1], accEmoji=optOf('acc',look.acc)[1],
+        shoeEmoji=optOf('shoes',look.shoes)[1], bgEmoji=optOf('bg',look.bg)[1];
+  $('#model').innerHTML=
+    '<div class="bgEm">'+bgEmoji+'</div>'+
+    '<div class="mHair">'+hairEmoji+'</div>'+
+    '<div class="mBody" style="background:'+OUTFIT_COL[look.outfit]+'">'+optOf('outfit',look.outfit)[1]+'</div>'+
+    '<div class="mAcc">'+accEmoji+'</div>'+
+    '<div class="mShoes">'+shoeEmoji+' '+shoeEmoji+'</div>';
+  const w=$('#wardrobe'); w.innerHTML='';
+  CATS.forEach(cat=>{ const row=document.createElement('div'); row.className='wrow';
+    row.innerHTML='<span class="wlabel">'+cat.label+'</span>';
+    const opts=document.createElement('div'); opts.className='wopts';
+    cat.opts.forEach(([val,em,name])=>{ const b=document.createElement('button');
+      b.className='wopt'+(look[cat.key]===val?' on':'');
+      b.innerHTML=em+'<small>'+name+'</small>'; b.title=name;
+      b.addEventListener('click',()=>{ if(!playing||paused)return; ac();
+        look[cat.key]=val; beep(600+Math.random()*400,.08,'triangle',.11); render(); });
+      opts.appendChild(b); });
+    row.appendChild(opts); w.appendChild(row); }); }
+$('#shuffleLook').addEventListener('click',()=>{ if(!playing||paused)return; ac(); sGood();
+  CATS.forEach(c=>look[c.key]=c.opts[ri(0,c.opts.length-1)][0]); render();
+  msg('🎲 Random look tayyar!'); });
+$('#submitBtn').addEventListener('click',()=>{ if(!playing||paused)return; ac();
+  let match=0; const lines=[];
+  CATS.forEach(cat=>{ const ok=look[cat.key]===theme.want[cat.key];
+    if(ok)match++; lines.push((ok?'✅':'❌')+' '+cat.label+': '+optOf(cat.key,look[cat.key])[2]+
+      (ok?'':' (chahiye tha: '+optOf(cat.key,theme.want[cat.key])[2]+')')); });
+  const stars=match>=5?3:match>=3?2:match>=1?1:0;
+  totalStars+=stars; const pts=match*40+stars*30; addScore(pts);
+  playing=false;
+  const verdict=match===5?'Perfect look! Ramp par chha gayi! 🔥':
+    match>=3?'Bahut badhiya style! 👏':match>=1?'Thoda aur socho, ho jayega! 💪':'Arre, theme ulta ho gaya! 😅';
+  showOv('📸',theme.name+' Look','⭐'.repeat(stars)+'☆'.repeat(3-stars)+'\n'+verdict+'\n\n'+lines.join('\n')+
+    '\n\nScore: '+score+' • Kul stars: '+totalStars,
+    round>=5?'🏆 Final Result':'👗 Agla Theme',
+    ()=>{ if(round>=5){ winGame('👑','Fashion Queen!',
+      '5 rounds mein '+totalStars+' stars jeete!\n'+(totalStars>=12?'Tum asli fashion ustad ho!':'Aur practice karo, star banogi!')); }
+      else { playing=true; nextRound(); } });
+  if(stars>=2)sWin(); else sBad(); });
+addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(!$('#ov').hidden)$('#ovB').click(); else if(playing)$('#submitBtn').click(); }
+  else if(e.key==='Escape')onPauseBtn();
+  else if(e.key.toLowerCase()==='r')$('#shuffleLook').click(); });
+theme=THEMES[0]; look={outfit:'lehenga',hair:'juda',shoes:'jutti',acc:'jhumke',bg:'mahal'}; render();
+showOv('👗','Fashion Dress Studio','Har round ek theme milega:\n💒 Shaadi 🎉 Party 🏖️ Beach 💼 Office…\nOutfit, baal, joote, saaman aur jagah\ntheme se milao — 5 rounds, stars jeeto!','👗 Sajna Shuru!',startGame);
+
+</script>
+</body>
+</html>

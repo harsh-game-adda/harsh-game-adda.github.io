@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<rect width="400" height="300" fill="#ffecd1"/>
+<circle cx="335" cy="52" r="30" fill="#ffd60a" stroke="#fff" stroke-width="5"/>
+<g fill="#ffffff" opacity="0.95"><ellipse cx="72" cy="52" rx="42" ry="18"/><ellipse cx="102" cy="42" rx="30" ry="16"/></g>
+<path d="M0,205 L55,178 L105,200 L160,168 L220,198 L285,172 L340,202 L400,180 L400,300 L0,300 Z" fill="#ffb703"/>
+<path d="M0,248 L70,224 L140,248 L215,222 L295,250 L355,228 L400,246 L400,300 L0,300 Z" fill="#7f5539" opacity="0.75"/>
+<text x="200" y="158" font-size="104" text-anchor="middle">🧭</text>
+<g transform="rotate(-2 200 258)"><rect x="42" y="236" width="316" height="46" rx="14" fill="#fff8e7" stroke="#222" stroke-width="4"/>
+<text x="200" y="267" font-family="system-ui,sans-serif" font-size="23" font-weight="900" fill="#222" text-anchor="middle">Maze Escape</text></g>
+</svg>

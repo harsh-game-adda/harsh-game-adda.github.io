@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🔤 Word Hunt Hindi | Harsh Game Adda</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#e0c3fc,#fff8e7 55%,#9d4edd);min-height:100vh;color:#222;display:flex;flex-direction:column;align-items:center;padding:10px}
+h1{margin:4px 0 2px;font-size:clamp(22px,6vw,34px);text-align:center;text-shadow:2px 2px 0 #fff}.sub{margin:0 0 8px;font-weight:600;opacity:.8;text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}.pill{background:#fff;border:3px solid #222;border-radius:999px;padding:5px 14px;font-weight:900;box-shadow:3px 3px 0 #222}
+button{font:inherit;font-weight:900;border:3px solid #222;border-radius:14px;padding:9px 16px;background:#9d4edd;color:#111;box-shadow:3px 3px 0 #222;cursor:pointer}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #222}
+.wrap{position:relative;width:min(96vw,430px)}canvas{width:100%;aspect-ratio:420/560;display:block;background:#fff;border:4px solid #222;border-radius:22px;box-shadow:6px 6px 0 rgba(0,0,0,.85);touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,248,231,.88);border-radius:20px;text-align:center;padding:20px;z-index:2}
+#overlay .big{font-size:64px}#overlay h2{margin:0;font-size:30px}#overlay p{margin:0;font-weight:700;max-width:320px}
+.hint{max-width:430px;text-align:center;font-weight:700;opacity:.85;margin:8px}
+a{color:#3c096c;font-weight:900}</style></head><body>
+<h1>🔤 Word Hunt Hindi</h1><p class="sub">Grid mein chhupe shabd dhoondho!</p>
+<div class="bar"><span class="pill">Score: <span id="score">0</span></span><span class="pill">Best: <span id="best">0</span></span><span class="pill" id="extra"></span></div>
+<div class="wrap"><canvas id="cv" width="420" height="560"></canvas>
+<div id="overlay"><div class="big">🔤</div><h2 id="ovTitle">Ready ho?</h2><p id="ovText">Shabd ke pehle aur aakhri letter ko tap karo (seedha, neeche ya tirchha). 120 second!</p><button id="ovBtn">▶ Start Karo</button></div></div>
+<div class="bar"><button id="btnStart">▶ Start</button><button id="btnPause">⏸ Pause</button><button id="btnRestart">↻ Restart</button><button id="btnMute">🔊 Sound</button></div>
+<p class="hint">Shabd ke pehle aur aakhri letter ko tap karo (seedha, neeche ya tirchha). 120 second!</p><a href="../index.html">← Game Adda pe wapas</a>
+<script>
+"use strict";
+const SLUG="word-hunt-hindi",W=420,H=560,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+let state='menu',score=0,best=+(localStorage.getItem('best-'+SLUG)||0),muted=false,AC=null,particles=[],keys={},pointer={x:W/2,y:H/2,down:false},shake=0,time=0;
+const $=id=>document.getElementById(id);
+function beep(f,d,type,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function jingle(a){a.forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle',.14),i*110));}
+function burst(x,y,c,n){for(let i=0;i<(n||16);i++){let a=Math.random()*6.283,s=40+Math.random()*160;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.7+Math.random()*.5,c:c,r:2+Math.random()*4});}}
+function drawParticles(dt){particles=particles.filter(p=>p.l>0);particles.forEach(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});ctx.globalAlpha=1;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function txt(s,x,y,size,color,align){ctx.fillStyle=color||'#222';ctx.font='900 '+(size||20)+'px system-ui';ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
+function bg(c1,c2){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function setScore(v){score=Math.max(0,Math.floor(v));$('score').textContent=score;if(score>best){best=score;localStorage.setItem('best-'+SLUG,best);$('best').textContent=best;}}
+function addScore(v){setScore(score+v);}
+function setExtra(s){$('extra').textContent=s;}
+function showOverlay(t,p,b){$('ovTitle').textContent=t;$('ovText').textContent=p;$('ovBtn').textContent=b;$('overlay').style.display='flex';}
+function hideOverlay(){$('overlay').style.display='none';}
+function startGame(){score=0;$('score').textContent=0;particles=[];game.reset();state='playing';hideOverlay();beep(660,.12,'triangle');}
+function gameOver(msg){if(state==='over')return;state='over';setScore(score);jingle([523,659,784]);showOverlay('Game Khatam! 🎉',(msg||'')+' Score: '+score+' | Best: '+best,'↻ Phir Khelo');}
+function togglePause(){if(state==='playing'){state='paused';showOverlay('Pause ⏸','Chai break! Resume dabao.','▶ Resume');}else if(state==='paused'){state='playing';hideOverlay();}}
+$('btnStart').onclick=startGame;$('btnRestart').onclick=startGame;$('btnPause').onclick=togglePause;
+$('ovBtn').onclick=()=>{if(state==='paused')togglePause();else startGame();};
+$('btnMute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇 Mute':'🔊 Sound';};
+$('best').textContent=best;
+function pos(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*W/r.width,y:(t.clientY-r.top)*H/r.height};}
+let touchStart=null;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();let p=pos(e);pointer.x=p.x;pointer.y=p.y;pointer.down=true;touchStart=p;if(state==='playing'&&game.pointer)game.pointer(p.x,p.y,'down');});
+cv.addEventListener('pointermove',e=>{let p=pos(e);pointer.x=p.x;pointer.y=p.y;if(state==='playing'&&game.pointer)game.pointer(p.x,p.y,'move');});
+cv.addEventListener('pointerup',e=>{let p=pos(e);pointer.down=false;if(state==='playing'){if(game.pointer)game.pointer(p.x,p.y,'up');if(touchStart&&game.swipe){let dx=p.x-touchStart.x,dy=p.y-touchStart.y;if(Math.hypot(dx,dy)>28)game.swipe(dx,dy);}}touchStart=null;});
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='p'||e.key==='P')togglePause();if(state==='playing'&&game.key)game.key(e.key);});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let last=performance.now();
+function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;time+=dt;ctx.save();if(shake>0){shake-=dt;ctx.translate((Math.random()-.5)*10,(Math.random()-.5)*10);}game.draw();if(state==='playing')game.update(dt);drawParticles(state==='paused'?0:dt);ctx.restore();requestAnimationFrame(loop);}
+
+const WORDS=['PYAAR','DOST','CHAI','GAON','KHEL','MITHAI','BAARISH','SITARA'];
+let grid=[],found=[],sel=null,timer=120,placed=[];
+function build(){grid=Array.from({length:9},()=>Array(9).fill(''));placed=[];
+let dirs=[[1,0],[0,1],[1,1]];
+WORDS.forEach(w=>{for(let tries=0;tries<200;tries++){let d=dirs[Math.floor(Math.random()*3)];let x=Math.floor(Math.random()*9),y=Math.floor(Math.random()*9);
+let ex=x+d[0]*(w.length-1),ey=y+d[1]*(w.length-1);if(ex<0||ex>8||ey<0||ey>8)continue;let ok=true;
+for(let i=0;i<w.length;i++){let c=grid[y+d[1]*i][x+d[0]*i];if(c&&c!==w[i])ok=false;}
+if(!ok)continue;let cells=[];for(let i=0;i<w.length;i++){grid[y+d[1]*i][x+d[0]*i]=w[i];cells.push([x+d[0]*i,y+d[1]*i]);}placed.push({w:w,cells:cells});break;}});
+const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ';for(let y=0;y<9;y++)for(let x=0;x<9;x++)if(!grid[y][x])grid[y][x]=abc[Math.floor(Math.random()*26)];}
+const game={reset(){found=[];sel=null;timer=120;build();setExtra('⏰120');},
+pointer(x,y,t){if(t!=='down')return;let gx=Math.floor((x-15)/43),gy=Math.floor((y-95)/43);if(gx<0||gx>8||gy<0||gy>8)return;beep(600,.06);
+if(!sel){sel=[gx,gy];return;}
+let dx=Math.sign(gx-sel[0]),dy=Math.sign(gy-sel[1]),len=Math.max(Math.abs(gx-sel[0]),Math.abs(gy-sel[1]))+1;
+if(!(dx===0||dy===0||Math.abs(gx-sel[0])===Math.abs(gy-sel[1]))){sel=[gx,gy];return;}
+let s='';for(let i=0;i<len;i++)s+=grid[sel[1]+dy*i][sel[0]+dx*i];
+let rev=s.split('').reverse().join('');
+let hit=placed.find(p=>(p.w===s||p.w===rev)&&!found.includes(p.w));
+if(hit){found.push(hit.w);addScore(hit.w.length*20);burst(x,y,'#9d4edd',24);jingle([660,880,990]);if(found.length===placed.length)gameOver('Saare shabd mil gaye! 🏆');}
+else{beep(200,.18,'square');shake=.15;}
+sel=null;},
+update(dt){timer-=dt;setExtra('⏰'+Math.ceil(timer)+' '+found.length+'/'+placed.length);if(timer<=0)gameOver('Time khatam! 🔤');},
+draw(){bg('#f3e8ff','#e0c3fc');txt('Shabd dhoondho 👇 pehla + aakhri letter tap',210,38,18,'#3c096c');
+let foundCells=new Set();placed.filter(p=>found.includes(p.w)).forEach(p=>p.cells.forEach(c=>foundCells.add(c[0]+','+c[1])));
+for(let y=0;y<9;y++)for(let x=0;x<9;x++){let px=15+x*43,py=95+y*43;ctx.fillStyle=foundCells.has(x+','+y)?'#b9fbc0':(sel&&sel[0]===x&&sel[1]===y?'#ffd60a':'#fff');rr(px+2,py+2,39,39,9);ctx.fill();ctx.strokeStyle='#7b2cbf';ctx.lineWidth=2;ctx.stroke();txt(grid[y][x],px+21,py+22,20,'#3c096c');}
+WORDS.forEach((w,i)=>{let x=70+(i%4)*95,y=505+Math.floor(i/4)*32;txt((found.includes(w)?'✅':'⬜')+w,x,y,15,found.includes(w)?'#2d6a4f':'#555');});}};
+
+game.reset();setExtra(game.extra?game.extra():'');requestAnimationFrame(loop);
+</script></body></html>

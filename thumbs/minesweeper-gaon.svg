@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ec"/><stop offset="1" stop-color="#ffc2d4"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#sky)"/>
+<circle cx="402" cy="64" r="34" fill="#ffd93d"/><circle cx="402" cy="64" r="46" fill="#ffd93d" opacity=".28"/>
+<g fill="#ffffff" opacity=".95"><ellipse cx="92" cy="66" rx="52" ry="22"/><ellipse cx="128" cy="54" rx="38" ry="20"/><ellipse cx="300" cy="44" rx="42" ry="17"/><ellipse cx="330" cy="35" rx="28" ry="15"/></g>
+<g fill="#ffffff" opacity=".55"><circle cx="52" cy="140" r="5"/><circle cx="438" cy="150" r="6"/><circle cx="66" cy="210" r="4"/><circle cx="420" cy="222" r="4"/><path d="M160 92l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M352 118l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+<path d="M0 252 L38 232 L74 248 L112 224 L150 244 L196 220 L238 242 L282 226 L326 248 L368 230 L410 250 L448 234 L480 248 L480 360 L0 360 Z" fill="#a8dba8"/>
+<path d="M0 292 L44 272 L88 290 L132 268 L182 288 L228 270 L276 292 L322 274 L370 294 L416 276 L480 292 L480 360 L0 360 Z" fill="#7fc98f"/>
+<path d="M0 326 L52 310 L104 326 L158 308 L214 328 L270 312 L326 330 L382 314 L436 330 L480 318 L480 360 L0 360 Z" fill="#5cb87a"/>
+<ellipse cx="240" cy="238" rx="96" ry="16" fill="#000" opacity=".12"/>
+<text x="240" y="196" font-size="128" text-anchor="middle" dominant-baseline="central">💣</text>
+<g><rect x="56" y="288" width="368" height="52" rx="26" fill="#ffffff" opacity=".96"/>
+<rect x="56" y="288" width="368" height="52" rx="26" fill="none" stroke="#2b1745" stroke-opacity=".14" stroke-width="3"/>
+<text x="240" y="316" font-family="ui-rounded,system-ui,sans-serif" font-size="30" font-weight="900" fill="#2b1745" text-anchor="middle" dominant-baseline="central">Minesweeper Gaon</text></g>
+</svg>

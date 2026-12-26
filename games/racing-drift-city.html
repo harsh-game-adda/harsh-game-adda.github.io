@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>Racing Drift City — Harsh Game Adda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07040f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+body{display:flex;justify-content:center}
+#wrap{position:relative;width:min(100vw,520px);height:100dvh;overflow:hidden;background:linear-gradient(180deg,#7209b7,#160a2e);box-shadow:0 0 80px rgba(0,0,0,.8)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;gap:7px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;pointer-events:none}
+#scorebox{flex:1;background:rgba(8,5,24,.74);border:2px solid #f72585;border-radius:16px;padding:4px 12px 6px;backdrop-filter:blur(5px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#scoreLine{font-weight:900;font-size:25px;line-height:1.05}
+#scoreLine small{color:#f72585;font-size:13px;font-weight:800}
+#subLine{font-size:13px;font-weight:700;color:#e9e2ff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{pointer-events:auto;width:44px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(8,5,24,.74);color:#fff;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}
+.ibtn:active{transform:scale(.92)}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:flex-end;gap:8px;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#hint{flex:1;font-size:12.5px;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.85);background:rgba(8,5,24,.55);border-radius:12px;padding:7px 10px;line-height:1.3}
+.abtn{pointer-events:auto;border:2px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#f72585,#b5179e);color:#1c0d00;font-weight:900;font-size:15px;border-radius:16px;padding:14px 16px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.35)}
+.abtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 32%,rgba(20,10,50,.18),rgba(4,2,16,.8));backdrop-filter:blur(2px)}
+#card{width:min(92%,390px);text-align:center;background:linear-gradient(180deg,rgba(40,22,80,.97),rgba(16,8,40,.98));border:2px solid #f72585;border-radius:26px;padding:24px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8) translateY(30px);opacity:0}}
+#ovEmoji{font-size:60px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#ovTitle{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:.3px}
+#ovMsg{font-size:15px;line-height:1.45;color:#e9e2ff;font-weight:600}
+#ovBest{margin:12px 0 4px;font-weight:900;color:#f72585;font-size:16px}
+#startBtn{margin-top:14px;width:100%;font-size:19px;padding:16px}
+.hidden{display:none!important}
+</style></head><body>
+<div id="wrap">
+<canvas id="cv"></canvas>
+<div id="hud"><div id="scorebox"><div id="scoreLine">0 <small>BEST 0</small></div><div id="subLine"></div></div>
+<button class="ibtn" id="pauseBtn" aria-label="Pause">⏸</button>
+<button class="ibtn" id="muteBtn" aria-label="Sound">🔊</button>
+<button class="ibtn" id="restartBtn" aria-label="Restart">↻</button></div>
+<div id="bar"><div id="hint"></div><button class="abtn hidden" id="actionBtn"></button></div>
+<div id="ov"><div id="card"><div id="ovEmoji">🏁</div><div id="ovTitle">Racing Drift City</div>
+<div id="ovMsg">Sheher ki sadko par drift maro — mod (corner) par DRIFT dabao, smoke udao, combo banao! Traffic se takrana mat, 75 second ka race hai!</div><div id="ovBest"></div>
+<button class="abtn" id="startBtn">▶ KHEL SHURU KARO</button></div></div>
+</div>
+<script>
+"use strict";
+const SLUG="racing-drift-city",TITLE="Racing Drift City";
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),wrap=document.getElementById("wrap");
+let W=400,H=700,DPR=1;
+function resize(){const r=wrap.getBoundingClientRect();W=Math.max(280,r.width);H=Math.max(420,r.height);DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",resize);resize();
+const $=id=>document.getElementById(id);
+let state="menu",score=0,best=+(localStorage.getItem("hga-best-"+SLUG)||0),muted=localStorage.getItem("hga-muted")==="1",T=0,shake=0;
+const keys={};
+function updHud(){$("scoreLine").innerHTML=score+" <small>BEST "+Math.max(best,score)+"</small>";}
+function setSub(s){$("subLine").textContent=s;}
+function addScore(n){score+=n;if(score<0)score=0;updHud();}
+let AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();}
+function tone(f,d,type,v,slide,delay){if(muted||!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+const sfx={pop:()=>tone(520,.09,"triangle",.14,900),hit:()=>{tone(160,.14,"square",.1,70);},good:()=>{tone(660,.1,"triangle",.14);tone(880,.14,"triangle",.14,null,.08);tone(1320,.2,"triangle",.12,null,.16);},
+bad:()=>tone(220,.28,"sawtooth",.09,90),shoot:()=>tone(900,.16,"sawtooth",.07,180),boom:()=>{tone(90,.4,"sawtooth",.2,35);tone(55,.5,"sine",.22,28);},
+coin:()=>{tone(1180,.07,"square",.07);tone(1560,.14,"square",.07,null,.06);},bounce:()=>tone(340,.07,"triangle",.1,520),whistle:()=>tone(2100,.22,"sine",.08,2400)};
+let parts=[],floats=[];
+function burst(x,y,color,n,sp){for(let i=0;i<(n||16);i++){const a=Math.random()*6.283,s=(sp||150)*(0.3+Math.random());parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,l:.5+Math.random()*.6,t:0,c:color,r:2+Math.random()*4});}}
+function floatText(x,y,txt,color){floats.push({x:x,y:y,txt:txt,c:color||"#ffd166",t:0});}
+function drawFx(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>p.l){parts.splice(i,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;ctx.globalAlpha=1-p.t/p.l;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+ctx.globalAlpha=1;ctx.textAlign="center";ctx.font="900 22px system-ui";
+for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1.15){floats.splice(i,1);continue;}ctx.globalAlpha=1-f.t/1.15;ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.65)";ctx.strokeText(f.txt,f.x,f.y-f.t*55);ctx.fillStyle=f.c;ctx.fillText(f.txt,f.x,f.y-f.t*55);}
+ctx.globalAlpha=1;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function grad(y0,y1,stops){const g=ctx.createLinearGradient(0,y0,0,y1);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;}
+function emoji(e,x,y,size){ctx.font=size+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e,x,y);ctx.textBaseline="alphabetic";}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function dist(x1,y1,x2,y2){return Math.hypot(x2-x1,y2-y1);}
+function startGame(){audio();score=0;parts=[];floats=[];initGame();state="play";$("ov").classList.add("hidden");$("pauseBtn").textContent="⏸";updHud();}
+function endGame(msg){state="over";if(score>best){best=score;localStorage.setItem("hga-best-"+SLUG,best);}
+$("ovEmoji").textContent=score>=best&&score>0?"🏆":"🏁";$("ovTitle").textContent="Khel Khatam!";
+$("ovMsg").innerHTML=msg+"<br><b style='font-size:20px'>Score: "+score+"</b>";
+$("ovBest").textContent="⭐ Best: "+best;$("startBtn").textContent="↻ PHIR SE KHELO";$("ov").classList.remove("hidden");updHud();}
+function togglePause(){if(state==="play"){state="pause";$("pauseBtn").textContent="▶";setSub("⏸ Ruka hua hai — ▶ dabao");}
+else if(state==="pause"){state="play";$("pauseBtn").textContent="⏸";}}
+$("startBtn").addEventListener("click",startGame);
+$("pauseBtn").addEventListener("click",()=>{audio();togglePause();});
+$("restartBtn").addEventListener("click",()=>{audio();startGame();});
+function updMute(){$("muteBtn").textContent=muted?"🔇":"🔊";}
+$("muteBtn").addEventListener("click",()=>{muted=!muted;localStorage.setItem("hga-muted",muted?"1":"0");updMute();audio();sfx.pop();});
+updMute();
+$("actionBtn").addEventListener("pointerdown",e=>{e.preventDefault();audio();if(state==="play"&&typeof action==="function")action();});
+let pDown=false;
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();audio();const p=pos(e);pDown=true;try{cv.setPointerCapture(e.pointerId);}catch(err){}if(state==="play")down(p.x,p.y);});
+cv.addEventListener("pointermove",e=>{if(!pDown||state!=="play")return;const p=pos(e);move(p.x,p.y);});
+function pUp(e){if(!pDown)return;pDown=false;if(state==="play"){const p=pos(e);up(p.x,p.y);}}
+cv.addEventListener("pointerup",pUp);cv.addEventListener("pointercancel",pUp);
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;audio();
+if(e.key===" "){e.preventDefault();if(state==="menu"||state==="over")startGame();else if(state==="play"&&typeof action==="function")action();}
+if(e.key==="Enter"&&(state==="menu"||state==="over"))startGame();
+const k=e.key.toLowerCase();if(k==="p"||k==="escape")togglePause();if(k==="m")$("muteBtn").click();if(k==="r")startGame();});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+function keyX(){return (keys["arrowright"]||keys["d"]?1:0)-(keys["arrowleft"]||keys["a"]?1:0);}
+function keyY(){return (keys["arrowdown"]||keys["s"]?1:0)-(keys["arrowup"]||keys["w"]?1:0);}
+
+const HINT="🏁 Drag / ←→ = steer. Mod par DRIFT dabaye rakho = combo points!";
+const ACTION_LABEL="💨 DRIFT";
+let car,road,traffic,distM,timeLeft,driftCombo,driftHeld,msg,msgT,speed,smoke,buildings;
+function curveAt(d){return Math.sin(d*0.004)*0.9+Math.sin(d*0.0013+2)*0.7;}
+function initGame(){car={x:0,vx:0,ang:0};road=0;traffic=[];distM=0;timeLeft=75;driftCombo=0;driftHeld=false;
+ msg="3..2..1.. GO! 🏁";msgT=0;speed=0;smoke=[];buildings=[];
+ for(let i=0;i<26;i++)buildings.push({d:i*260,side:i%2?1:-1,h:60+Math.random()*110,c:["#3a0ca3","#560bad","#7209b7","#4361ee","#b5179e"][i%5],win:Math.random()*9});
+ setSub("🏁 75s  •  0m  •  Drift combo x0");}
+function action(){}
+let steerTarget=null;
+function down(x,y){steerTarget=(x/W-0.5)*2;}
+function move(x,y){steerTarget=(x/W-0.5)*2;}
+function up(x,y){steerTarget=null;}
+// drift button hold detection
+document.getElementById("actionBtn").addEventListener("pointerdown",()=>{driftHeld=true;});
+window.addEventListener("pointerup",()=>{driftHeld=false;});
+function updateGame(dt){msgT+=dt;timeLeft-=dt;
+ if(timeLeft<=0){endGame(distM>2600?"Drift King of the City! 👑🏁":distM>1700?"Kya driving thi! ⭐":"Sheher phir ghumenge! 💪");return;}
+ const drifting=driftHeld||keys[" "];
+ speed=Math.min(drifting?430:560,speed+dt*(drifting?60:190));
+ road+=speed*dt;distM+=speed*dt*0.055;
+ const curve=curveAt(road);
+ let steer=keyX();if(steerTarget!==null)steer=clamp((steerTarget-car.x)*2.4,-1,1);
+ car.vx+=steer*dt*(drifting?3.4:2.2);car.vx-=curve*dt*(drifting?0.55:1.15); // curve pushes car out
+ car.vx*=Math.exp(-(drifting?1.1:2.4)*dt);car.x+=car.vx*dt*2.1;
+ car.ang=clamp(car.vx*0.55+(drifting?steer*0.5:0),-0.85,0.85);
+ if(Math.abs(car.x)>1.02){car.x=clamp(car.x,-1.12,1.12);speed*=0.86;driftCombo=0;
+  if(msgT>0.6){msg="Footpath! 😖 Speed gayi";msgT=0;sfx.hit();shake=5;}}
+ if(drifting&&Math.abs(curve)>0.45&&Math.abs(car.vx)>0.24){driftCombo+=dt;addScore(Math.round(dt*26*(1+driftCombo*0.35)));
+  if(Math.random()<0.75)smoke.push({x:W/2+car.x*W*0.3+(Math.random()-.5)*36,y:H*0.86,t:0});
+  if(driftCombo>2&&msgT>1.4){msg="DRIFT COMBO x"+driftCombo.toFixed(0)+" 🔥";msgT=0;}}
+ else if(!drifting)driftCombo=Math.max(0,driftCombo-dt*2);
+ if(Math.random()<dt*0.85)traffic.push({d:road+1500+Math.random()*500,lane:(Math.random()*1.5-0.75),c:["#ffd166","#4cc9f0","#80ed99","#f4a261"][Math.floor(Math.random()*4)],sp:120+Math.random()*90});
+ traffic.forEach(t=>{t.d+=t.sp*dt;});
+ traffic=traffic.filter(t=>t.d>road-200);
+ traffic.forEach(t=>{const rel=t.d-road;
+  if(rel>0&&rel<70&&Math.abs(t.lane-car.x)<0.34&&!t.hit){t.hit=true;speed*=0.35;driftCombo=0;shake=10;sfx.boom();
+   burst(W/2+car.x*W*0.3,H*0.8,"#f72585",26,220);msg="TAKKAR! 💥";msgT=0;timeLeft=Math.max(1,timeLeft-3);}
+  if(!t.passed&&rel<-40){t.passed=true;addScore(15);floatText(W/2+car.x*W*0.3,H*0.72,"OVERTAKE +15","#4cc9f0");}});
+ smoke.forEach(s=>{s.t+=dt;s.y+=speed*dt*0.55;s.x+=(Math.random()-.5)*30*dt;});
+ smoke=smoke.filter(s=>s.t<0.9);
+ addScore(0);setSub("🏁 "+Math.ceil(timeLeft)+"s  •  "+Math.floor(distM)+"m  •  Drift x"+driftCombo.toFixed(0)+(drifting?" 💨":""));}
+function roadCenterAt(rel){ // rel: 0 near .. 1 far
+ const c0=curveAt(road),c1=curveAt(road+rel*1500);
+ return W/2+(c1-c0)*W*0.34*rel*rel;}
+function drawCarTop(x,y,s,color,ang,isPlayer){ctx.save();ctx.translate(x,y);ctx.rotate(ang||0);ctx.scale(s,s);
+ ctx.fillStyle="rgba(0,0,0,.4)";rr(-26,-40,56,88,16);ctx.fill();
+ const g=grad(-46,46,[[0,color],[1,"#160a2e"]]);ctx.fillStyle=g;rr(-27,-46,54,92,16);ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2.5;rr(-27,-46,54,92,16);ctx.stroke();
+ ctx.fillStyle="#caf0f8";rr(-20,-24,40,26,9);ctx.fill();rr(-19,12,38,18,8);ctx.fill();
+ ctx.fillStyle="rgba(10,10,40,.75)";rr(-20,-2,40,14,6);ctx.fill();
+ if(isPlayer){ctx.fillStyle="#fff";ctx.fillRect(-5,-44,10,88);ctx.fillStyle="#f72585";ctx.fillRect(-5,-44,10,20);}
+ ctx.fillStyle="#111";[[-31,-32],[24,-32],[-31,24],[24,24]].forEach(w=>{rr(w[0],w[1],9,20,4);ctx.fill();});
+ circle(-17,-44,6,"#fff9c4");circle(17,-44,6,"#fff9c4");
+ ctx.fillStyle="#ff1744";rr(-22,40,13,6,3);ctx.fill();rr(9,40,13,6,3);ctx.fill();
+ ctx.restore();}
+function drawGame(){ctx.fillStyle=grad(0,H,[[0,"#2b0a4a"],[0.34,"#7209b7"],[0.36,"#1c1033"],[1,"#120826"]]);ctx.fillRect(0,0,W,H);
+ circle(W*0.8,H*0.13,30,"#ffe5ec");circle(W*0.8,H*0.13,44,"rgba(247,37,133,.3)");
+ for(let i=0;i<26;i++)circle((i*67)%W,70+((i*41)%90),1.8,"rgba(255,255,255,.8)");
+ const horizon=H*0.34;
+ // buildings both sides (pseudo 3D strips)
+ for(let i=22;i>=0;i--){const rel=i/22,y=horizon+(H-horizon)*Math.pow(rel,1.7),half=W*(0.09+0.36*Math.pow(rel,1.4));
+  const cx=roadCenterAt(1-rel);
+  const b=buildings[(Math.floor(road/260)+i)%buildings.length];
+  const bh=b.h*(0.25+rel*1.15);
+  ctx.fillStyle=b.c;ctx.globalAlpha=0.55+rel*0.45;
+  ctx.fillRect(cx-half-W*0.3*rel-8,y-bh,W*0.24*rel+6,bh);
+  ctx.fillRect(cx+half+8,y-bh*0.85,W*0.24*rel+6,bh*0.85);ctx.globalAlpha=1;
+  if(rel>0.35){ctx.fillStyle="#ffd166";for(let wy=0;wy<4;wy++)for(let wx=0;wx<3;wx++)
+   if(((wx*7+wy*13+Math.floor(b.win))%3)!==0)ctx.fillRect(cx-half-W*0.3*rel+wx*W*0.07*rel,y-bh+10+wy*bh/4.4,5*rel+2,7*rel+2);}}
+ // road segments far->near
+ for(let i=24;i>=0;i--){const r1=i/24,r0=(i+1)/24;
+  const y1=horizon+(H-horizon)*Math.pow(1-r1,1.65),y0=horizon+(H-horizon)*Math.pow(1-r0,1.65);
+  const h1=W*(0.085+0.36*Math.pow(1-r1,1.35)),h0=W*(0.085+0.36*Math.pow(1-r0,1.35));
+  const c1=roadCenterAt(r1),c0=roadCenterAt(r0);
+  const seg=Math.floor((road+r1*1500)/130)%2;
+  ctx.fillStyle=seg?"#2e2a3d":"#363147";
+  ctx.beginPath();ctx.moveTo(c1-h1,y1);ctx.lineTo(c1+h1,y1);ctx.lineTo(c0+h0,y0);ctx.lineTo(c0-h0,y0);ctx.closePath();ctx.fill();
+  ctx.fillStyle=seg?"#f72585":"#fff";
+  ctx.beginPath();ctx.moveTo(c1-h1,y1);ctx.lineTo(c1-h1+5+8*(1-r1),y1);ctx.lineTo(c0-h0+5+8*(1-r0),y0);ctx.lineTo(c0-h0,y0);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(c1+h1-5-8*(1-r1),y1);ctx.lineTo(c1+h1,y1);ctx.lineTo(c0+h0,y0);ctx.lineTo(c0+h0-5-8*(1-r0),y0);ctx.closePath();ctx.fill();
+  if(seg){ctx.fillStyle="#ffd166";const w1=3+7*(1-r1),w0=3+7*(1-r0);
+   ctx.beginPath();ctx.moveTo(c1-w1/2,y1);ctx.lineTo(c1+w1/2,y1);ctx.lineTo(c0+w0/2,y0);ctx.lineTo(c0-w0/2,y0);ctx.closePath();ctx.fill();}}
+ // traffic
+ traffic.slice().sort((a,b)=>b.d-a.d).forEach(t=>{const rel=clamp((t.d-road)/1500,0,1);if(rel>=1)return;
+  const y=horizon+(H-horizon)*Math.pow(1-rel,1.65),half=W*(0.085+0.36*Math.pow(1-rel,1.35));
+  const x=roadCenterAt(rel)+t.lane*half*0.82,s=0.22+(1-rel)*0.95;
+  drawCarTop(x,y,s,t.c,0,false);});
+ // smoke
+ smoke.forEach(s=>{ctx.globalAlpha=0.4*(1-s.t/0.9);circle(s.x,s.y,12+s.t*36,"#e0e0e0");});ctx.globalAlpha=1;
+ // player car
+ const carX=W/2+car.x*W*0.3;
+ if(driftHeld||keys[" "]){ctx.strokeStyle="rgba(247,37,133,.8)";ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(carX,H*0.83,58,0.3,2.8);ctx.stroke();}
+ drawCarTop(carX,H*0.83,1.12,"#f72585",car.ang,true);
+ // speedometer
+ ctx.fillStyle="rgba(8,5,24,.7)";rr(W-104,H-118,94,40,14);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="900 19px system-ui";ctx.textAlign="center";
+ ctx.fillText(Math.round(speed*0.32)+" km/h",W-57,H-92);
+ const curve=curveAt(road);
+ if(Math.abs(curve)>0.55){ctx.font="900 21px system-ui";ctx.fillStyle="#ffd166";
+  ctx.fillText(curve>0?"MOD → DRIFT! 💨":"← MOD DRIFT! 💨",W/2,H*0.3);}
+ if(msgT<1.8){ctx.font="900 26px system-ui";ctx.textAlign="center";ctx.lineWidth=7;ctx.strokeStyle="rgba(0,0,0,.6)";
+  ctx.strokeText(msg,W/2,H*0.55);ctx.fillStyle="#ffd166";ctx.fillText(msg,W/2,H*0.55);}
+}
+
+$("hint").textContent=HINT;
+if(ACTION_LABEL){$("actionBtn").textContent=ACTION_LABEL;$("actionBtn").classList.remove("hidden");}
+$("ovBest").textContent=best>0?"⭐ Best: "+best:"";
+initGame();updHud();
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.033,(now-last)/1000);last=now;T+=dt;
+if(state==="play")updateGame(dt);
+ctx.save();if(shake>0){shake-=dt*30;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);}
+drawGame();ctx.restore();drawFx(state==="pause"?0:dt);
+if(state==="pause"){ctx.fillStyle="rgba(4,2,16,.55)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="900 34px system-ui";ctx.textAlign="center";ctx.fillText("⏸ PAUSE",W/2,H/2);}}
+requestAnimationFrame(loop);
+</script></body></html>

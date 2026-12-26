@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🚙 Hill Climb Jeep — Harsh Game Adda</title>
+<meta name="description" content="Pahadiyon par jeep chalao, fuel bharo, sikke looto — ulta mat girna!">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f7e3b0;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#2b1a12}
+body{background:radial-gradient(circle at 15% 10%,#ffe9b8 0 18%,transparent 19%),radial-gradient(circle at 88% 22%,#ffd3c2 0 14%,transparent 15%),linear-gradient(160deg,#fff3cf,#f7d98f 55%,#f2bd7a);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:10px 10px 22px}
+header{display:flex;align-items:center;gap:8px;background:#fff6df;border:3px solid #2b1a12;border-radius:14px 4px 16px 5px;padding:8px 10px;box-shadow:4px 4px 0 #2b1a12;transform:rotate(-.4deg)}
+header .em{font-size:34px;filter:drop-shadow(2px 2px 0 rgba(43,26,18,.35))}
+header h1{font-size:clamp(19px,5.4vw,27px);margin:0;line-height:1.02;letter-spacing:.3px;text-transform:uppercase}
+header small{display:block;font-size:12px;font-weight:700;opacity:.75;text-transform:none;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+button{font-family:inherit;font-weight:900;color:#2b1a12;background:#ffd23f;border:3px solid #2b1a12;border-radius:12px 4px 12px 4px;padding:9px 13px;box-shadow:3px 3px 0 #2b1a12;cursor:pointer;font-size:15px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b1a12}
+button:disabled{opacity:.45;cursor:default}
+.iconbtn{padding:7px 9px;font-size:17px;background:#fff6df}
+#hud{display:flex;gap:8px;margin:12px 0 8px}
+.pill{flex:1;background:#fff6df;border:3px solid #2b1a12;border-radius:4px 14px 5px 14px;padding:6px 10px;box-shadow:3px 3px 0 #2b1a12;text-align:center}
+.pill b{display:block;font-size:20px;line-height:1.05}
+.pill span{font-size:11px;font-weight:900;letter-spacing:1px;opacity:.7}
+#msg{min-height:24px;text-align:center;font-weight:900;font-size:16px;margin:4px 2px 8px}
+#stage{position:relative;background:#fffaf0;border:3px solid #2b1a12;border-radius:16px 6px 18px 7px;box-shadow:5px 5px 0 #2b1a12;overflow:hidden}
+canvas{display:block;width:100%;touch-action:none}
+#controls{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+#controls button{flex:1;min-width:100px;font-size:17px;padding:13px 8px}
+.big{font-size:19px!important;padding:14px 22px!important;background:#ff6b4a!important;color:#fff!important;text-shadow:1px 1px 0 #2b1a12}
+#help{text-align:center;font-size:13px;font-weight:700;opacity:.8;margin-top:12px;line-height:1.5}
+#ov{position:fixed;inset:0;background:rgba(43,26,18,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+#ov[hidden]{display:none}
+.card{background:#fff6df;border:4px solid #2b1a12;border-radius:20px 7px 22px 8px;box-shadow:7px 7px 0 #2b1a12;max-width:400px;width:100%;text-align:center;padding:24px 20px;transform:rotate(-1deg)}
+.card .em{font-size:64px;line-height:1}
+.card h2{margin:8px 0 6px;font-size:28px;text-transform:uppercase}
+.card p{font-weight:700;line-height:1.55;margin:6px 0 16px;white-space:pre-line}
+.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg)}to{transform:scale(1) rotate(-1deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bouncey{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+</style>
+</head>
+<body data-slug="hill-climb-jeep">
+<div id="app">
+<header><span class="em">🚙</span>
+<h1>Hill Climb Jeep<small>Pahad, fuel aur full adventure!</small></h1>
+<div class="hbtns">
+<button class="iconbtn" id="pauseBtn" title="Pause">⏸️</button>
+<button class="iconbtn" id="restartBtn" title="Restart">🔁</button>
+<button class="iconbtn" id="muteBtn" title="Awaaz on/off">🔊</button>
+</div></header>
+<div id="hud">
+<div class="pill"><span>SCORE</span><b id="score">0</b></div>
+<div class="pill"><span>BEST ⭐</span><b id="best">0</b></div>
+</div>
+<div id="msg"></div>
+
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="controls">
+ <button id="brakeBtn" style="background:#7ec8e3">🛑 BRAKE</button>
+ <button id="gasBtn" style="background:#ff6b4a;color:#fff">⛽ GAS!</button>
+</div>
+<div id="help">📱 GAS / BRAKE dabakar rakho &nbsp;•&nbsp; ⌨️ ← → ya A/D &nbsp;•&nbsp; P = pause<br>🏠 <a href="../index.html" style="color:#6d1420">Harsh Game Adda par wapas</a></div>
+</div>
+<div id="ov" hidden><div class="card">
+<div class="em" id="ovEm">🚙</div>
+<h2 id="ovT"></h2><p id="ovM"></p>
+<button class="big" id="ovB">Shuru Karo</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SLUG=document.body.dataset.slug;
+let AC=null, muted=localStorage.getItem('mute')==='1';
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended')AC.resume(); return AC; }
+function beep(f=660,d=.12,type='sine',v=.16,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02); }
+function noise(d=.15,v=.2,fc=1200,when=0){ if(muted)return; const c=ac(); if(!c)return;
+  const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=buf; const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fc;
+  const g=c.createGain();g.gain.value=v; n.connect(f).connect(g).connect(c.destination); n.start(c.currentTime+when); }
+const sClick=()=>beep(700,.07,'triangle',.12), sGood=()=>{beep(659,.12,'triangle',.16);beep(880,.16,'triangle',.16,.09)},
+sBad=()=>beep(180,.25,'sawtooth',.12), sCoin=()=>{beep(988,.08,'square',.08);beep(1319,.14,'square',.08,.07)},
+sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.17,i*.13)),
+sLose=()=>[392,330,262,196].forEach((f,i)=>beep(f,.26,'triangle',.15,i*.16));
+let score=0, best=+(localStorage.getItem('best-'+SLUG)||0), playing=false, paused=false, over=false;
+function setScore(v){ score=v; $('#score').textContent=v;
+  if(v>best){best=v;localStorage.setItem('best-'+SLUG,best);} $('#best').textContent=best; }
+function addScore(v){ setScore(score+v); }
+function msg(t){ $('#msg').textContent=t; }
+let ovCb=null;
+function showOv(emoji,title,text,btn,cb){ $('#ovEm').textContent=emoji;$('#ovT').textContent=title;$('#ovM').textContent=text;
+  const b=$('#ovB'); b.textContent=btn; ovCb=cb; const ov=$('#ov'); ov.hidden=false;
+  ov.querySelector('.card').classList.remove('pop'); void ov.offsetWidth; ov.querySelector('.card').classList.add('pop'); }
+function hideOv(){ $('#ov').hidden=true; }
+$('#ovB').addEventListener('click',()=>{ ac(); sClick(); hideOv(); if(ovCb)ovCb(); });
+function updMute(){ $('#muteBtn').textContent=muted?'🔇':'🔊'; }
+$('#muteBtn').addEventListener('click',()=>{ muted=!muted; localStorage.setItem('mute',muted?'1':'0'); updMute(); if(!muted)sClick(); });
+updMute(); $('#best').textContent=best;
+$('#pauseBtn').addEventListener('click',()=>{ if(window.onPauseBtn)onPauseBtn(); });
+$('#restartBtn').addEventListener('click',()=>{ ac(); sClick(); hideOv(); startGame(); });
+function pauseOverlay(resumeFn){ paused=true; showOv('⏸️','Pause!','Chai break? Game yahin ruka hai.','▶️ Resume Karo',()=>{paused=false; if(resumeFn)resumeFn();}); }
+function gameOver(emoji,title,text){ playing=false; over=true; sLose();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function winGame(emoji,title,text){ playing=false; over=true; sWin();
+  showOv(emoji,title,text+'\n\nScore: '+score+'  •  Best: '+best,'🔁 Phir Khelo',()=>startGame()); }
+function fitCanvas(cv,hRatio){ const dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||Math.min(innerWidth-20,500);
+  cv.width=w*dpr; cv.height=w*hRatio*dpr; cv.style.height=(w*hRatio)+'px';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,W:w,H:w*hRatio}; }
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+const cv=$('#cv'); let ctx,W,H;
+function resize(){ const r=fitCanvas(cv,0.82); ctx=r.ctx;W=r.W;H=r.H; }
+addEventListener('resize',resize);
+let jeep, camX, fuel, coins, cans, keys={}, lastT, raf;
+function groundY(x){ return H*0.62 + Math.sin(x*0.004)*55 + Math.sin(x*0.011+2)*26 + Math.sin(x*0.023)*8 - Math.min(x*0.004,60); }
+function startGame(){ resize(); setScore(0); playing=true; paused=false; over=false;
+  jeep={x:60,y:groundY(60)-16,vx:0,vy:0,ang:0,va:0}; camX=0; fuel=100; coins=[]; cans=[];
+  for(let i=1;i<40;i++){ const x=i*420+rnd(-80,80); coins.push({x,y:groundY(x)-46,taken:false}); }
+  for(let i=1;i<14;i++){ const x=i*1150; cans.push({x,y:groundY(x)-20,taken:false}); }
+  msg('GAS dabao aur pahad chadho! ⛽ fuel khatm hone se pehle can uthao');
+  cancelAnimationFrame(raf); lastT=performance.now(); raf=requestAnimationFrame(loop); }
+function onPauseBtn(){ if(playing&&!paused)pauseOverlay(()=>{lastT=performance.now();raf=requestAnimationFrame(loop);}); }
+function loop(t){ if(!playing||paused)return; const dt=Math.min((t-lastT)/1000,0.033); lastT=t; step(dt); draw();
+  raf=requestAnimationFrame(loop); }
+function step(dt){ const gas=keys.gas, brake=keys.brake;
+  const gy=groundY(jeep.x), onGround=jeep.y>=gy-17;
+  if(gas&&fuel>0){ jeep.vx+=260*dt; jeep.va-=1.6*dt; fuel-=7.5*dt; if(Math.random()<.3)beep(90+jeep.vx*.25,.06,'sawtooth',.03); }
+  if(brake){ jeep.vx-=300*dt; jeep.va+=1.6*dt; }
+  jeep.vy+=900*dt; jeep.x+=jeep.vx*dt; jeep.y+=jeep.vy*dt; jeep.ang+=jeep.va*dt; jeep.va*=0.92;
+  const slope=(groundY(jeep.x+14)-groundY(jeep.x-14))/28;
+  if(jeep.y>gy-16){ jeep.y=gy-16; jeep.vy=Math.min(jeep.vy,0);
+    jeep.vx-=slope*420*dt; jeep.vx*=0.995;
+    let target=Math.atan(slope); let d=((target-jeep.ang+Math.PI*3)%(Math.PI*2))-Math.PI;
+    jeep.ang+=d*Math.min(1,dt*10);
+    if(Math.abs(((jeep.ang+Math.PI*3)%(Math.PI*2))-Math.PI)>2.2){ crash('Jeep ulta ho gayi! 🤸'); return; }
+  }
+  jeep.vx=Math.max(-60,Math.min(jeep.vx,340));
+  if(jeep.x<40){jeep.x=40;jeep.vx=Math.max(0,jeep.vx);}
+  fuel-=dt*1.1;
+  coins.forEach(c=>{ if(!c.taken&&Math.abs(c.x-jeep.x)<34&&Math.abs(c.y-jeep.y)<44){c.taken=true;addScore(25);sCoin();msg('🪙 Sikka mila! +25');} });
+  cans.forEach(c=>{ if(!c.taken&&Math.abs(c.x-jeep.x)<38&&Math.abs(c.y-jeep.y)<48){c.taken=true;fuel=Math.min(100,fuel+55);sGood();msg('⛽ Fuel bhar gaya!');} });
+  setScore(Math.max(score,Math.floor(jeep.x/12)+coins.filter(c=>c.taken).length*25));
+  camX=Math.max(0,jeep.x-W*0.32);
+  if(fuel<=0&&Math.abs(jeep.vx)<14){ crash('Fuel khatm! Jeep ruk gayi ⛽'); }
+  if(fuel<25&&fuel>0)msg('⚠️ Fuel kam hai — laal can dhundho!');
+}
+function crash(why){ draw(); gameOver('💥','Arre Bhai!',why+'\nTum '+Math.floor(jeep.x/12)+' meter tak gaye.'); }
+function draw(){ if(!ctx)return;
+  const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#aee3f5');sky.addColorStop(1,'#fff3cf');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffd23f';ctx.strokeStyle='#2b1a12';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(W-56,52,27,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fffaf0';
+  for(let i=0;i<5;i++){ const cx=((i*230-camX*0.25)%(W+180)+W+180)%(W+180)-90, cy=36+(i%3)*26;
+    ctx.beginPath();ctx.ellipse(cx,cy,42,15,0,0,7);ctx.ellipse(cx+26,cy+4,30,12,0,0,7);ctx.fill(); }
+  // far hills
+  ctx.fillStyle='#8fd0a0';ctx.beginPath();ctx.moveTo(0,H);
+  for(let sx=0;sx<=W;sx+=14)ctx.lineTo(sx,groundY(sx+camX*0.55)-88);
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  // ground paper layers
+  const layer=(off,col)=>{ ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);
+    for(let sx=0;sx<=W;sx+=10)ctx.lineTo(sx,groundY(sx+camX)+off);
+    ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#2b1a12';ctx.lineWidth=3;ctx.beginPath();
+    for(let sx=0;sx<=W;sx+=10){const y=groundY(sx+camX)+off; sx===0?ctx.moveTo(sx,y):ctx.lineTo(sx,y);} ctx.stroke(); };
+  layer(26,'#c97b4a'); layer(0,'#69b96f');
+  // trees + flags
+  ctx.font='26px serif';ctx.textAlign='center';
+  for(let i=0;i<30;i++){ const x=i*310+120, sx=x-camX; if(sx<-40||sx>W+40)continue;
+    ctx.fillText(i%4===0?'🚩':'🌲',sx,groundY(x)-4); }
+  coins.forEach(c=>{ const sx=c.x-camX; if(c.taken||sx<-30||sx>W+30)return;
+    ctx.fillStyle='#ffd23f';ctx.strokeStyle='#2b1a12';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(sx,c.y+Math.sin(performance.now()/300+c.x)*4,11,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#2b1a12';ctx.font='bold 12px sans-serif';ctx.fillText('₹',sx,c.y+4); });
+  cans.forEach(c=>{ const sx=c.x-camX; if(c.taken||sx<-40||sx>W+40)return;
+    ctx.font='32px serif';ctx.fillText('⛽',sx,c.y+8); });
+  // jeep
+  const jx=jeep.x-camX;
+  ctx.save();ctx.translate(jx,jeep.y);ctx.rotate(jeep.ang);
+  ctx.fillStyle='#ff6b4a';ctx.strokeStyle='#2b1a12';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(-30,-16,60,20,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.roundRect(-16,-32,34,18,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#aee3f5';ctx.fillRect(-12,-29,12,12);ctx.fillRect(3,-29,12,12);
+  ctx.strokeRect(-12,-29,12,12);ctx.strokeRect(3,-29,12,12);
+  ctx.font='17px serif';ctx.fillText('🧑',-5,-14);
+  [-19,19].forEach(wx=>{ ctx.save();ctx.translate(wx,7);ctx.rotate(jeep.x/13);
+    ctx.fillStyle='#2b1a12';ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
+    ctx.fillStyle='#fff6df';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();
+    ctx.strokeStyle='#fff6df';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(10,0);ctx.moveTo(0,-10);ctx.lineTo(0,10);ctx.stroke();ctx.restore(); });
+  ctx.restore();
+  // fuel gauge + distance
+  ctx.fillStyle='#fff6df';ctx.strokeStyle='#2b1a12';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(10,10,150,24,8);ctx.fill();ctx.stroke();
+  ctx.fillStyle=fuel<25?'#e63946':'#69b96f';
+  ctx.beginPath();ctx.roundRect(14,14,Math.max(0,142*fuel/100),16,6);ctx.fill();
+  ctx.fillStyle='#2b1a12';ctx.font='bold 13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('⛽ '+Math.max(0,Math.ceil(fuel))+'%',20,27);
+  ctx.textAlign='right';ctx.font='bold 16px sans-serif';
+  ctx.fillText(Math.floor(jeep.x/12)+' m',W-12,H-12);
+}
+function hold(id,key){ const el=$(id);
+  const on=e=>{e.preventDefault();ac();keys[key]=true;}, off=e=>{e.preventDefault();keys[key]=false;};
+  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+  el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off); }
+hold('#gasBtn','gas'); hold('#brakeBtn','brake');
+addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='d')keys.gas=true;
+  if(e.key==='ArrowLeft'||e.key==='a')keys.brake=true;
+  if(e.key===' '){e.preventDefault(); if(!playing)startGame();}
+  if(e.key==='p'||e.key==='Escape')onPauseBtn(); });
+addEventListener('keyup',e=>{ if(e.key==='ArrowRight'||e.key==='d')keys.gas=false;
+  if(e.key==='ArrowLeft'||e.key==='a')keys.brake=false; });
+resize(); jeep={x:60,y:200,vx:0,vy:0,ang:0,va:0}; camX=0; fuel=100; coins=[]; cans=[]; draw();
+showOv('🚙','Hill Climb Jeep','Pahadiyon par jeep chalao!\n⛽ Fuel can uthate raho, 🪙 sikke looto,\naur jeep ko ulta mat girana!\n\nGAS / BRAKE button ya ← → keys.','🏁 Chalao!',startGame);
+
+</script>
+</body>
+</html>
