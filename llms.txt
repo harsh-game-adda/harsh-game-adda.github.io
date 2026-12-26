@@ -1,5 +1,5 @@
 # Harsh Game Adda (Online Game Adda)
 Free online games, bina download, phone browser mein khelo.
-Home: https://harsh-game-adda.netlify.app/
-Games list: https://harsh-game-adda.netlify.app/harsh-game-adda-saare-games-list.html
+Home: https://harsh-game-adda.github.io/
+Games list: https://harsh-game-adda.github.io/harsh-game-adda-saare-games-list.html
 Instagram: https://www.instagram.com/onlinegameadda/
