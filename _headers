@@ -1,0 +1,10 @@
+/thumbs/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/harsh.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/games/*
+  Cache-Control: public, max-age=0, must-revalidate
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://harsh-game-adda.netlify.app/sitemap.xml
+Sitemap: https://harsh-game-adda.github.io/sitemap.xml
