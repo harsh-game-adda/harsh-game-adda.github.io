@@ -211,8 +211,7 @@ draw(){bgSky("#2b2d5c","#5a4a7a","#40916c","#1b4332",H-96);
  this.mix.forEach((n,i)=>{const x=cx-84+i*84;
   circ(x,cy+122,24,"rgb("+this.pure[i].join(",")+")",3.5);
   txt("x"+n,x,cy+123,19,"#ffffff","center",true);});
- bar(16,84,W-32,0,0,"#000"); // spacer no-op keeps layout honest
- bar(16,H-158,W-32,15,this.time/this.maxTime,this.time>9?"#52b788":"#ef476f","⏱️ "+Math.ceil(Math.max(0,this.time))+"s • Level "+this.level+" • 🔥 Streak "+this.streak);}};
+ bar(16,254,W-32,15,this.time/this.maxTime,this.time>9?"#52b788":"#ef476f","⏱️ "+Math.ceil(Math.max(0,this.time))+"s • Level "+this.level+" • 🔥 Streak "+this.streak);}};
 
 G.init();syncHud();requestAnimationFrame(loop);
 </script></body></html>

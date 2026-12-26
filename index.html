@@ -169,9 +169,22 @@ body{background:#f6ecd7;animation:screensway 9s ease-in-out infinite;transform-o
 .featured .fthumb{width:min(520px,100%);aspect-ratio:400/260;object-fit:cover;border:4px solid var(--ink);box-shadow:7px 7px 0 rgba(43,26,18,.35);transform:rotate(-1deg);margin:8px auto;display:block}
 .marquee{clip-path:polygon(0 12%,4% 0,18% 10%,35% 0,55% 12%,75% 0,92% 10%,100% 0,100% 88%,94% 100%,76% 90%,52% 100%,30% 90%,10% 100%,0 90%)}
 @media(prefers-reduced-motion:reduce){body,#paperbg *{animation:none!important}}
+
+/* === BLANK/SLOW BUG FIX (look/quality same) === */
+/* Sway poori body par tha: fixed background bhi har frame repaint hota tha
+   (Instagram webview mein blank/slow). Wahi sway ab header+main par hai,
+   screen waisi hi hilti hai, fixed paper background stable rehta hai. */
+body{animation:none}
+header,main.wrap,footer{animation:screensway 9s ease-in-out infinite;transform-origin:50% 0;will-change:transform}
+body::after{mix-blend-mode:normal}
+.card{content-visibility:auto;contain-intrinsic-size:auto 300px}
+.loadmore{display:none;margin:22px auto 6px;border:3px solid var(--ink);cursor:pointer;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:16px;color:#fff8e6;background:var(--teald);padding:15px 34px;border-radius:999px;box-shadow:4px 4px 0 var(--ink)}
+.loadmore:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.gridloading{text-align:center;color:var(--maroon);font-weight:700;padding:26px 10px;font-size:16px}
+@media(prefers-reduced-motion:reduce){header,main.wrap,footer{animation:none}}
 </style>
 </head>
-<body>
+<body style="background:#f6ecd7">
 <div id="paperbg" aria-hidden="true"><div class="sun"></div><div class="cloud" style="width:150px;height:42px;top:10%;animation-duration:52s"></div><div class="cloud" style="width:110px;height:34px;top:24%;animation-duration:38s;animation-delay:-18s"></div><div class="cloud" style="width:190px;height:48px;top:4%;animation-duration:68s;animation-delay:-35s"></div><span class="scrap" style="left:5%;top:34%">✂️</span><span class="scrap" style="right:6%;top:42%;animation-delay:-3s">🪁</span><span class="scrap" style="left:12%;top:68%;animation-delay:-5s">⭐</span><span class="scrap" style="right:14%;top:72%;animation-delay:-2s">🦚</span><div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div></div><div id="rays"></div><div id="bg"></div><div id="floaters" aria-hidden="true"><span style="left:4%;top:16%">🪁</span><span style="left:88%;top:12%;animation-delay:-3s">☕</span><span style="left:8%;top:62%;animation-delay:-6s">🪔</span><span style="left:90%;top:58%;animation-delay:-2s">🦚</span><span style="left:46%;top:6%;animation-delay:-8s">⭐</span><span style="left:70%;top:82%;animation-delay:-5s">🛺</span><span style="left:18%;top:86%;animation-delay:-1s">🥁</span></div><canvas id="stars"></canvas><div class="gridfloor"></div>
 
 <header>
@@ -215,7 +228,10 @@ body{background:#f6ecd7;animation:screensway 9s ease-in-out infinite;transform-o
       <input id="search" type="search" placeholder="Game dhundo… jaise cricket, snake, racing" autocomplete="off" aria-label="Game dhundo">
     </div>
     <div class="chips" id="chips" role="tablist" aria-label="Category filter"></div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"><p class="gridloading">🎮 Games load ho rahe hain…</p></div>
+    <button class="loadmore" id="loadMore" type="button">⬇ Aur Games Dikhao</button>
+    <div id="loadSentinel" aria-hidden="true"></div>
+    <noscript><p class="gridloading">Games dekhne ke liye JavaScript on karo 🙏</p></noscript>
     <p class="empty" id="empty">Arre, ye wala game nahi mila 😅<br>Naam badal ke try karo, ya “Sab” dabao.</p>
   </section>
 </main>
@@ -461,7 +477,7 @@ var $=function(id){return document.getElementById(id)};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 var favs=store("hga_favs")||[];
 var recent=store("hga_recent")||[];
-var activeCat="Sab",query="";
+var activeCat="Sab",query="",PAGE=24,shownLimit=24,filteredTotal=0;
 
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
 function play(slug){
@@ -476,7 +492,7 @@ function gameBy(slug){for(var i=0;i<GAMES.length;i++)if(GAMES[i].slug===slug)ret
   var g=GAMES[day%GAMES.length];
   var din=["Ravivaar","Somvaar","Mangalvaar","Budhvaar","Guruvaar","Shukravaar","Shanivaar"][d.getDay()];
   $("featured").innerHTML='<span class="fdate">'+din.toUpperCase()+' SPECIAL</span>'+
-    '<img class="fthumb" src="thumbs/'+g.slug+'.svg" alt="'+g.name+' thumbnail">'+'<div class="fname">'+g.name+'</div>'+
+    '<img class="fthumb" loading="lazy" decoding="async" width="400" height="260" src="thumbs/'+g.slug+'.svg" alt="'+g.name+' thumbnail">'+'<div class="fname">'+g.name+'</div>'+
     '<p class="fdesc">'+g.desc+' Aaj ka star game yahi hai — ek baar khel ke toh dekho! 🔥</p>'+
     '<a class="bigplay" href="games/'+g.slug+'.html" data-play="'+g.slug+'">▶ ABHI KHELO</a>';
 })();
@@ -486,23 +502,25 @@ function gameBy(slug){for(var i=0;i<GAMES.length;i++)if(GAMES[i].slug===slug)ret
   var box=$("chips");
   CATS.forEach(function(c){
     var b=document.createElement("button");b.type="button";b.className="chip"+(c===activeCat?" on":"");b.textContent=c;
-    b.onclick=function(){activeCat=c;var all=box.children;for(var i=0;i<all.length;i++)all[i].classList.toggle("on",all[i].textContent===c);render()};
+    b.onclick=function(){activeCat=c;shownLimit=PAGE;var all=box.children;for(var i=0;i<all.length;i++)all[i].classList.toggle("on",all[i].textContent===c);render()};
     box.appendChild(b);
   });
 })();
 
 function render(){
-  var grid=$("grid");grid.innerHTML="";var shown=0;
+  var grid=$("grid");grid.innerHTML="";var shown=0;filteredTotal=0;
   GAMES.forEach(function(g){
     if(activeCat==="❤️ Favourite"&&favs.indexOf(g.slug)<0)return;
     if(activeCat!=="Sab"&&activeCat!=="❤️ Favourite"&&g.cat!==activeCat)return;
     var hay=(g.name+" "+g.cat+" "+g.desc).toLowerCase();
     if(query&&hay.indexOf(query)<0)return;
+    filteredTotal++;
+    if(shown>=shownLimit)return;
     shown++;
     var a=document.createElement("a");a.className="card";a.href="games/"+g.slug+".html";
     a.style.setProperty("--glow",g.glow);a.setAttribute("data-play",g.slug);
     var isFav=favs.indexOf(g.slug)>=0;
-    a.innerHTML=(g.newGame?'<span class="newbadge">NAYA!</span>':'')+'<img class="thumb" loading="lazy" src="thumbs/'+g.slug+'.svg" alt="'+g.name+' thumbnail"><span class="name">'+g.name+'</span>'+
+    a.innerHTML=(g.newGame?'<span class="newbadge">NAYA!</span>':'')+'<img class="thumb" loading="lazy" decoding="async" fetchpriority="low" width="400" height="260" src="thumbs/'+g.slug+'.svg" alt="'+g.name+' thumbnail"><span class="name">'+g.name+'</span>'+
       '<p class="desc">'+g.desc+'</p><span class="row"><span class="play">▶ KHELO</span>'+
       '<span class="cat">'+g.cat+'</span></span>';
     var h=document.createElement("button");h.type="button";h.className="heart"+(isFav?" fav":"");
@@ -516,10 +534,13 @@ function render(){
   $("empty").style.display=shown?"none":"block";
   if(activeCat==="❤️ Favourite"&&!shown&&!query)$("empty").innerHTML="Abhi koi favourite nahi hai 💔<br>Kisi game par 🤍 dabao, woh yahan aa jayega.";
   else if(!shown)$("empty").innerHTML="Arre, ye wala game nahi mila 😅<br>Naam badal ke try karo, ya “Sab” dabao.";
+  var lm=$("loadMore");if(lm)lm.style.display=(filteredTotal>shown)?"block":"none";
 }
 render();
 
-$("search").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();render()});
+var _st;$("search").addEventListener("input",function(e){clearTimeout(_st);var v=e.target.value;_st=setTimeout(function(){query=v.trim().toLowerCase();shownLimit=PAGE;render()},180)});
+$("loadMore").onclick=function(){shownLimit+=PAGE;render()};
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){if(es[0].isIntersecting&&filteredTotal>shownLimit){shownLimit+=PAGE;render()}},{rootMargin:"600px"}).observe($("loadSentinel"))}
 
 /* Haal mein khele */
 (function(){
@@ -541,13 +562,13 @@ document.addEventListener("click",function(e){
 (function(){
   var el=$("visitCount"),badge=$("visitBadge");
   function show(n){el.textContent=Number(n).toLocaleString("en-IN");try{localStorage.setItem("hga_visits",String(n))}catch(e){}}
-  fetch("https://abacus.jasoncameron.dev/hit/harsh-game-adda/visits",{cache:"no-store"})
+  setTimeout(function(){fetch("https://abacus.jasoncameron.dev/hit/harsh-game-adda/visits",{cache:"no-store"})
     .then(function(r){if(!r.ok)throw 0;return r.json()})
     .then(function(d){if(d&&typeof d.value==="number")show(d.value);else throw 0})
     .catch(function(){
       var last=null;try{last=localStorage.getItem("hga_visits")}catch(e){}
       if(last)show(last);else badge.style.display="none";
-    });
+    });},2500);
 })();
 
 /* Share */
@@ -559,12 +580,12 @@ $("shareBtn").onclick=function(){
   }else toast(SITE);
 };
 
-/* Taare + particles */
+/* Taare + particles (optimized: kam stars, hidden tab par band) */
 (function(){
-  var c=$("stars"),x=c.getContext("2d"),W,H,pts=[],cols=["#6d1420","#e9a820","#0f766e","#c93b2e"];
+  var c=$("stars"),x=c.getContext("2d"),W,H,pts=[],cols=["#6d1420","#e9a820","#0f766e","#c93b2e"],running=false;
   function size(){W=c.width=innerWidth;H=c.height=innerHeight}
-  size();addEventListener("resize",size);
-  var N=Math.min(110,Math.floor(innerWidth/9));
+  size();var _rt;addEventListener("resize",function(){clearTimeout(_rt);_rt=setTimeout(size,200)});
+  var N=Math.min(45,Math.floor(innerWidth/18));
   for(var i=0;i<N;i++)pts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.9+.5,s:Math.random()*.00045+.00012,tw:Math.random()*6.28,c:cols[i%4]});
   var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function frame(t){
@@ -574,16 +595,19 @@ $("shareBtn").onclick=function(){
       x.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+p.tw));
       x.fillStyle=p.c;x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,6.29);x.fill();}
     x.globalAlpha=1;
-    if(!reduced&&!document.hidden)requestAnimationFrame(frame);
+    if(!reduced&&!document.hidden)requestAnimationFrame(frame);else running=false;
   }
-  requestAnimationFrame(frame);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden&&!reduced)requestAnimationFrame(frame)});
+  function start(){if(!running){running=true;requestAnimationFrame(frame)}}
+  start();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)start()});
 })();
-/* Paper parallax */
-(function(){var bg=document.getElementById("paperbg");if(!bg)return;var tx=0,ty=0,cx=0,cy=0;
-addEventListener("pointermove",function(e){tx=(e.clientX/innerWidth-.5)*26;ty=(e.clientY/innerHeight-.5)*16},{passive:true});
-addEventListener("scroll",function(){ty=Math.min(30,scrollY*.03)},{passive:true});
-(function loop(){cx+=(tx-cx)*.045;cy+=(ty-cy)*.045;bg.style.transform="translate("+cx+"px,"+cy+"px) scale(1.04)";requestAnimationFrame(loop)})();})();
+/* Paper parallax (optimized: sirf movement par rAF, lagatar loop nahi) */
+(function(){var bg=document.getElementById("paperbg");if(!bg)return;var tx=0,ty=0,cx=0,cy=0,raf=0;
+function loop(){cx+=(tx-cx)*.045;cy+=(ty-cy)*.045;bg.style.transform="translate3d("+cx+"px,"+cy+"px,0) scale(1.04)";
+  if(Math.abs(tx-cx)>.1||Math.abs(ty-cy)>.1)raf=requestAnimationFrame(loop);else raf=0}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+addEventListener("pointermove",function(e){tx=(e.clientX/innerWidth-.5)*26;ty=(e.clientY/innerHeight-.5)*16;kick()},{passive:true});
+addEventListener("scroll",function(){ty=Math.min(30,scrollY*.03);kick()},{passive:true});})();
 </script>
 </body>
 </html>

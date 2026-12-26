@@ -148,13 +148,19 @@ init(){this.level=1;this.time=80;this.moves=0;this.cx=0;this.cy=0;this.winT=0;th
 extra(){return "🚆 Level "+this.level+" • ⏱️ "+Math.ceil(this.time)+"s • 🔄 "+this.moves;},
 ports(t,rot){let base=t==="s"?[3,1]:t==="c"?[3,2]:t==="t"?[3,1,0]:[0,1,2,3];return base.map(d=>(d+rot)%4);},
 rotFor(t,want){for(let r=0;r<4;r++){const p=this.ports(t,r);if(want.every(d=>p.includes(d))&&p.length===want.length)return r;}return 0;},
-gen(){this.grid=[];let row=irnd(1,3);this.startRow=row;const pathRows=[row];
- for(let c=1;c<this.cols;c++){row=clamp(row+pick([-1,0,0,1]),0,this.rows-1);pathRows.push(row);}
- this.pathRows=pathRows;const sol={};
- for(let c=0;c<this.cols;c++){const r=pathRows[c];
-  const entry=c===0?3:(pathRows[c-1]<r?0:pathRows[c-1]>r?2:3);
-  const exit=c===this.cols-1?1:(pathRows[c+1]<r?0:pathRows[c+1]>r?2:1);
-  const type=((entry+2)%4===exit)?"s":"c";sol[c+","+r]={type:type,rot:this.rotFor(type,[entry,exit])};}
+gen(){this.grid=[];let row=irnd(1,3),col=0;this.startRow=row;
+ const path=[{c:0,r:row}],visited=new Set(["0,"+row]);
+ while(col<this.cols-1){const opts=[1,1,1];
+  if(row>0&&!visited.has(col+","+(row-1)))opts.push(0);
+  if(row<this.rows-1&&!visited.has(col+","+(row+1)))opts.push(2);
+  const d=pick(opts);if(d===1)col++;else if(d===0)row--;else row++;
+  path.push({c:col,r:row});visited.add(col+","+row);}
+ this.endRow=row;const sol={};
+ path.forEach((cell,i)=>{const prev=path[i-1],next=path[i+1];
+  const entry=!prev?3:(prev.c<cell.c?3:prev.r<cell.r?0:2);
+  const exit=!next?1:(next.c>cell.c?1:next.r<cell.r?0:2);
+  const type=((entry+2)%4===exit)?"s":"c";
+  sol[cell.c+","+cell.r]={type:type,rot:this.rotFor(type,[entry,exit])};});
  for(let r=0;r<this.rows;r++)for(let c=0;c<this.cols;c++){const s=sol[c+","+r];
   if(s){let rot=irnd(0,3);if(rot===s.rot&&Math.random()<.75)rot=(rot+irnd(1,3))%4;
    this.grid.push({c:c,r:r,type:s.type,rot:rot,sol:s.rot,onPath:true});}
@@ -209,9 +215,9 @@ draw(){bgSky("#cdeac0","#95d5b2","#74c69d","#2d6a4f",H-96);
  ctx.strokeRect(L.x+this.cx*cell+1,L.y+this.cy*cell+1,cell-2,cell-2);ctx.setLineDash([]);
  if(this.hintT>0&&this.hintCell){const h=this.hintCell;em("💡",L.x+(h.c+.5)*cell,L.y+h.r*cell-6,34+Math.sin(tG*10)*5);}
  em("🏠",16,L.y+(this.startRow+.5)*cell,34);
- const endRow=this.pathRows[this.cols-1];em("🏁",W-16,L.y+(endRow+.5)*cell,34);
+ const endRow=this.endRow;em("🏁",W-16,L.y+(endRow+.5)*cell,34);
  if(this.winT>0){const p=1-this.winT/1.7;const tx=20+p*(W-40);
-  const rr2=this.pathRows[clamp(Math.floor(p*this.cols),0,this.cols-1)];
+  const rr2=Math.round(this.startRow+(this.endRow-this.startRow)*p);
   em("🚆",tx,L.y+(rr2+.5)*cell-8,52);if(Math.random()<.4)burst(tx-24,L.y+(rr2+.5)*cell-24,"#fff",2,50);}
  bar(16,L.y+cell*this.rows+18,W-32,16,this.time/84,this.time>18?"#f4a261":"#ef476f","⏱️ "+Math.ceil(Math.max(0,this.time))+"s • Level "+this.level);}};
 
