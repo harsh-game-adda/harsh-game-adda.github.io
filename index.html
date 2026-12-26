@@ -1,256 +1,65 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HARSH GAME ADDA — Play Without Limits | Free Games, Bina Download</title>
-<meta name="description" content="HARSH GAME ADDA — roz naye free online games, bina download, seedha phone browser mein. Action, racing, puzzle, sports aur bhi. PLAY WITHOUT LIMITS.">
-<meta name="theme-color" content="#000000">
-<link rel="canonical" href="https://harsh-game-adda.netlify.app/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="HARSH GAME ADDA — Play Without Limits">
-<meta property="og:description" content="Roz naye game, bilkul free, bina download. Phone par seedha khelo!">
-<meta property="og:url" content="https://harsh-game-adda.netlify.app/">
-<meta property="og:image" content="https://harsh-game-adda.netlify.app/harsh.jpg">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='black'/%3E%3Ctext x='50' y='72' font-size='64' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harsh Game Adda — Free Online Games | Roz Naye Game, Bina Download</title>
+<meta name="description" content="Harsh Game Adda — roz naye free online games, bina download, seedha phone browser mein khelo.">
+<meta property="og:title" content="Harsh Game Adda — Roz Naye Game"><meta property="og:description" content="Bilkul free, bina download khelo!"><meta property="og:image" content="harsh.jpg">
+<link rel="icon" href="harsh.jpg">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--bg:#050505;--panel:#101010;--panel2:#171717;--ink:#f5f5f5;--mut:#9a9a9a;--dim:#5c5c5c;--line:#2a2a2a;--white:#fff}
-html{scroll-behavior:smooth;background:#000}
-body{font-family:"Helvetica Neue",Arial,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;line-height:1.45}
-::selection{background:#fff;color:#000}
-a{color:inherit}
-img{max-width:100%}
-#loader{position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s,visibility .5s}
-#loader.done{opacity:0;visibility:hidden}
-#loader .lg{font-weight:900;letter-spacing:.35em;font-size:13px}
-#loader .bar{width:160px;height:2px;background:#222;overflow:hidden}
-#loader .bar i{display:block;height:100%;width:40%;background:#fff;animation:load 1s infinite alternate ease-in-out}
-@keyframes load{from{transform:translateX(-60%)}to{transform:translateX(220%)}}
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,44px);background:linear-gradient(180deg,rgba(0,0,0,.88),rgba(0,0,0,0));backdrop-filter:blur(2px)}
-.logo{font-weight:900;letter-spacing:.18em;font-size:14px;text-decoration:none;white-space:nowrap}
-.logo span{color:var(--mut)}
-.navlinks{display:flex;gap:clamp(12px,3vw,34px);font-size:11px;letter-spacing:.22em;font-weight:700}
-.navlinks a{text-decoration:none;color:#d8d8d8;padding:6px 2px;border-bottom:2px solid transparent}
-.navlinks a:hover{border-color:#fff;color:#fff}
-@media(max-width:640px){.navlinks a:nth-child(3),.navlinks a:nth-child(5){display:none}.navlinks{font-size:10px;gap:14px}}
-.hero{min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:center;padding:110px clamp(16px,5vw,64px) 70px;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 70% 20%,#262626 0%,#0a0a0a 55%,#000 100%)}
-.hero .kicker{font-size:11px;letter-spacing:.4em;color:var(--mut);font-weight:700;margin-bottom:10px}
-.hero h1{font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.02em}
-.hero h1 .l1{display:block;font-size:clamp(58px,15vw,190px);color:#3d3d3d}
-.hero h1 .l2{display:block;font-size:clamp(58px,15vw,190px);color:#fff;position:relative;z-index:3;text-shadow:0 10px 50px rgba(0,0,0,.8)}
-.hero h1 .l3{display:block;font-size:clamp(58px,15vw,190px);color:transparent;-webkit-text-stroke:2px #8a8a8a;position:relative;z-index:1}
-.hero-art{position:absolute;right:clamp(-40px,4vw,70px);top:50%;transform:translateY(-52%) rotate(4deg);width:min(46vw,520px);z-index:2;filter:grayscale(1) contrast(1.15);box-shadow:0 40px 90px rgba(0,0,0,.85);border:1px solid #333}
-.hero-art img{display:block;width:100%}
-.hero-sub{position:relative;z-index:4;margin-top:34px;max-width:520px;color:#cfcfcf;font-size:clamp(15px,2vw,18px)}
-.hero-sub b{color:#fff}
-.cta{display:inline-flex;align-items:center;gap:12px;margin-top:26px;background:#fff;color:#000;font-weight:900;letter-spacing:.18em;font-size:13px;padding:18px 30px;text-decoration:none;position:relative;z-index:4;transition:transform .25s,background .25s}
-.cta:hover{background:#d9d9d9}
-.hero-meta{position:absolute;left:clamp(16px,5vw,64px);bottom:26px;z-index:4;font-size:11px;letter-spacing:.25em;color:var(--mut);font-weight:700}
-.scrollhint{position:absolute;right:clamp(16px,5vw,64px);bottom:22px;z-index:4;font-size:11px;letter-spacing:.3em;color:var(--mut);animation:bob 1.8s infinite ease-in-out}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-@media(max-width:760px){.hero-art{width:62vw;opacity:.55;right:-70px}.hero-sub{max-width:88%}}
-.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:14px 0;background:#000}
-.marquee div{display:inline-block;font-weight:900;letter-spacing:.25em;font-size:14px;text-transform:uppercase;animation:mq 26s linear infinite}
-.marquee span{color:var(--dim);margin:0 18px}
-@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-section{padding:clamp(70px,11vw,140px) clamp(16px,5vw,64px)}
-.sec-kicker{font-size:11px;letter-spacing:.4em;color:var(--mut);font-weight:700;margin-bottom:14px;text-transform:uppercase}
-.featured{position:relative;text-align:center;overflow:hidden;background:linear-gradient(180deg,#000,#111 60%,#000)}
-.featured h2{font-size:clamp(44px,10.5vw,150px);font-weight:900;line-height:.9;text-transform:uppercase;position:relative;z-index:1}
-.featured h2 .ghost{color:#2e2e2e;display:block}
-.featured .feat-art{position:relative;z-index:2;width:min(680px,92vw);margin:clamp(-30px,-3vw,-8px) auto 0;transform:rotate(-2deg);filter:grayscale(1) contrast(1.12);border:1px solid #333;box-shadow:0 50px 110px rgba(0,0,0,.9)}
-.featured .feat-art img{display:block;width:100%}
-.featured p{max-width:560px;margin:34px auto 0;color:#c9c9c9}
-.btn{display:inline-block;margin-top:26px;background:#fff;color:#000;font-weight:900;letter-spacing:.18em;font-size:13px;padding:17px 34px;text-decoration:none;border:2px solid #fff;cursor:pointer;font-family:inherit;transition:.25s}
-.btn:hover{background:#000;color:#fff}
-.btn.ghostb{background:transparent;color:#fff}
-.btn.ghostb:hover{background:#fff;color:#000}
-.collection{background:#070707}
-.collection h2,.discover h2{font-size:clamp(40px,8.5vw,110px);font-weight:900;line-height:.92;text-transform:uppercase}
-.collection h2 .ghost,.discover h2 .ghost{color:#2e2e2e}
-.tools{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);padding:0 16px}
-.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;padding:16px 0;font-family:inherit}
-.search input::placeholder{color:var(--dim);letter-spacing:.08em}
-.tool-btn{background:var(--panel);border:1px solid var(--line);color:#fff;font-weight:800;letter-spacing:.14em;font-size:12px;padding:16px 20px;cursor:pointer;font-family:inherit;text-transform:uppercase;transition:.2s}
-.tool-btn:hover{border-color:#fff}
-.cats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.cat{background:transparent;border:1px solid var(--line);color:#bbb;font-weight:800;letter-spacing:.14em;font-size:11px;padding:11px 18px;cursor:pointer;font-family:inherit;text-transform:uppercase;transition:.2s}
-.cat:hover{border-color:#888;color:#fff}
-.cat.on{background:#fff;color:#000;border-color:#fff}
-.strip{margin-top:46px}
-.strip h3{font-size:13px;letter-spacing:.35em;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
-.strip-row{display:flex;gap:16px;overflow-x:auto;padding:8px 2px 18px;scrollbar-width:thin}
-.mini{flex:0 0 190px;background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:.25s}
-.mini:hover{border-color:#fff;transform:translateY(-4px)}
-.mini img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:grayscale(1) contrast(1.1)}
-.mini div{padding:12px 14px;font-weight:800;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px;margin-top:48px}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:16px}}
-.card{background:var(--panel);border:1px solid var(--line);position:relative;transition:transform .35s,border-color .35s;content-visibility:auto;contain-intrinsic-size:340px}
-.card:nth-child(4n+2){transform:rotate(-1.1deg) translateY(10px)}
-.card:nth-child(4n+4){transform:rotate(1.1deg) translateY(6px)}
-.card:hover{transform:rotate(0) translateY(-6px) scale(1.015);border-color:#fff;z-index:2}
-.card .thumb{display:block;overflow:hidden;position:relative;aspect-ratio:4/3;background:#1a1a1a}
-.card .thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.12);transition:transform .6s,filter .6s}
-.card:hover .thumb img{transform:scale(1.09);filter:grayscale(.15) contrast(1.05)}
-.card .emo{position:absolute;left:12px;bottom:10px;font-size:30px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.8))}
-.badge{position:absolute;top:12px;left:12px;background:#fff;color:#000;font-size:10px;font-weight:900;letter-spacing:.2em;padding:6px 10px;z-index:2}
-.fav{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid #444;background:rgba(0,0,0,.65);color:#888;font-size:18px;cursor:pointer;line-height:1}
-.fav.on{color:#fff;border-color:#fff}
-.card .body{padding:18px}
-.card .catline{font-size:10px;letter-spacing:.3em;color:var(--mut);font-weight:800;text-transform:uppercase}
-.card h4{font-size:19px;font-weight:900;text-transform:uppercase;line-height:1.15;margin:8px 0}
-.card p{color:#a8a8a8;font-size:13.5px;min-height:40px}
-.play{display:flex;justify-content:space-between;align-items:center;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;text-decoration:none;font-weight:900;letter-spacing:.2em;font-size:12px}
-.play span:last-child{font-size:17px;transition:transform .25s}
-.play:hover span:last-child{transform:translateX(6px)}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 10px;font-size:16px}
-.loadwrap{text-align:center;margin-top:54px}
-.discover{position:relative;overflow:hidden;text-align:left;background:linear-gradient(180deg,#070707,#000)}
-.discover p{max-width:640px;color:#c9c9c9;margin-top:30px;font-size:clamp(16px,2.2vw,20px)}
-.discover p b{color:#fff}
-.float-thumb{position:absolute;width:150px;border:1px solid #333;filter:grayscale(1) contrast(1.1);opacity:.85;box-shadow:0 30px 60px rgba(0,0,0,.8)}
-.ft1{right:6%;top:12%;transform:rotate(5deg)}
-.ft2{right:16%;bottom:8%;transform:rotate(-6deg);width:120px}
-@media(max-width:820px){.float-thumb{display:none}}
-footer{border-top:1px solid var(--line);padding:70px clamp(16px,5vw,64px) 34px;background:#000}
-footer .big{font-size:clamp(38px,8vw,100px);font-weight:900;text-transform:uppercase;line-height:.92}
-footer .big .ghost{color:#2e2e2e}
-.foot-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-end;margin-top:44px;color:var(--mut);font-size:13px}
-.foot-links{display:flex;gap:22px;font-size:11px;letter-spacing:.22em;font-weight:700}
-.foot-links a{text-decoration:none;color:#ccc}
-.foot-links a:hover{color:#fff}
-#visitBadge{font-size:12px;letter-spacing:.12em;color:var(--mut)}
-.list-corner{text-align:right;font-size:11px;opacity:.5;margin-top:22px}
-.list-corner a{text-decoration:none}
-.list-corner a:hover{opacity:1;text-decoration:underline}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:#fff;color:#000;font-weight:800;padding:14px 24px;z-index:150;transition:transform .35s;font-size:14px;max-width:90vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-
-/* ===== 3D ROTATING GAME RING ===== */
-.ring-sec{background:radial-gradient(ellipse 80% 55% at 50% 42%,#2b2b2b 0%,#0a0a0a 55%,#000 100%);text-align:center;overflow:hidden;position:relative}
-.ring-sec h2{font-size:clamp(42px,9vw,120px);font-weight:900;line-height:.9;text-transform:uppercase}
-.ring-sec h2 .ghost{color:#2e2e2e}
-.ring-hint{margin-top:16px;color:var(--mut);font-size:12px;letter-spacing:.28em;font-weight:700;text-transform:uppercase}
-.ring-stage{position:relative;height:min(600px,78svh);min-height:440px;margin-top:10px;perspective:1500px;perspective-origin:50% 42%;touch-action:pan-y;cursor:grab;outline:none;-webkit-user-select:none;user-select:none}
-.ring-stage:active{cursor:grabbing}
-.ring-stage:focus-visible{box-shadow:inset 0 0 0 2px #fff}
-.ring{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-.ring-card{position:absolute;left:0;top:0;width:196px;height:272px;margin:-136px 0 0 -98px;background:#111;border:1px solid #4a4a4a;overflow:hidden;backface-visibility:hidden;will-change:transform,opacity;box-shadow:0 30px 70px rgba(0,0,0,.85)}
-.ring-card img{width:100%;height:62%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.15);pointer-events:none}
-.ring-card .rc-emo{position:absolute;left:12px;top:calc(62% - 34px);font-size:30px;filter:drop-shadow(0 4px 10px #000)}
-.ring-card .rc-body{padding:14px 16px;text-align:left}
-.ring-card .rc-cat{font-size:9px;letter-spacing:.3em;color:var(--mut);font-weight:800;text-transform:uppercase}
-.ring-card .rc-name{font-size:17px;font-weight:900;text-transform:uppercase;line-height:1.12;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ring-card.front{border-color:#fff;box-shadow:0 0 0 1px #fff,0 0 55px rgba(255,255,255,.35),0 45px 90px rgba(0,0,0,.9)}
-.ring-card.front img{filter:grayscale(.1) contrast(1.05)}
-.ring-floor{position:absolute;left:50%;bottom:6%;width:min(760px,92vw);height:90px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,255,255,.22),rgba(255,255,255,0) 65%);border-radius:50%;pointer-events:none}
-.ring-info{position:relative;z-index:5;max-width:640px;margin:-6px auto 0;padding:0 8px}
-.ring-info .ri-cat{font-size:11px;letter-spacing:.38em;color:var(--mut);font-weight:800;text-transform:uppercase}
-.ring-info h3{font-size:clamp(30px,6vw,58px);font-weight:900;text-transform:uppercase;line-height:.98;margin:10px 0}
-.ring-info p{color:#c9c9c9;min-height:44px}
-.ring-controls{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:24px;flex-wrap:wrap}
-.ring-arrow{width:58px;height:58px;border-radius:50%;border:1px solid #555;background:rgba(0,0,0,.6);color:#fff;font-size:24px;cursor:pointer;transition:.2s;font-family:inherit}
-.ring-arrow:hover{border-color:#fff;background:#fff;color:#000}
-.ring-search{margin:22px auto 0;max-width:420px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(10,10,10,.8);padding:0 16px}
-.ring-search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;padding:14px 0;font-family:inherit;min-width:0}
-.ring-search input::placeholder{color:var(--dim);letter-spacing:.08em}
-@media(max-width:640px){.ring-card{width:158px;height:224px;margin:-112px 0 0 -79px}.ring-card .rc-name{font-size:14px}.ring-stage{height:500px;min-height:420px;perspective:1100px}}
-</style>
-</head>
-<body>
-<div id="loader" aria-hidden="true"><div class="lg">HARSH GAME ADDA</div><div class="bar"><i></i></div></div>
-<nav>
-  <a class="logo" href="#top">HARSH <span>GAME ADDA</span></a>
-  <div class="navlinks">
-    <a href="#top">HOME</a><a href="#games">EXPLORE GAMES</a><a href="#games">CATEGORIES</a><a href="#featured">NEW RELEASES</a><a href="#about">ABOUT</a>
-  </div>
-</nav>
-
-<header class="hero" id="top">
-  <div class="hero-art" id="heroArt"><img src="thumbs/shakti-yodha-premium-3d.svg" alt="Shakti Yodha Premium 3D artwork" width="520" height="390"></div>
-  <div class="kicker">ROZ NAYE GAME · BILKUL FREE · BINA DOWNLOAD</div>
-  <h1><span class="l1">Harsh</span><span class="l2">Game</span><span class="l3">Adda</span></h1>
-  <p class="hero-sub">Ek <b>premium gaming universe</b> — action, racing, puzzle, sports aur dher saari duniya, seedha tumhare phone mein. <b>Download kuch nahi, bas khelo.</b></p>
-  <div><a class="cta magnetic" href="#games">EXPLORE THE GAMES <span>→</span></a></div>
-  <div class="hero-meta">PLAY WITHOUT LIMITS</div>
-  <div class="scrollhint">SCROLL ↓</div>
-</header>
-
-<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
-
-
-<section class="ring-sec" id="ring">
-  <div class="sec-kicker reveal">The Game Ring · 3D</div>
-  <h2 class="reveal">Spin<br><span class="ghost">The Ring.</span></h2>
-  <div class="ring-hint">👆 Pakdo · Ghumao · Chhodo — game khud rukega</div>
-  <div class="ring-stage" id="ringStage" tabindex="0" role="listbox" aria-label="3D game ring — drag ya arrow keys se game chuno">
-    <div class="ring-floor"></div>
-    <div class="ring" id="ringEl"></div>
-  </div>
-  <div class="ring-info" aria-live="polite">
-    <div class="ri-cat" id="riCat"></div>
-    <h3 id="riName"></h3>
-    <p id="riDesc"></p>
-    <div class="ring-controls">
-      <button class="ring-arrow" id="ringPrev" type="button" aria-label="Pichhla game">←</button>
-      <a class="btn magnetic" id="riPlay" href="#" data-play="">▶ PLAY NOW</a>
-      <button class="ring-arrow" id="ringNext" type="button" aria-label="Agla game">→</button>
-    </div>
-    <label class="ring-search">🎡<input id="ringQ" type="search" placeholder="RING MEIN GAME DHOONDHO…" aria-label="Ring mein game dhoondho" autocomplete="off"></label>
-  </div>
-</section>
-
-<section class="featured" id="featured">
-  <div class="sec-kicker reveal">★ Featured · Naya Dhamaka</div>
-  <h2 class="reveal"><span class="ghost">Enter</span>Another<br>World.</h2>
-  <div class="feat-art reveal"><img src="thumbs/shakti-yodha-premium-3d.svg" alt="Shakti Yodha Premium 3D" loading="lazy" width="680" height="510"></div>
-  <p class="reveal"><b style="color:#fff">⚔️ Shakti Yodha Premium 3D</b> — asli animated yodha, skeleton waves, har teesre level par BOSS, tod-phod physics aur sikkon ki baarish. Hamari sabse premium ladai.</p>
-  <a class="btn magnetic reveal" href="games/shakti-yodha-premium-3d.html" data-play="shakti-yodha-premium-3d">▶ PLAY NOW</a>
-</section>
-
-<section class="collection" id="games">
-  <div class="sec-kicker reveal">The Collection</div>
-  <h2 class="reveal">Choose<br><span class="ghost">Your World.</span></h2>
-  <div class="tools">
-    <label class="search">🔍<input id="q" type="search" placeholder="GAME DHOONDHO…" aria-label="Game search karo" autocomplete="off"></label>
-    <button class="tool-btn" id="randomBtn" type="button">🎲 Random Game</button>
-    <button class="tool-btn" id="shareBtn" type="button">↗ Share</button>
-  </div>
-  <div class="cats" id="cats" role="tablist" aria-label="Categories"></div>
-  <div class="strip" id="recentStrip" hidden><h3>🕘 Recently Played</h3><div class="strip-row" id="recentRow"></div></div>
-  <div class="grid" id="grid" aria-live="polite"></div>
-  <div class="loadwrap"><button class="btn ghostb" id="moreBtn" type="button">⬇ AUR GAMES DIKHAO</button></div>
-</section>
-
-<section class="discover" id="about">
-  <img class="float-thumb ft1" src="thumbs/loha-hero-3d.svg" alt="" loading="lazy" onerror="this.remove()">
-  <img class="float-thumb ft2" src="thumbs/talking-sheru-bhai.svg" alt="" loading="lazy" onerror="this.remove()">
-  <div class="sec-kicker reveal">About The Adda</div>
-  <h2 class="reveal">More Than<br>Games.<br><span class="ghost">Endless Worlds.</span></h2>
-  <p class="reveal">Harsh Game Adda sirf games ki list nahi hai — ye <b>har roz ek nayi duniya</b> hai. Kabhi qile ki ladai, kabhi gali cricket, kabhi chai ki tapri. <b>Harsh ne banaya, tum khelo.</b> Bina download, bina paisa — bas phone uthao aur shuru ho jao.</p>
-  <a class="btn magnetic reveal" href="#games">KHELNA SHURU KARO →</a>
-</section>
-
-<footer>
-  <div class="big">Harsh Game Adda<br><span class="ghost">Play Without Limits.</span></div>
-  <div class="foot-row">
-    <div>© 2026 Harsh Game Adda — Harsh ne banaya, tum khelo 💪<br><span id="visitBadge"></span></div>
-    <div class="foot-links">
-      <a href="#top">HOME</a><a href="#games">GAMES</a><a href="#featured">FEATURED</a>
-      <a href="https://www.instagram.com/onlinegameadda/" target="_blank" rel="noopener">INSTAGRAM</a>
-    </div>
-  </div>
-  <div class="list-corner"><a href="harsh-game-adda-saare-games-list.html">Games List</a> · <a href="harsh-game-adda-saare-games-list.pdf">PDF</a></div>
-</footer>
-<div class="toast" id="toast"></div>
-<noscript><p style="padding:20px;text-align:center">Games dekhne ke liye JavaScript on karo dost 🎮</p></noscript>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#1a0f0a;color:#fff3d6;overflow-x:hidden}
+.sun{position:fixed;inset:-40%;background:repeating-conic-gradient(from 0deg,#3a1c0d 0 8deg,#241207 8deg 16deg);opacity:.55;animation:spin 90s linear infinite;z-index:-2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vig{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,transparent 40%,rgba(0,0,0,.75));z-index:-1;pointer-events:none}
+header{text-align:center;padding:34px 16px 10px;position:relative}
+.badge{display:inline-block;border:2px solid #e8b34b;color:#e8b34b;padding:5px 16px;letter-spacing:3px;font-size:12px;border-radius:999px;background:rgba(0,0,0,.35)}
+h1{font-size:clamp(42px,11vw,96px);margin:12px 0 4px;line-height:.95;color:#ffd76a;text-shadow:0 0 24px rgba(255,150,0,.55),3px 3px 0 #7a2d00;letter-spacing:1px}
+.sub{font-style:italic;color:#ffe9b8;font-size:clamp(15px,4vw,20px)}
+.marquee{overflow:hidden;background:#7a1f1f;border-top:3px double #e8b34b;border-bottom:3px double #e8b34b;padding:9px 0;white-space:nowrap;font-weight:bold;letter-spacing:2px}
+.marquee div{display:inline-block;animation:mq 22s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.hero{max-width:760px;margin:22px auto;padding:22px;text-align:center;background:linear-gradient(160deg,rgba(90,45,15,.92),rgba(40,18,8,.95));border:3px double #e8b34b;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.hero .em{font-size:64px;animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+.btn{display:inline-block;background:linear-gradient(#ffd76a,#e8862b);color:#3a1500;font-weight:bold;padding:13px 28px;border-radius:999px;text-decoration:none;border:2px solid #fff0c0;box-shadow:0 6px 20px rgba(255,140,0,.45);cursor:pointer;font-family:inherit;font-size:16px}
+.tools{max-width:1100px;margin:18px auto;padding:0 14px;text-align:center}
+input{width:min(560px,92%);padding:14px 18px;border-radius:999px;border:2px solid #e8b34b;background:#fff8e6;color:#3a1500;font-size:16px;font-family:inherit}
+.chips{margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{padding:8px 15px;border-radius:999px;border:1.5px solid #e8b34b;background:rgba(0,0,0,.4);color:#ffe9b8;cursor:pointer;font-family:inherit}
+.chip.on{background:#e8b34b;color:#3a1500;font-weight:bold}
+.grid{max-width:1150px;margin:0 auto;padding:10px 14px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
+.card{background:linear-gradient(165deg,#fff3d6,#f3d9a4);color:#3a1c08;border-radius:14px;overflow:hidden;border:2px solid #c98a2d;box-shadow:0 10px 24px rgba(0,0,0,.5);position:relative;transition:transform .2s}
+.card:hover{transform:translateY(-5px) rotate(-.6deg)}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e8cf9f}
+.card .in{padding:11px}.card h3{margin:2px 0 5px;font-size:16px;line-height:1.2}.card p{margin:0;font-size:12.5px;color:#6b4423;line-height:1.35;min-height:34px}
+.cat{font-size:10px;letter-spacing:1.5px;color:#9a5a12;font-weight:bold;text-transform:uppercase}
+.play{display:block;text-align:center;margin-top:10px;background:#7a1f1f;color:#ffe9b8;padding:9px;border-radius:999px;text-decoration:none;font-weight:bold}
+.naya{position:absolute;top:8px;left:-4px;background:#d92323;color:#fff;padding:4px 10px;font-size:11px;font-weight:bold;transform:rotate(-6deg);border-radius:4px;animation:pulse 1.2s infinite;z-index:2}
+@keyframes pulse{50%{scale:1.12}}
+.fav{position:absolute;top:6px;right:6px;background:rgba(255,248,230,.92);border:none;border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer;z-index:2}
+h2{text-align:center;color:#ffd76a;letter-spacing:2px;margin:30px 10px 6px}
+footer{text-align:center;padding:34px 16px 44px;border-top:3px double #e8b34b;background:rgba(0,0,0,.45);position:relative}
+.corner{position:absolute;right:12px;bottom:10px;font-size:11px;opacity:.65}.corner a{color:#ffe9b8}
+.float{position:fixed;font-size:26px;opacity:.5;animation:bob 3s ease-in-out infinite;pointer-events:none;z-index:0}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:11px}}
+</style></head><body>
+<div class="sun"></div><div class="vig"></div>
+<span class="float" style="left:4%;top:18%">🕹️</span><span class="float" style="right:5%;top:26%;animation-delay:.7s">👾</span><span class="float" style="left:7%;top:62%;animation-delay:1.2s">🎲</span><span class="float" style="right:7%;top:70%;animation-delay:.4s">🏆</span>
+<header><span class="badge">★ EST. 2026 ★ RETRO ARCADE ★</span>
+<h1>HARSH<br>GAME ADDA</h1><div class="sub">Roz naye game, bilkul free, bina download 🎮</div></header>
+<div class="marquee"><div>★ NAYE DHAMAAKE AA GAYE ★ ROZ NAYE GAME ★ BILKUL FREE ★ BINA DOWNLOAD ★ NAYE DHAMAAKE AA GAYE ★ ROZ NAYE GAME ★ BILKUL FREE ★ BINA DOWNLOAD&nbsp;</div></div>
+<section class="hero"><div class="em">⚔️</div><h2 style="margin:4px">AAJ KA GAME</h2>
+<p><b>Shakti Yodha Premium 3D</b> — asli animated yodha, skeleton waves, BOSS ladai, tod-phod physics!</p>
+<a class="btn" href="games/shakti-yodha-premium-3d.html" onclick="markRecent('shakti-yodha-premium-3d')">▶️ ABHI KHELO</a></section>
+<div class="tools">
+<input id="q" type="search" placeholder="🔍 Game ka naam likho…" aria-label="Game search">
+<div class="chips" id="chips"></div>
+<button class="btn" onclick="randomGame()">🎲 Random Game</button>
+<button class="btn" onclick="shareSite()">📤 Dost ko bhejo</button>
+</div>
+<div id="recentWrap"></div>
+<h2>🎮 SAARE GAMES</h2>
+<main class="grid" id="grid"></main>
+<div style="text-align:center;padding-bottom:34px"><button class="btn" id="more" onclick="showMore()">⬇ Aur Games Dikhao</button></div>
+<footer><div style="font-size:26px;color:#ffd76a;font-weight:bold">HARSH GAME ADDA</div>
+<p>© 2026 — Harsh ne banaya, tum khelo 💪<br><span id="visitBadge"></span></p>
+<p><a href="https://www.instagram.com/onlinegameadda/" style="color:#ffd76a">📸 @onlinegameadda</a></p>
+<div class="corner"><a href="harsh-game-adda-saare-games-list.html">Games List</a> · <a href="harsh-game-adda-saare-games-list.pdf">PDF</a></div></footer>
 <script>
 var GAMES=[
  {slug:"shakti-yodha-premium-3d",emoji:"⚔️",name:"Shakti Yodha Premium 3D",cat:"Action",desc:"PREMIUM 3D! Asli animated yodha, skeleton waves, har 3rd level BOSS, tod-phod physics, sikke aur reward!",glow:"rgba(255,170,0,.65)",newGame:true},
@@ -481,218 +290,23 @@ var GAMES=[
  {slug:"hand-filter-lab",emoji:"✋",name:"Hand Filter Lab",cat:"Other",desc:"Haath ke ishare aur filter wala jaadu (camera lagega).",glow:"rgba(161,0,242,.38)"},
  {slug:"magneto-hand-particles",emoji:"🧲",name:"MAGNETIC Particles",cat:"Other",desc:"Haath ghumao, particles tumhare ishare par naachein (camera).",glow:"rgba(0,229,255,.38)"}
 ];
-var SITE="https://harsh-game-adda.netlify.app/";
-var $=function(id){return document.getElementById(id)};
-function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-var favs=store("hga_favs")||[],recent=store("hga_recent")||[];
-var activeCat="Sab",query="",PAGE=24,shown=24;
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
-function gameBy(slug){for(var i=0;i<GAMES.length;i++)if(GAMES[i].slug===slug)return GAMES[i];return null}
-function markRecent(slug){recent=[slug].concat(recent.filter(function(x){return x!==slug})).slice(0,12);store("hga_recent",recent);renderRecent()}
-function renderRecent(){
-  var row=$("recentRow"),items=recent.map(gameBy).filter(Boolean);
-  $("recentStrip").hidden=!items.length;
-  row.innerHTML=items.map(function(g){return '<a class="mini" href="games/'+g.slug+'.html" data-play="'+g.slug+'"><img src="thumbs/'+g.slug+'.svg" alt="" loading="lazy" width="190" height="143"><div>'+g.emoji+" "+esc(g.name)+"</div></a>"}).join("");
-}
-var cats=["Sab"];
-GAMES.forEach(function(g){if(cats.indexOf(g.cat)<0)cats.push(g.cat)});
-cats.push("❤️ Favourite");
-$("cats").innerHTML=cats.map(function(c){return '<button type="button" class="cat'+(c==="Sab"?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+"</button>"}).join("");
-$("cats").addEventListener("click",function(e){
-  var b=e.target.closest(".cat");if(!b)return;
-  activeCat=b.getAttribute("data-cat");shown=PAGE;
-  document.querySelectorAll(".cat").forEach(function(x){x.classList.toggle("on",x===b)});
-  render();
-});
-function filtered(){
-  return GAMES.filter(function(g){
-    if(activeCat==="❤️ Favourite"&&favs.indexOf(g.slug)<0)return false;
-    if(activeCat!=="Sab"&&activeCat!=="❤️ Favourite"&&g.cat!==activeCat)return false;
-    if(query&&(g.name+" "+g.cat+" "+g.desc).toLowerCase().indexOf(query)<0)return false;
-    return true;
-  });
-}
-function card(g){
-  var fav=favs.indexOf(g.slug)>=0;
-  return '<article class="card">'+(g.newGame?'<span class="badge">★ NAYA ★</span>':"")+
-  '<button type="button" class="fav'+(fav?" on":"")+'" data-fav="'+g.slug+'" aria-label="Favourite">'+(fav?"♥":"♡")+"</button>"+
-  '<a class="thumb" href="games/'+g.slug+'.html" data-play="'+g.slug+'"><img src="thumbs/'+g.slug+'.svg" alt="'+esc(g.name)+' artwork" loading="lazy" decoding="async" width="400" height="300"><span class="emo">'+g.emoji+"</span></a>"+
-  '<div class="body"><div class="catline">'+esc(g.cat)+'</div><h4>'+esc(g.name)+"</h4><p>"+esc(g.desc)+"</p>"+
-  '<a class="play" href="games/'+g.slug+'.html" data-play="'+g.slug+'"><span>▶ PLAY GAME</span><span>→</span></a></div></article>';
-}
-function render(){
-  var list=filtered(),slice=list.slice(0,shown);
-  $("grid").innerHTML=slice.length?slice.map(card).join(""):'<div class="empty">😅 Is naam ka game nahi mila dost — kuch aur dhoondho!</div>';
-  $("moreBtn").style.display=list.length>shown?"":"none";
-}
-$("moreBtn").addEventListener("click",function(){shown+=PAGE;render()});
-var qTimer;
-$("q").addEventListener("input",function(e){clearTimeout(qTimer);qTimer=setTimeout(function(){query=e.target.value.trim().toLowerCase();shown=PAGE;render()},180)});
-document.addEventListener("click",function(e){
-  var f=e.target.closest("[data-fav]");
-  if(f){var slug=f.getAttribute("data-fav"),i=favs.indexOf(slug);
-    if(i>=0){favs.splice(i,1);toast("Favourite se hataya")}else{favs.push(slug);toast("❤️ Favourite mein add ho gaya!")}
-    store("hga_favs",favs);render();return}
-  var p=e.target.closest("[data-play]");
-  if(p)markRecent(p.getAttribute("data-play"));
-});
-$("randomBtn").addEventListener("click",function(){
-  var g=GAMES[Math.floor(Math.random()*GAMES.length)];
-  toast("🎲 Kismat ne chuna: "+g.name);markRecent(g.slug);
-  setTimeout(function(){location.href="games/"+g.slug+".html"},650);
-});
-$("shareBtn").addEventListener("click",function(){
-  var data={title:"HARSH GAME ADDA",text:"🎮 Roz naye free games, bina download khelo!",url:SITE};
-  if(navigator.share)navigator.share(data).catch(function(){});
-  else if(navigator.clipboard)navigator.clipboard.writeText(SITE).then(function(){toast("🔗 Link copy ho gaya!")});
-});
-var mqText="PLAY WITHOUT LIMITS<span>✦</span>ROZ NAYE GAME<span>✦</span>BILKUL FREE<span>✦</span>BINA DOWNLOAD<span>✦</span>HARSH GAME ADDA<span>✦</span>";
-$("mq").innerHTML=mqText+mqText;
-var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12}):null;
-document.querySelectorAll(".reveal").forEach(function(el){if(io)io.observe(el);else el.classList.add("in")});
-var ticking=false;
-addEventListener("scroll",function(){
-  if(ticking)return;ticking=true;
-  requestAnimationFrame(function(){
-    var y=scrollY,art=$("heroArt");
-    if(art&&y<innerHeight)art.style.transform="translateY(calc(-52% + "+(y*.12)+"px)) rotate(4deg)";
-    var grid=$("grid");
-    if(grid&&$("moreBtn").style.display!=="none"&&grid.getBoundingClientRect().bottom<innerHeight+900){shown+=PAGE;render()}
-    ticking=false;
-  });
-},{passive:true});
-if(matchMedia("(pointer:fine)").matches){
-  document.querySelectorAll(".magnetic").forEach(function(el){
-    el.addEventListener("mousemove",function(e){var r=el.getBoundingClientRect();el.style.transform="translate("+((e.clientX-r.left-r.width/2)*.18)+"px,"+((e.clientY-r.top-r.height/2)*.28)+"px)"});
-    el.addEventListener("mouseleave",function(){el.style.transform=""});
-  });
-}
-
-/* ===== 3D ROTATING GAME RING (virtualized pool, saare games reachable) ===== */
-(function(){
-  var stage=$("ringStage"),ring=$("ringEl");if(!stage||!ring)return;
-  var N=GAMES.length,STEP=16,POOL=21,HALF=(POOL-1)/2;
-  var rot=0,vel=0,target=null,dragging=false,lastX=0,lastT=0,moved=0,downX=0,raf=null,visible=true,sel=-1;
-  var cards=[];
-  for(var i=0;i<POOL;i++){
-    var d=document.createElement("div");d.className="ring-card";d.setAttribute("role","option");
-    d.innerHTML='<img alt="" decoding="async" width="196" height="169"><span class="rc-emo"></span><div class="rc-body"><div class="rc-cat"></div><div class="rc-name"></div></div>';
-    ring.appendChild(d);cards.push({el:d,img:d.querySelector("img"),emo:d.querySelector(".rc-emo"),cat:d.querySelector(".rc-cat"),name:d.querySelector(".rc-name"),idx:-1});
-  }
-  function radius(){return Math.max(300,Math.min(640,innerWidth*0.66))}
-  function wrap(i){return ((i%N)+N)%N}
-  function setCard(c,idx){
-    if(c.idx===idx)return;c.idx=idx;var g=GAMES[idx];
-    c.img.src="thumbs/"+g.slug+".svg";c.emo.textContent=g.emoji;c.cat.textContent=g.cat;c.name.textContent=g.name;
-    c.el.setAttribute("aria-label",g.name);
-  }
-  function updateInfo(idx){
-    if(idx===sel)return;sel=idx;var g=GAMES[idx];
-    $("riCat").textContent=g.emoji+"  "+g.cat+(g.newGame?"  ·  ★ NAYA ★":"");
-    $("riName").textContent=g.name;$("riDesc").textContent=g.desc;
-    var play=$("riPlay");play.href="games/"+g.slug+".html";play.setAttribute("data-play",g.slug);
-  }
-  function draw(){
-    var R=radius(),base=Math.round(rot);
-    for(var k=0;k<POOL;k++){
-      var off=k-HALF,idx=wrap(base+off),c=cards[k];
-      setCard(c,idx);
-      var a=(off-(rot-base))*STEP,rad=a*Math.PI/180,cos=Math.cos(rad);
-      var scale=0.82+0.34*Math.max(0,cos);
-      c.el.style.transform="rotateY("+a+"deg) translateZ("+R+"px) scale("+scale+")";
-      c.el.style.opacity=cos<-0.55?"0":String(0.18+0.82*Math.max(0,(cos+0.55)/1.55));
-      c.el.style.zIndex=String(100+Math.round(cos*50));
-      c.el.classList.toggle("front",off===0&&Math.abs(rot-base)<0.5);
-      c.el.dataset.off=off;
-    }
-    updateInfo(wrap(base));
-  }
-  function loop(){
-    raf=null;
-    if(!dragging){
-      if(target!==null){
-        var diff=target-rot;rot+=diff*0.14;
-        if(Math.abs(diff)<0.002){rot=target;target=null}
-      }else if(Math.abs(vel)>0.0004){
-        rot+=vel;vel*=0.94;
-        if(Math.abs(vel)<=0.012){target=Math.round(rot);vel=0}
-      }else{
-        var snap=Math.round(rot);
-        if(Math.abs(rot-snap)>0.001)rot+=(snap-rot)*0.16;else rot=snap;
-      }
-    }
-    draw();
-    var moving=dragging||target!==null||Math.abs(vel)>0.0004||Math.abs(rot-Math.round(rot))>0.001;
-    if(moving&&visible&&!document.hidden)raf=requestAnimationFrame(loop);
-  }
-  function kick(){if(!raf&&visible)raf=requestAnimationFrame(loop)}
-  function spinTo(idx){
-    var cur=wrap(Math.round(rot)),diff=idx-cur;
-    if(diff>N/2)diff-=N;if(diff<-N/2)diff+=N;
-    target=Math.round(rot)+diff;vel=0;kick();
-  }
-  stage.addEventListener("pointerdown",function(e){
-    dragging=true;moved=0;downX=lastX=e.clientX;lastT=performance.now();vel=0;target=null;
-    stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);kick();
-  });
-  stage.addEventListener("pointermove",function(e){
-    if(!dragging)return;
-    var dx=e.clientX-lastX,now=performance.now(),dt=Math.max(1,now-lastT);
-    moved+=Math.abs(dx);rot-=dx/105;vel=-(dx/105)*(16.7/dt);lastX=e.clientX;lastT=now;
-  });
-  function endDrag(e){
-    if(!dragging)return;dragging=false;
-    if(moved<7){
-      var card=e.target.closest&&e.target.closest(".ring-card");
-      if(card){var off=+card.dataset.off||0;
-        if(off===0){location.href="games/"+GAMES[wrap(Math.round(rot))].slug+".html";return}
-        target=Math.round(rot)+off;vel=0;kick();return}
-    }
-    if(Math.abs(vel)<0.012)target=Math.round(rot);
-    kick();
-  }
-  stage.addEventListener("pointerup",endDrag);
-  stage.addEventListener("pointercancel",function(){dragging=false;target=Math.round(rot);kick()});
-  stage.addEventListener("wheel",function(e){
-    e.preventDefault();target=null;
-    vel+= (e.deltaY+e.deltaX)*0.00045;
-    vel=Math.max(-0.6,Math.min(0.6,vel));kick();
-  },{passive:false});
-  $("ringPrev").addEventListener("click",function(){target=Math.round(rot)-1;vel=0;kick()});
-  $("ringNext").addEventListener("click",function(){target=Math.round(rot)+1;vel=0;kick()});
-  stage.addEventListener("keydown",function(e){
-    if(e.key==="ArrowLeft"){e.preventDefault();target=Math.round(rot)-1;vel=0;kick()}
-    else if(e.key==="ArrowRight"){e.preventDefault();target=Math.round(rot)+1;vel=0;kick()}
-    else if(e.key==="Enter"){location.href="games/"+GAMES[wrap(Math.round(rot))].slug+".html"}
-  });
-  var rqTimer;
-  $("ringQ").addEventListener("input",function(e){
-    clearTimeout(rqTimer);
-    rqTimer=setTimeout(function(){
-      var q=e.target.value.trim().toLowerCase();if(q.length<2)return;
-      for(var i=0;i<N;i++){if(GAMES[i].name.toLowerCase().indexOf(q)>=0){spinTo(i);toast("🎡 Ring ghum raha hai: "+GAMES[i].name);return}}
-    },350);
-  });
-  if("IntersectionObserver" in window){
-    new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)kick()},{threshold:0.05}).observe(stage);
-  }
-  document.addEventListener("visibilitychange",kick);
-  addEventListener("resize",draw);
-  draw();kick();
-  window.__ring={spinTo:spinTo,get rot(){return rot},get sel(){return sel},pool:POOL};
-})();
-
-render();renderRecent();
-addEventListener("load",function(){setTimeout(function(){$("loader").classList.add("done")},250)});
-setTimeout(function(){$("loader").classList.add("done")},1800);
-setTimeout(function(){
-  fetch("https://abacus.jasoncameron.dev/hit/harsh-game-adda/visits",{cache:"no-store"})
-  .then(function(r){if(!r.ok)throw 0;return r.json()})
-  .then(function(d){if(d&&typeof d.value==="number")showVisits(d.value);else throw 0})
-  .catch(function(){var last=null;try{last=localStorage.getItem("hga_visits")}catch(e){}if(last)showVisits(last)});
-  function showVisits(n){$("visitBadge").textContent="👁️ Itni baar dekha gaya: "+Number(n).toLocaleString("en-IN");try{localStorage.setItem("hga_visits",String(n))}catch(e){}}
-},2500);
-</script>
-</body>
-</html>
+var shown=24,cat='All',query='';
+var favs=JSON.parse(localStorage.getItem('hga_favs')||'[]');
+var recent=JSON.parse(localStorage.getItem('hga_recent')||'[]');
+function cats(){var c=['All','❤️ Favourite'];GAMES.forEach(function(g){if(c.indexOf(g.cat)<0)c.push(g.cat)});return c}
+document.getElementById('chips').innerHTML=cats().map(function(c){return '<button class="chip'+(c==cat?' on':'')+'" onclick="setCat(this,\''+c+'\')">'+c+'</button>'}).join('');
+function setCat(el,c){cat=c;shown=24;document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});el.classList.add('on');render()}
+function filtered(){return GAMES.filter(function(g){var ok=(cat=='All'||g.cat==cat||(cat=='❤️ Favourite'&&favs.indexOf(g.slug)>=0));return ok&&(g.name+' '+g.cat+' '+g.desc).toLowerCase().indexOf(query)>=0})}
+function card(g){var f=favs.indexOf(g.slug)>=0;return '<article class="card">'+(g.newGame?'<span class="naya">★ NAYA ★</span>':'')+'<button class="fav" aria-label="Favourite" onclick="toggleFav(\''+g.slug+'\')">'+(f?'❤️':'🤍')+'</button><img loading="lazy" decoding="async" src="thumbs/'+g.slug+'.svg" alt="'+g.name+'"><div class="in"><div class="cat">'+g.emoji+' '+g.cat+'</div><h3>'+g.name+'</h3><p>'+g.desc+'</p><a class="play" href="games/'+g.slug+'.html" onclick="markRecent(\''+g.slug+'\')">▶ PLAY</a></div></article>'}
+function render(){var list=filtered();document.getElementById('grid').innerHTML=list.slice(0,shown).map(card).join('')||'<p style="grid-column:1/-1;text-align:center">Koi game nahi mila 😅 Naam badal ke dekho.</p>';document.getElementById('more').style.display=list.length>shown?'':'none';renderRecent()}
+function renderRecent(){var r=recent.map(function(s){return GAMES.find(function(g){return g.slug==s})}).filter(Boolean);document.getElementById('recentWrap').innerHTML=r.length?'<h2>🕐 HAAL HI MEIN KHELE</h2><div class="grid">'+r.slice(0,4).map(card).join('')+'</div>':''}
+function showMore(){shown+=24;render()}
+function toggleFav(s){var i=favs.indexOf(s);if(i>=0)favs.splice(i,1);else favs.push(s);localStorage.setItem('hga_favs',JSON.stringify(favs));render()}
+function markRecent(s){recent=[s].concat(recent.filter(function(x){return x!=s})).slice(0,8);localStorage.setItem('hga_recent',JSON.stringify(recent))}
+function randomGame(){var g=GAMES[Math.floor(Math.random()*GAMES.length)];markRecent(g.slug);location.href='games/'+g.slug+'.html'}
+function shareSite(){var d={title:'Harsh Game Adda',text:'Roz naye game, bilkul free, bina download khelo!',url:location.href};if(navigator.share)navigator.share(d);else{navigator.clipboard&&navigator.clipboard.writeText(location.href);alert('Link copy ho gaya! Dost ko bhej do 🎮')}}
+var t;document.getElementById('q').addEventListener('input',function(e){clearTimeout(t);t=setTimeout(function(){query=e.target.value.trim().toLowerCase();shown=24;render()},180)});
+addEventListener('scroll',function(){if(innerHeight+scrollY>document.body.scrollHeight-700&&filtered().length>shown){shown+=24;render()}},{passive:true});
+render();
+setTimeout(function(){fetch('https://abacus.jasoncameron.dev/hit/harsh-game-adda/visits').then(function(r){return r.json()}).then(function(d){if(d&&d.value){localStorage.setItem('hga_visits',d.value);document.getElementById('visitBadge').textContent='👁️ Itni baar dekha gaya: '+d.value}}).catch(function(){var v=localStorage.getItem('hga_visits');if(v)document.getElementById('visitBadge').textContent='👁️ Itni baar dekha gaya: '+v})},2500);
+</script></body></html>
