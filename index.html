@@ -132,6 +132,36 @@ footer .big .ghost{color:#2e2e2e}
 .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ===== 3D ROTATING GAME RING ===== */
+.ring-sec{background:radial-gradient(ellipse 80% 55% at 50% 42%,#2b2b2b 0%,#0a0a0a 55%,#000 100%);text-align:center;overflow:hidden;position:relative}
+.ring-sec h2{font-size:clamp(42px,9vw,120px);font-weight:900;line-height:.9;text-transform:uppercase}
+.ring-sec h2 .ghost{color:#2e2e2e}
+.ring-hint{margin-top:16px;color:var(--mut);font-size:12px;letter-spacing:.28em;font-weight:700;text-transform:uppercase}
+.ring-stage{position:relative;height:min(600px,78svh);min-height:440px;margin-top:10px;perspective:1500px;perspective-origin:50% 42%;touch-action:pan-y;cursor:grab;outline:none;-webkit-user-select:none;user-select:none}
+.ring-stage:active{cursor:grabbing}
+.ring-stage:focus-visible{box-shadow:inset 0 0 0 2px #fff}
+.ring{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.ring-card{position:absolute;left:0;top:0;width:196px;height:272px;margin:-136px 0 0 -98px;background:#111;border:1px solid #4a4a4a;overflow:hidden;backface-visibility:hidden;will-change:transform,opacity;box-shadow:0 30px 70px rgba(0,0,0,.85)}
+.ring-card img{width:100%;height:62%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.15);pointer-events:none}
+.ring-card .rc-emo{position:absolute;left:12px;top:calc(62% - 34px);font-size:30px;filter:drop-shadow(0 4px 10px #000)}
+.ring-card .rc-body{padding:14px 16px;text-align:left}
+.ring-card .rc-cat{font-size:9px;letter-spacing:.3em;color:var(--mut);font-weight:800;text-transform:uppercase}
+.ring-card .rc-name{font-size:17px;font-weight:900;text-transform:uppercase;line-height:1.12;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ring-card.front{border-color:#fff;box-shadow:0 0 0 1px #fff,0 0 55px rgba(255,255,255,.35),0 45px 90px rgba(0,0,0,.9)}
+.ring-card.front img{filter:grayscale(.1) contrast(1.05)}
+.ring-floor{position:absolute;left:50%;bottom:6%;width:min(760px,92vw);height:90px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,255,255,.22),rgba(255,255,255,0) 65%);border-radius:50%;pointer-events:none}
+.ring-info{position:relative;z-index:5;max-width:640px;margin:-6px auto 0;padding:0 8px}
+.ring-info .ri-cat{font-size:11px;letter-spacing:.38em;color:var(--mut);font-weight:800;text-transform:uppercase}
+.ring-info h3{font-size:clamp(30px,6vw,58px);font-weight:900;text-transform:uppercase;line-height:.98;margin:10px 0}
+.ring-info p{color:#c9c9c9;min-height:44px}
+.ring-controls{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:24px;flex-wrap:wrap}
+.ring-arrow{width:58px;height:58px;border-radius:50%;border:1px solid #555;background:rgba(0,0,0,.6);color:#fff;font-size:24px;cursor:pointer;transition:.2s;font-family:inherit}
+.ring-arrow:hover{border-color:#fff;background:#fff;color:#000}
+.ring-search{margin:22px auto 0;max-width:420px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(10,10,10,.8);padding:0 16px}
+.ring-search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;padding:14px 0;font-family:inherit;min-width:0}
+.ring-search input::placeholder{color:var(--dim);letter-spacing:.08em}
+@media(max-width:640px){.ring-card{width:158px;height:224px;margin:-112px 0 0 -79px}.ring-card .rc-name{font-size:14px}.ring-stage{height:500px;min-height:420px;perspective:1100px}}
 </style>
 </head>
 <body>
@@ -154,6 +184,28 @@ footer .big .ghost{color:#2e2e2e}
 </header>
 
 <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+
+<section class="ring-sec" id="ring">
+  <div class="sec-kicker reveal">The Game Ring · 3D</div>
+  <h2 class="reveal">Spin<br><span class="ghost">The Ring.</span></h2>
+  <div class="ring-hint">👆 Pakdo · Ghumao · Chhodo — game khud rukega</div>
+  <div class="ring-stage" id="ringStage" tabindex="0" role="listbox" aria-label="3D game ring — drag ya arrow keys se game chuno">
+    <div class="ring-floor"></div>
+    <div class="ring" id="ringEl"></div>
+  </div>
+  <div class="ring-info" aria-live="polite">
+    <div class="ri-cat" id="riCat"></div>
+    <h3 id="riName"></h3>
+    <p id="riDesc"></p>
+    <div class="ring-controls">
+      <button class="ring-arrow" id="ringPrev" type="button" aria-label="Pichhla game">←</button>
+      <a class="btn magnetic" id="riPlay" href="#" data-play="">▶ PLAY NOW</a>
+      <button class="ring-arrow" id="ringNext" type="button" aria-label="Agla game">→</button>
+    </div>
+    <label class="ring-search">🎡<input id="ringQ" type="search" placeholder="RING MEIN GAME DHOONDHO…" aria-label="Ring mein game dhoondho" autocomplete="off"></label>
+  </div>
+</section>
 
 <section class="featured" id="featured">
   <div class="sec-kicker reveal">★ Featured · Naya Dhamaka</div>
@@ -516,6 +568,121 @@ if(matchMedia("(pointer:fine)").matches){
     el.addEventListener("mouseleave",function(){el.style.transform=""});
   });
 }
+
+/* ===== 3D ROTATING GAME RING (virtualized pool, saare games reachable) ===== */
+(function(){
+  var stage=$("ringStage"),ring=$("ringEl");if(!stage||!ring)return;
+  var N=GAMES.length,STEP=16,POOL=21,HALF=(POOL-1)/2;
+  var rot=0,vel=0,target=null,dragging=false,lastX=0,lastT=0,moved=0,downX=0,raf=null,visible=true,sel=-1;
+  var cards=[];
+  for(var i=0;i<POOL;i++){
+    var d=document.createElement("div");d.className="ring-card";d.setAttribute("role","option");
+    d.innerHTML='<img alt="" decoding="async" width="196" height="169"><span class="rc-emo"></span><div class="rc-body"><div class="rc-cat"></div><div class="rc-name"></div></div>';
+    ring.appendChild(d);cards.push({el:d,img:d.querySelector("img"),emo:d.querySelector(".rc-emo"),cat:d.querySelector(".rc-cat"),name:d.querySelector(".rc-name"),idx:-1});
+  }
+  function radius(){return Math.max(300,Math.min(640,innerWidth*0.66))}
+  function wrap(i){return ((i%N)+N)%N}
+  function setCard(c,idx){
+    if(c.idx===idx)return;c.idx=idx;var g=GAMES[idx];
+    c.img.src="thumbs/"+g.slug+".svg";c.emo.textContent=g.emoji;c.cat.textContent=g.cat;c.name.textContent=g.name;
+    c.el.setAttribute("aria-label",g.name);
+  }
+  function updateInfo(idx){
+    if(idx===sel)return;sel=idx;var g=GAMES[idx];
+    $("riCat").textContent=g.emoji+"  "+g.cat+(g.newGame?"  ·  ★ NAYA ★":"");
+    $("riName").textContent=g.name;$("riDesc").textContent=g.desc;
+    var play=$("riPlay");play.href="games/"+g.slug+".html";play.setAttribute("data-play",g.slug);
+  }
+  function draw(){
+    var R=radius(),base=Math.round(rot);
+    for(var k=0;k<POOL;k++){
+      var off=k-HALF,idx=wrap(base+off),c=cards[k];
+      setCard(c,idx);
+      var a=(off-(rot-base))*STEP,rad=a*Math.PI/180,cos=Math.cos(rad);
+      var scale=0.82+0.34*Math.max(0,cos);
+      c.el.style.transform="rotateY("+a+"deg) translateZ("+R+"px) scale("+scale+")";
+      c.el.style.opacity=cos<-0.55?"0":String(0.18+0.82*Math.max(0,(cos+0.55)/1.55));
+      c.el.style.zIndex=String(100+Math.round(cos*50));
+      c.el.classList.toggle("front",off===0&&Math.abs(rot-base)<0.5);
+      c.el.dataset.off=off;
+    }
+    updateInfo(wrap(base));
+  }
+  function loop(){
+    raf=null;
+    if(!dragging){
+      if(target!==null){
+        var diff=target-rot;rot+=diff*0.14;
+        if(Math.abs(diff)<0.002){rot=target;target=null}
+      }else if(Math.abs(vel)>0.0004){
+        rot+=vel;vel*=0.94;
+        if(Math.abs(vel)<=0.012){target=Math.round(rot);vel=0}
+      }else{
+        var snap=Math.round(rot);
+        if(Math.abs(rot-snap)>0.001)rot+=(snap-rot)*0.16;else rot=snap;
+      }
+    }
+    draw();
+    var moving=dragging||target!==null||Math.abs(vel)>0.0004||Math.abs(rot-Math.round(rot))>0.001;
+    if(moving&&visible&&!document.hidden)raf=requestAnimationFrame(loop);
+  }
+  function kick(){if(!raf&&visible)raf=requestAnimationFrame(loop)}
+  function spinTo(idx){
+    var cur=wrap(Math.round(rot)),diff=idx-cur;
+    if(diff>N/2)diff-=N;if(diff<-N/2)diff+=N;
+    target=Math.round(rot)+diff;vel=0;kick();
+  }
+  stage.addEventListener("pointerdown",function(e){
+    dragging=true;moved=0;downX=lastX=e.clientX;lastT=performance.now();vel=0;target=null;
+    stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);kick();
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    var dx=e.clientX-lastX,now=performance.now(),dt=Math.max(1,now-lastT);
+    moved+=Math.abs(dx);rot-=dx/105;vel=-(dx/105)*(16.7/dt);lastX=e.clientX;lastT=now;
+  });
+  function endDrag(e){
+    if(!dragging)return;dragging=false;
+    if(moved<7){
+      var card=e.target.closest&&e.target.closest(".ring-card");
+      if(card){var off=+card.dataset.off||0;
+        if(off===0){location.href="games/"+GAMES[wrap(Math.round(rot))].slug+".html";return}
+        target=Math.round(rot)+off;vel=0;kick();return}
+    }
+    if(Math.abs(vel)<0.012)target=Math.round(rot);
+    kick();
+  }
+  stage.addEventListener("pointerup",endDrag);
+  stage.addEventListener("pointercancel",function(){dragging=false;target=Math.round(rot);kick()});
+  stage.addEventListener("wheel",function(e){
+    e.preventDefault();target=null;
+    vel+= (e.deltaY+e.deltaX)*0.00045;
+    vel=Math.max(-0.6,Math.min(0.6,vel));kick();
+  },{passive:false});
+  $("ringPrev").addEventListener("click",function(){target=Math.round(rot)-1;vel=0;kick()});
+  $("ringNext").addEventListener("click",function(){target=Math.round(rot)+1;vel=0;kick()});
+  stage.addEventListener("keydown",function(e){
+    if(e.key==="ArrowLeft"){e.preventDefault();target=Math.round(rot)-1;vel=0;kick()}
+    else if(e.key==="ArrowRight"){e.preventDefault();target=Math.round(rot)+1;vel=0;kick()}
+    else if(e.key==="Enter"){location.href="games/"+GAMES[wrap(Math.round(rot))].slug+".html"}
+  });
+  var rqTimer;
+  $("ringQ").addEventListener("input",function(e){
+    clearTimeout(rqTimer);
+    rqTimer=setTimeout(function(){
+      var q=e.target.value.trim().toLowerCase();if(q.length<2)return;
+      for(var i=0;i<N;i++){if(GAMES[i].name.toLowerCase().indexOf(q)>=0){spinTo(i);toast("🎡 Ring ghum raha hai: "+GAMES[i].name);return}}
+    },350);
+  });
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)kick()},{threshold:0.05}).observe(stage);
+  }
+  document.addEventListener("visibilitychange",kick);
+  addEventListener("resize",draw);
+  draw();kick();
+  window.__ring={spinTo:spinTo,get rot(){return rot},get sel(){return sel},pool:POOL};
+})();
+
 render();renderRecent();
 addEventListener("load",function(){setTimeout(function(){$("loader").classList.add("done")},250)});
 setTimeout(function(){$("loader").classList.add("done")},1800);
