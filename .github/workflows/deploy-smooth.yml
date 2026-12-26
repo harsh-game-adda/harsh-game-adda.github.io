@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - harsh-game-website-smooth.zip
+      - harsh-game-website-github.zip
 permissions:
   contents: write
 jobs:
@@ -14,10 +15,15 @@ jobs:
       - name: Extract zip to site root
         run: |
           set -e
-          test -f harsh-game-website-smooth.zip
+          zip=""
+          for candidate in harsh-game-website-github.zip harsh-game-website-smooth.zip; do
+            if [ -f "$candidate" ]; then zip="$candidate"; break; fi
+          done
+          test -n "$zip"
+          echo "Deploying zip: $zip"
           rm -rf /tmp/site
           mkdir -p /tmp/site
-          unzip -q -o harsh-game-website-smooth.zip -d /tmp/site
+          unzip -q -o "$zip" -d /tmp/site
           src=/tmp/site
           if [ ! -f "$src/index.html" ]; then
             found=$(find /tmp/site -maxdepth 4 -name index.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
@@ -26,8 +32,8 @@ jobs:
           fi
           echo "Deploying from $src"
           find "$src" -maxdepth 2 -print | head -n 100
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='__MACOSX/' --exclude='.DS_Store' "$src"/ ./
-          rm -f harsh-game-website-smooth.zip
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='__MACOSX/' --exclude='.DS_Store' --exclude='harsh-game-website-github.zip' --exclude='harsh-game-website-smooth.zip' "$src"/ ./
+          rm -f harsh-game-website-smooth.zip harsh-game-website-github.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
