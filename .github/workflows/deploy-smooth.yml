@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - harsh-game-website-viraj-voice.zip
       - harsh-game-website-vintage-fixed.zip
       - harsh-game-website-vintage.zip
       - harsh-game-website-tier.zip
@@ -20,7 +21,7 @@ jobs:
         run: |
           set -e
           zip=""
-          for candidate in harsh-game-website-vintage-fixed.zip harsh-game-website-vintage.zip harsh-game-website-tier.zip harsh-game-website-ga4.zip harsh-game-website-github.zip harsh-game-website-smooth.zip; do
+          for candidate in harsh-game-website-viraj-voice.zip harsh-game-website-vintage-fixed.zip harsh-game-website-vintage.zip harsh-game-website-tier.zip harsh-game-website-smooth.zip harsh-game-website-github.zip harsh-game-website-ga4.zip; do
             if [ -f "$candidate" ]; then zip="$candidate"; break; fi
           done
           test -n "$zip"
@@ -36,14 +37,14 @@ jobs:
           fi
           echo "Deploying from $src"
           find "$src" -maxdepth 2 -print | head -n 100
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='__MACOSX/' --exclude='.DS_Store' --exclude='harsh-game-website-vintage-fixed.zip' --exclude='harsh-game-website-vintage.zip' --exclude='harsh-game-website-tier.zip' --exclude='harsh-game-website-github.zip' --exclude='harsh-game-website-smooth.zip' --exclude='harsh-game-website-ga4.zip' "$src"/ ./
-          rm -f harsh-game-website-vintage-fixed.zip harsh-game-website-vintage.zip harsh-game-website-tier.zip harsh-game-website-smooth.zip harsh-game-website-github.zip harsh-game-website-ga4.zip
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='__MACOSX/' --exclude='.DS_Store' --exclude='harsh-game-website-viraj-voice.zip' --exclude='harsh-game-website-vintage-fixed.zip' --exclude='harsh-game-website-vintage.zip' --exclude='harsh-game-website-tier.zip' --exclude='harsh-game-website-smooth.zip' --exclude='harsh-game-website-github.zip' --exclude='harsh-game-website-ga4.zip' "$src"/ ./
+          rm -f harsh-game-website-viraj-voice.zip harsh-game-website-vintage-fixed.zip harsh-game-website-vintage.zip harsh-game-website-tier.zip harsh-game-website-smooth.zip harsh-game-website-github.zip harsh-game-website-ga4.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to deploy"
           else
-            git commit -m "Deploy vintage-fixed website zip"
+            git commit -m "Deploy viraj-voice website zip"
             git push
           fi
