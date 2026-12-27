@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="hi"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N4B8966J2S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N4B8966J2S');
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khelo — Harsh Game Adda</title><link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7a1f1f">
+<style>body{margin:0;font-family:Georgia,serif;background:#1a0f0a;color:#fff3d6}header{padding:12px;text-align:center}h1{color:#ffd76a;margin:4px;font-size:26px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px}.bar button,.bar a{padding:10px 16px;border-radius:999px;border:2px solid #e8b34b;background:#7a1f1f;color:#ffe9b8;font-family:inherit;font-weight:bold;cursor:pointer;text-decoration:none}
+#frameWrap{position:relative;max-width:1100px;margin:auto}iframe{width:100%;height:78vh;border:0;background:#000;display:block}
+#pauseOv{position:absolute;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;font-size:28px;z-index:3}
+section{max-width:900px;margin:14px auto;padding:16px;background:rgba(0,0,0,.4);border:2px double #e8b34b;border-radius:16px;line-height:1.7}
+.stars button{font-size:30px;background:none;border:none;cursor:pointer;color:#665}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.rel a{background:#fff3d6;color:#3a1c08;border-radius:12px;padding:10px;text-decoration:none}.rel img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+</style></head><body>
+<header><a href="index.html" style="color:#ffd76a">← Game Adda</a><h1 id="title">Game</h1><div id="meta"></div></header>
+<div class="bar">
+<button id="fs">⛶ Fullscreen</button><button id="mute">🔇 Mute</button><button id="pause">⏸ Pause</button>
+<button id="share">📤 Share</button><button id="report">🚩 Report — game kharab hai</button>
+</div>
+<div id="frameWrap"><iframe id="game" allow="autoplay; fullscreen; camera; microphone" allowfullscreen></iframe><div id="pauseOv">⏸ Paused — Resume dabao</div></div>
+<section><h2>🎮 Kaise Khelein</h2><p id="how"></p><p>Phone par: screen par touch / swipe karo, game ke buttons dabao. Computer par: mouse aur keyboard (arrow keys / WASD / space) try karo. Landscape game ho to phone ghuma lo.</p></section>
+<section><h2>⭐ Rating Do</h2><div class="stars" id="stars"></div><p id="rateMsg"></p></section>
+<section><h2>🏆 Tumhara Record</h2><p id="record"></p></section>
+<section><h2>🎲 Ye Bhi Khelo</h2><div class="rel" id="rel"></div></section>
+<footer style="text-align:center;padding:20px"><a href="privacy.html" style="color:#ffd76a">Privacy</a> · <a href="about.html" style="color:#ffd76a">About</a> · <a href="contact.html" style="color:#ffd76a">Contact</a> · <a href="terms.html" style="color:#ffd76a">Terms</a></footer>
+<script>
+var slug=new URLSearchParams(location.search).get('game')||'';
+function ls(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var plays=ls('hga_plays',{}),ratings=ls('hga_ratings',{}),coins=ls('hga_coins',0);
+plays[slug]=(plays[slug]||0)+1;coins+=5;save('hga_plays',plays);save('hga_coins',coins);
+var recent=ls('hga_recent',[]);recent=[slug].concat(recent.filter(function(x){return x!=slug})).slice(0,8);save('hga_recent',recent);
+fetch('https://abacus.jasoncameron.dev/hit/harsh-game-adda/play-'+slug).catch(function(){});
+var frame=document.getElementById('game');frame.src='games/'+slug+'.html';
+document.getElementById('record').textContent='Ye game tumne '+plays[slug]+' baar khela · 🪙 Coins: '+coins+' (har game +5)';
+var stars=document.getElementById('stars');
+function drawStars(){stars.innerHTML='';for(var i=1;i<=5;i++){(function(n){var b=document.createElement('button');b.textContent='★';b.style.color=(ratings[slug]||0)>=n?'#ffd76a':'#665';b.onclick=function(){ratings[slug]=n;save('hga_ratings',ratings);drawStars();document.getElementById('rateMsg').textContent='Dhanyavaad! '+n+' star rating save ho gayi ⭐'};stars.appendChild(b)})(i)}}
+drawStars();
+document.getElementById('fs').onclick=function(){var el=document.getElementById('frameWrap');if(el.requestFullscreen)el.requestFullscreen()};
+var muted=false;
+document.getElementById('mute').onclick=function(){muted=!muted;this.textContent=muted?'🔊 Unmute':'🔇 Mute';
+ try{frame.contentWindow.document.querySelectorAll('audio,video').forEach(function(m){m.muted=muted})}catch(e){}};
+var paused=false;
+document.getElementById('pause').onclick=function(){paused=!paused;this.textContent=paused?'▶ Resume':'⏸ Pause';
+ document.getElementById('pauseOv').style.display=paused?'flex':'none';
+ try{frame.contentWindow.document.querySelectorAll('audio,video').forEach(function(m){paused?m.pause():m.play()})}catch(e){}};
+document.getElementById('share').onclick=function(){var d={title:document.title,text:'Harsh Game Adda par ye game khelo!',url:location.href};
+ if(navigator.share)navigator.share(d);else{navigator.clipboard&&navigator.clipboard.writeText(location.href);alert('Link copy ho gaya!')}};
+document.getElementById('report').onclick=function(){
+ var reports=ls('hga_reports',[]);reports.push({slug:slug,at:new Date().toISOString()});save('hga_reports',reports);
+ if(confirm('Report note ho gayi. Instagram par @onlinegameadda ko bhejun taaki fix ho jaye?'))location.href='https://www.instagram.com/onlinegameadda/';};
+// game info + related from index GAMES
+fetch('index.html').then(function(r){return r.text()}).then(function(t){
+ var re=/\{slug:\s*"([^"]+)",\s*emoji:\s*"([^"]*)",\s*name:\s*"([^"]+)",\s*cat:\s*"([^"]+)",\s*desc:\s*"([^"]*)"/g,m,games=[];
+ while((m=re.exec(t)))games.push({slug:m[1],emoji:m[2],name:m[3],cat:m[4],desc:m[5]});
+ var g=games.filter(function(x){return x.slug===slug})[0];
+ if(g){document.title=g.name+' — Harsh Game Adda';document.getElementById('title').textContent=g.emoji+' '+g.name;
+  document.getElementById('meta').textContent=g.cat+' · ▶ '+plays[slug]+' baar khela';
+  document.getElementById('how').textContent=g.desc;
+  var rel=games.filter(function(x){return x.cat===g.cat&&x.slug!==slug}).slice(0,6);
+  if(rel.length<6)rel=rel.concat(games.filter(function(x){return x.slug!==slug&&rel.indexOf(x)<0}).slice(0,6-rel.length));
+  document.getElementById('rel').innerHTML=rel.map(function(x){return '<a href="play.html?game='+x.slug+'"><img loading="lazy" src="thumbs/'+x.slug+'.svg" alt=""><b>'+x.emoji+' '+x.name+'</b><br><small>'+x.cat+'</small></a>'}).join('');
+ }else{document.getElementById('title').textContent=slug}
+}).catch(function(){});
+</script></body></html>

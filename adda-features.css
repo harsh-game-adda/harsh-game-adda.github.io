@@ -1,0 +1,6 @@
+.hga-bar{max-width:1100px;margin:14px auto;padding:14px;background:rgba(0,0,0,.45);border:2px double #e8b34b;border-radius:16px;text-align:center;color:#ffe9b8}
+.hga-bar button,.hga-bar select{padding:10px 16px;border-radius:999px;border:2px solid #e8b34b;background:#7a1f1f;color:#ffe9b8;font-family:inherit;font-weight:bold;cursor:pointer;margin:4px}
+.hga-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}.hga-stat{background:rgba(255,243,214,.12);padding:8px 14px;border-radius:999px}
+.hga-board{text-align:left;max-width:560px;margin:10px auto;line-height:1.9}
+.playmeta{font-size:12px;color:#7a4a12;margin-top:6px}
+footer a{color:#ffd76a}
