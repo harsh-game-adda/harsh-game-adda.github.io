@@ -86,4 +86,4 @@ fetch('games-data.json').then(function(r){return r.json()}).then(function(rows){
  if(rel.length<6)rel=rel.concat(games.filter(function(x){return x.slug!==slug&&rel.indexOf(x)<0}).slice(0,6-rel.length));
  document.getElementById('rel').innerHTML=rel.map(function(x){return '<a href="play.html?game='+x.slug+'"><img loading="lazy" src="thumbs/'+x.slug+'.svg" alt=""><b>'+x.name+'</b><br><small>★ '+x.cat+'</small></a>'}).join('');
 }).catch(function(){document.getElementById('title').textContent='Game load nahi hua';document.getElementById('how').textContent='Internet check karke page dobara kholo.'});
-</script></body></html>
+</script><script src="adda-voice.js" defer></script></body></html>
