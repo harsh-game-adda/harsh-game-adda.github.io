@@ -38,6 +38,16 @@ input{width:min(560px,92%);padding:14px 18px;border-radius:999px;border:2px soli
 .chips{margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .chip{padding:8px 15px;border-radius:999px;border:1.5px solid #e8b34b;background:rgba(0,0,0,.4);color:#ffe9b8;cursor:pointer;font-family:inherit}
 .chip.on{background:#e8b34b;color:#3a1500;font-weight:bold}
+.tiernote{text-align:center;color:#ffe9b8;margin:2px 14px 4px;font-size:14px}
+.tiernav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 10px 2px}
+.tiernav a{text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:999px;border:2px solid #e8b34b}
+.tiernav .tp{background:linear-gradient(#3a1500,#7a1f1f);color:#ffd76a}
+.tiernav .tl{background:linear-gradient(#ffd76a,#e8862b);color:#3a1500}
+#premiumSec h2{color:#ffd76a;text-shadow:0 2px 14px rgba(255,180,0,.55)}
+.card.premium{border-color:#ffd76a;box-shadow:0 10px 26px rgba(255,170,0,.4)}
+.tierbadge{display:inline-block;font-size:10px;font-weight:bold;letter-spacing:.6px;padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.tierbadge.premium{background:#3a1500;color:#ffd76a;border:1px solid #ffd76a}
+.tierbadge.light{background:rgba(255,248,230,.94);color:#7a4a12;border:1px solid #c98a2d}
 .grid{max-width:1150px;margin:0 auto;padding:10px 14px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
 .card{background:linear-gradient(165deg,#fff3d6,#f3d9a4);color:#3a1c08;border-radius:14px;overflow:hidden;border:2px solid #c98a2d;box-shadow:0 10px 24px rgba(0,0,0,.5);position:relative;transition:transform .2s;content-visibility:auto;contain-intrinsic-size:auto 285px}
 .card:hover{transform:translateY(-5px) rotate(-.6deg)}
@@ -75,8 +85,13 @@ body.scrolling .sun,body.scrolling .float,body.scrolling .hero .em,body.scrollin
 <button class="btn" onclick="shareSite()">📤 Dost ko bhejo</button>
 </div>
 <div id="recentWrap"></div>
-<h2>🎮 SAARE GAMES</h2>
-<main class="grid" id="grid"></main><div id="sentinel" aria-hidden="true"></div>
+<nav class="tiernav"><a class="tp" href="#premiumSec">👑 PREMIUM HEAVY</a><a class="tl" href="#lightSec">⚡ LIGHT GAMES</a></nav>
+<section id="premiumSec"><h2>👑 PREMIUM HEAVY GAMES</h2>
+<p class="tiernote">Bade 3D aur camera wale games — achhe phone ya PC par sabse smooth chalenge 🔥</p>
+<div class="grid" id="gridPremium"></div></section>
+<section id="lightSec"><h2>⚡ LIGHT GAMES</h2>
+<p class="tiernote">Halke games — har phone par fast aur smooth, bina hang hue ✨</p>
+<main class="grid" id="grid"></main></section><div id="sentinel" aria-hidden="true"></div>
 <div style="text-align:center;padding-bottom:34px"><button class="btn" id="more" onclick="showMore()">⬇ Aur Games Dikhao</button></div>
 <section id="seo-about" style="max-width:1000px;margin:10px auto 30px;padding:22px 18px;text-align:center;background:rgba(0,0,0,.35);border:2px double #e8b34b;border-radius:18px">
 <h2 style="color:#ffd76a;margin:4px 0 10px">Harsh Game Adda — Online Game Adda</h2>
@@ -524,19 +539,20 @@ var GAMES=[
  {slug:"hand-filter-lab",emoji:"✋",name:"Hand Filter Lab",cat:"Other",desc:"Haath ke ishare aur filter wala jaadu (camera lagega).",glow:"rgba(161,0,242,.38)"},
  {slug:"magneto-hand-particles",emoji:"🧲",name:"MAGNETIC Particles",cat:"Other",desc:"Haath ghumao, particles tumhare ishare par naachein (camera).",glow:"rgba(0,229,255,.38)"}
 ];
-var shown=24,cat='All',query='',list=[],rendered=0;
+var HEAVY=new Set(['shakti-yodha-premium-3d','3d-web-swinging-game','loha-hero-3d','sena-adda-3d','eclipse-blade-3d','alien-ghadi-hero','neon-highway-desi-rush','zero-hp-runner','aakhri-train-3d','andheri-haveli-3d','antariksh-yodha-3d','banduk-baaz-3d','car-takkar-3d','dragon-sawar-3d','football-hero-3d','jadoo-duniya-3d','ninja-chhat-3d','pahad-wala-yodha-3d','qila-raksha-3d','robot-yuddh-3d','rocket-daud-3d','samundar-ka-khazana-3d','samundar-ladai-3d','samurai-raat-3d','sheher-ka-sher-3d','sher-shikar-3d','talwaar-yodha-3d','tank-yuddh-3d','hand-filter-lab','magneto-hand-particles','talking-sheru-bhai','photo-filter-studio','pitch-match']);
+var shown=24,cat='All',query='',list=[],listP=[],listL=[],renderedP=0,renderedL=0;
 var favs=[];try{favs=JSON.parse(localStorage.getItem('hga_favs')||'[]')}catch(e){}
 var recent=[];try{recent=JSON.parse(localStorage.getItem('hga_recent')||'[]')}catch(e){}
 var favSet=new Set(favs),bySlug={};
-GAMES.forEach(function(g){g._s=(g.name+' '+g.cat+' '+g.desc).toLowerCase();bySlug[g.slug]=g});
-var grid=document.getElementById('grid'),moreBtn=document.getElementById('more');
-function cats(){var c=['All','❤️ Favourite'],seen={};GAMES.forEach(function(g){if(!seen[g.cat]){seen[g.cat]=1;c.push(g.cat)}});return c}
+GAMES.forEach(function(g){g.tier=HEAVY.has(g.slug)?'premium':'light';g._heavyIdx=[...HEAVY].indexOf(g.slug);g._s=(g.name+' '+g.cat+' '+g.desc+' '+(g.tier=='premium'?'premium heavy 3d':'light halka')).toLowerCase();bySlug[g.slug]=g});
+var grid=document.getElementById('grid'),gridP=document.getElementById('gridPremium'),moreBtn=document.getElementById('more');
+function cats(){var c=['All','👑 Premium Heavy','⚡ Light','❤️ Favourite'],seen={};GAMES.forEach(function(g){if(!seen[g.cat]){seen[g.cat]=1;c.push(g.cat)}});return c}
 document.getElementById('chips').innerHTML=cats().map(function(c){return '<button class="chip'+(c==cat?' on':'')+'" onclick="setCat(this,\''+c+'\')">'+c+'</button>'}).join('');
 function setCat(el,c){cat=c;shown=24;document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});el.classList.add('on');render()}
-function computeList(){list=GAMES.filter(function(g){var ok=(cat=='All'||g.cat==cat||(cat=='❤️ Favourite'&&favSet.has(g.slug)));return ok&&(!query||g._s.indexOf(query)>=0)})}
-function card(g){var f=favSet.has(g.slug);return '<article class="card">'+(g.newGame?'<span class="naya">★ NAYA ★</span>':'')+'<button class="fav" data-slug="'+g.slug+'" aria-label="Favourite" onclick="toggleFav(\''+g.slug+'\')">'+(f?'❤️':'🤍')+'</button><img loading="lazy" decoding="async" fetchpriority="low" width="400" height="300" src="thumbs/'+g.slug+'.svg" alt="'+g.name+'"><div class="in"><div class="cat">'+g.emoji+' '+g.cat+'</div><h3>'+g.name+'</h3><p>'+g.desc+'</p><a class="play" href="games/'+g.slug+'.html" onclick="markRecent(\''+g.slug+'\')">▶ PLAY</a></div></article>'}
-function appendBatch(){var next=list.slice(rendered,shown);if(next.length){grid.insertAdjacentHTML('beforeend',next.map(card).join(''));rendered+=next.length}moreBtn.style.display=list.length>shown?'':'none'}
-function render(){computeList();rendered=0;grid.innerHTML=list.length?'':'<p style="grid-column:1/-1;text-align:center">Koi game nahi mila 😅 Naam badal ke dekho.</p>';appendBatch();renderRecent()}
+function computeList(){list=GAMES.filter(function(g){var ok=(cat=='All'||g.cat==cat||(cat=='👑 Premium Heavy'&&g.tier=='premium')||(cat=='⚡ Light'&&g.tier=='light')||(cat=='❤️ Favourite'&&favSet.has(g.slug)));return ok&&(!query||g._s.indexOf(query)>=0)});listP=list.filter(function(g){return g.tier=='premium'}).sort(function(a,b){return a._heavyIdx-b._heavyIdx});listL=list.filter(function(g){return g.tier=='light'})}
+function card(g){var f=favSet.has(g.slug);return '<article class="card'+(g.tier=='premium'?' premium':'')+'">'+(g.newGame?'<span class="naya">★ NAYA ★</span>':'')+'<button class="fav" data-slug="'+g.slug+'" aria-label="Favourite" onclick="toggleFav(\''+g.slug+'\')">'+(f?'❤️':'🤍')+'</button><img loading="lazy" decoding="async" fetchpriority="low" width="400" height="300" src="thumbs/'+g.slug+'.svg" alt="'+g.name+'"><div class="in"><span class="tierbadge '+g.tier+'">'+(g.tier=='premium'?'👑 PREMIUM':'⚡ LIGHT')+'</span><div class="cat">'+g.emoji+' '+g.cat+'</div><h3>'+g.name+'</h3><p>'+g.desc+'</p><a class="play" href="games/'+g.slug+'.html" onclick="markRecent(\''+g.slug+'\')">▶ PLAY</a></div></article>'}
+function appendBatch(){var np=listP.slice(renderedP,shown);if(np.length){gridP.insertAdjacentHTML('beforeend',np.map(card).join(''));renderedP+=np.length}var nl=listL.slice(renderedL,shown);if(nl.length){grid.insertAdjacentHTML('beforeend',nl.map(card).join(''));renderedL+=nl.length}moreBtn.style.display=(listP.length>shown||listL.length>shown)?'':'none'}
+function render(){computeList();renderedP=0;renderedL=0;gridP.innerHTML='';grid.innerHTML=list.length?'':'<p style="grid-column:1/-1;text-align:center">Koi game nahi mila 😅 Naam badal ke dekho.</p>';document.getElementById('premiumSec').style.display=listP.length?'':'none';document.getElementById('lightSec').style.display=(listL.length||!list.length)?'':'none';appendBatch();renderRecent()}
 function renderRecent(){var r=recent.map(function(s){return bySlug[s]}).filter(Boolean);document.getElementById('recentWrap').innerHTML=r.length?'<h2>🕐 HAAL HI MEIN KHELE</h2><div class="grid">'+r.slice(0,4).map(card).join('')+'</div>':''}
 function showMore(){if(list.length>shown){shown+=24;appendBatch()}}
 function toggleFav(s){if(favSet.has(s))favSet.delete(s);else favSet.add(s);favs=Array.from(favSet);try{localStorage.setItem('hga_favs',JSON.stringify(favs))}catch(e){}
