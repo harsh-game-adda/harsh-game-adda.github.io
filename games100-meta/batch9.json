@@ -1,0 +1,72 @@
+[
+ {
+  "cat": "Action",
+  "desc": "Raat ko zombie gaon par hamla! Lane badlo, goli chalao, barricade bachao!",
+  "emoji": "🧟",
+  "file": "zombie-gaon-defense.html",
+  "title": "Zombie Gaon Defense"
+ },
+ {
+  "cat": "Defense",
+  "desc": "Alien hamla! Tower lagao, laser-missile-barf se base bachao!",
+  "emoji": "👽",
+  "file": "alien-tower-defense.html",
+  "title": "Alien Tower Defense"
+ },
+ {
+  "cat": "Action",
+  "desc": "Scope ghumao, hawa ka hisaab lagao, dushman ko ek goli mein girao — begunah ko mat marna!",
+  "emoji": "🎯",
+  "file": "sniper-mission.html",
+  "title": "Sniper Mission"
+ },
+ {
+  "cat": "Action",
+  "desc": "Helicopter udao, tank-turrets par missile barsao, sheher bachao!",
+  "emoji": "🚁",
+  "file": "helicopter-strike.html",
+  "title": "Helicopter Strike"
+ },
+ {
+  "cat": "Defense",
+  "desc": "Qile se teer barsao! Nishana, taakat aur hawa — teeno ka hisaab lagao!",
+  "emoji": "🏹",
+  "file": "castle-archer.html",
+  "title": "Castle Archer"
+ },
+ {
+  "cat": "Action",
+  "desc": "Antariksh mein jahaz udao, alien fleet aur boss ko laser se udao!",
+  "emoji": "🚀",
+  "file": "galaxy-shooter.html",
+  "title": "Galaxy Shooter"
+ },
+ {
+  "cat": "Action",
+  "desc": "Katana duel! Vaar, block, dash aur special — 2 round jeeto, champion bano!",
+  "emoji": "⚔️",
+  "file": "samurai-duel.html",
+  "title": "Samurai Duel"
+ },
+ {
+  "cat": "Action",
+  "desc": "Ring mein mukke barsao! Jab, punch, dodge aur stamina — KO karke champion bano!",
+  "emoji": "🥊",
+  "file": "boxing-champion.html",
+  "title": "Boxing Champion"
+ },
+ {
+  "cat": "Action",
+  "desc": "Dojo mein dono taraf se dushman! Mukka, laat, block — belt badhao, master bano!",
+  "emoji": "🥋",
+  "file": "karate-dojo.html",
+  "title": "Karate Dojo"
+ },
+ {
+  "cat": "Action",
+  "desc": "Top-down robot arena! Ghumao, laser chalao, dash karo — robot wave saaf karo!",
+  "emoji": "🤖",
+  "file": "robot-arena.html",
+  "title": "Robot Arena"
+ }
+]

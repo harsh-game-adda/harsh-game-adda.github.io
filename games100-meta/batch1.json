@@ -1,0 +1,72 @@
+[
+  {
+    "file": "gravity-ulta.html",
+    "title": "Gravity Ulta",
+    "emoji": "🙃",
+    "cat": "Physics",
+    "desc": "Tap karo, gravity ulti! Chhat aur farsh ke beech flip karke kaante aur gaddhon se bacho, sikke looto."
+  },
+  {
+    "file": "magnet-ball-labyrinth.html",
+    "title": "Magnet Ball Labyrinth",
+    "emoji": "🧲",
+    "cat": "Physics",
+    "desc": "Ungli rakho, magnet ball ko kheecho! Bhul-bhulaiya paar karke portal tak pahuncho, kaale gaddhon se bacho."
+  },
+  {
+    "file": "rope-swing-rescue.html",
+    "title": "Rope Swing Rescue",
+    "emoji": "🪢",
+    "cat": "Physics",
+    "desc": "Rassi se jhoolo, sahi time pe chhodo, agli daali pakdo aur pinjre mein band doston ko lava se bachao!"
+  },
+  {
+    "file": "domino-dhamaka.html",
+    "title": "Domino Dhamaka",
+    "emoji": "🁢",
+    "cat": "Puzzle",
+    "desc": "Soch ke domino lagao — ek gap chain paar kar legi, double gap pe tumhe lagana padega. Ghanti bajao!"
+  },
+  {
+    "file": "bounce-tower-sky.html",
+    "title": "Bounce Tower Sky",
+    "emoji": "🐸",
+    "cat": "Physics",
+    "desc": "Mendhak uchhalta rahega — ungli se left-right karo, spring pe kud ke badlon se upar, chaand tak!"
+  },
+  {
+    "file": "pendulum-ninja.html",
+    "title": "Pendulum Ninja",
+    "emoji": "🥷",
+    "cat": "Physics",
+    "desc": "Jhoolte ninja ko sahi pal chhodo aur nishane ke beechon-beech utro — hawa bhi dhakka degi!"
+  },
+  {
+    "file": "gulel-nishana.html",
+    "title": "Gulel Nishana",
+    "emoji": "🎯",
+    "cat": "Physics",
+    "desc": "Gulel kheecho, nishana sadho, chhodo! Petiyan girao, gubbare phodo — patthar gin ke chalana."
+  },
+  {
+    "file": "water-flow-pipe.html",
+    "title": "Water Flow Pipe",
+    "emoji": "🚿",
+    "cat": "Puzzle",
+    "desc": "Pipe ghuma-ghuma ke nal se tanki tak raasta banao, phir paani chalao — leak hua toh time katega!"
+  },
+  {
+    "file": "ice-slide-penguin.html",
+    "title": "Ice Slide Penguin",
+    "emoji": "🐧",
+    "cat": "Puzzle",
+    "desc": "Barf pe phisalta penguin deewar tak rukta hi nahi! Machhliyaan khao, daraar se bacho, igloo pahuncho."
+  },
+  {
+    "file": "volcano-jump.html",
+    "title": "Volcano Jump",
+    "emoji": "🌋",
+    "cat": "Physics",
+    "desc": "Lava upar chadh raha hai! Patthar se patthar kudte jao, girte gole se bacho, heere looto."
+  }
+]

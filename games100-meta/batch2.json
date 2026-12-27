@@ -1,0 +1,72 @@
+[
+  {
+    "file": "mirror-laser.html",
+    "title": "Mirror Laser",
+    "emoji": "🪞",
+    "cat": "Puzzle Brain",
+    "desc": "Mirror ghuma ke laser ko crystal tak pahunchao — 4 level ki light puzzle!"
+  },
+  {
+    "file": "color-flood-raj.html",
+    "title": "Color Flood Raj",
+    "emoji": "👑",
+    "cat": "Puzzle Brain",
+    "desc": "Rang phaila-phaila ke poora board ek rang karo — moves gin ke khelo!"
+  },
+  {
+    "file": "number-merge-train.html",
+    "title": "Number Merge Train",
+    "emoji": "🚂",
+    "cat": "Puzzle Brain",
+    "desc": "Train ke barabar dabbe jod-jod ke bada number banao, train full na ho!"
+  },
+  {
+    "file": "shabd-seedhi.html",
+    "title": "Shabd Seedhi",
+    "emoji": "🪜",
+    "cat": "Puzzle Brain",
+    "desc": "Ek akshar badal-badal ke Hindi shabd ki seedhi chadho, target tak pahuncho!"
+  },
+  {
+    "file": "memory-palace.html",
+    "title": "Memory Palace",
+    "emoji": "🏰",
+    "cat": "Puzzle Brain",
+    "desc": "Jalte kamron ka order yaad rakho aur dohrao — yaadash ki kasauti!"
+  },
+  {
+    "file": "sudoku-desi.html",
+    "title": "Sudoku Desi",
+    "emoji": "🧩",
+    "cat": "Puzzle Brain",
+    "desc": "9x9 Sudoku — 3 galtiyon se pehle poora board bharo!"
+  },
+  {
+    "file": "lights-band-karo.html",
+    "title": "Lights Band Karo",
+    "emoji": "💡",
+    "cat": "Puzzle Brain",
+    "desc": "Lights Out puzzle — saari battiyan bujhao, par moves ke andar!"
+  },
+  {
+    "file": "hanoi-mandir.html",
+    "title": "Hanoi Mandir",
+    "emoji": "🛕",
+    "cat": "Puzzle Brain",
+    "desc": "Disk ghuma-ghuma ke mandir wala tower dusre khambe pe banao!"
+  },
+  {
+    "file": "mines-khazana.html",
+    "title": "Mines Khazana",
+    "emoji": "💣",
+    "cat": "Puzzle Brain",
+    "desc": "Bomb se bachte hue khazana khodo — number padho, flag lagao!"
+  },
+  {
+    "file": "code-breaker.html",
+    "title": "Code Breaker",
+    "emoji": "🕵️",
+    "cat": "Puzzle Brain",
+    "desc": "4 rangon ka secret code todo — kaale-safed ishare padh ke jasusi karo!"
+  }
+]

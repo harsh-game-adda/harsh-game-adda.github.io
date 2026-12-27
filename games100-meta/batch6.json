@@ -1,0 +1,72 @@
+[
+  {
+    "cat": "Adventure",
+    "desc": "Purana naksha, ghana jungle! Surag jama karo, saanpon se bacho aur sone ka khazana khodo.",
+    "emoji": "🗺️",
+    "file": "jungle-treasure-map.html",
+    "title": "Jungle Treasure Map"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Registaan mein oont-gaadi chalao, paani bachao, nakhlistan tak pahuncho!",
+    "emoji": "🐪",
+    "file": "desert-caravan.html",
+    "title": "Desert Caravan"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Samundari daku bano! Top ka nishana lagao, hawa ka rukh dekho, dushman jahaaz dubao.",
+    "emoji": "🏴‍☠️",
+    "file": "pirate-ship-cannon.html",
+    "title": "Pirate Ship Cannon"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Antariksh station kharab hai! Astronaut banke panel theek karo, kachre se bacho.",
+    "emoji": "🛰️",
+    "file": "space-station-repair.html",
+    "title": "Space Station Repair"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Samundar ki gehrai mein moti chuno, jellyfish aur shark se bacho, saans bachao!",
+    "emoji": "🦪",
+    "file": "underwater-pearl.html",
+    "title": "Underwater Pearl"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Baadh mein phanse logon ko helicopter se bachao, rassi se uthao, surakshit pahunchao!",
+    "emoji": "🚁",
+    "file": "helicopter-rescue.html",
+    "title": "Helicopter Rescue"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Bhootiya imaarat ki lift chalao, sahi manzil par roko, bhoot se bacho!",
+    "emoji": "🛗",
+    "file": "haunted-lift.html",
+    "title": "Haunted Lift"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Samay ke do darwaze — bhutkaal aur bhavishya badal-badal ke rukawatein paar karo!",
+    "emoji": "🌀",
+    "file": "time-portal.html",
+    "title": "Time Portal"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Factory se bhaago! Ghoomte roboton aur laser se bachte hue battery lekar darwaza kholo.",
+    "emoji": "🤖",
+    "file": "robot-factory-escape.html",
+    "title": "Robot Factory Escape"
+  },
+  {
+    "cat": "Adventure",
+    "desc": "Dragon ka anda seko! Garmi sahi rakho, jadui sitare jama karo, nanha dragon nikalo.",
+    "emoji": "🐉",
+    "file": "dragon-egg-hatch.html",
+    "title": "Dragon Egg Hatch"
+  }
+]

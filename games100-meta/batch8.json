@@ -1,0 +1,72 @@
+[
+ {
+  "cat": "Strategy",
+  "desc": "Mayor bankar ghar, park, school aur market banao — janta aur khushi dono badhao!",
+  "emoji": "🏙️",
+  "file": "city-mayor.html",
+  "title": "City Mayor"
+ },
+ {
+  "cat": "Tycoon",
+  "desc": "Gehun, tamatar, ganna ugao — paani do, fasal kaato aur mandi mein munafa kamao!",
+  "emoji": "🚜",
+  "file": "farm-tycoon.html",
+  "title": "Farm Tycoon"
+ },
+ {
+  "cat": "Tycoon",
+  "desc": "Mehmaanon ko sahi kamra do, safai karwao aur hotel ko 5-star banao!",
+  "emoji": "🏨",
+  "file": "hotel-manager.html",
+  "title": "Hotel Manager"
+ },
+ {
+  "cat": "Strategy",
+  "desc": "Air traffic controller bano — sahi runway do, tel khatam hone se pehle jahaz utaaro!",
+  "emoji": "✈️",
+  "file": "airport-control.html",
+  "title": "Airport Control"
+ },
+ {
+  "cat": "Tycoon",
+  "desc": "Production line chalao — kaato, jodo, pack karo aur order time par bhejo!",
+  "emoji": "🏭",
+  "file": "factory-line.html",
+  "title": "Factory Line"
+ },
+ {
+  "cat": "Tycoon",
+  "desc": "Nag khareedo, recipe se zevar banao, mol-bhaav karke zyada daam vasulo!",
+  "emoji": "💎",
+  "file": "jewel-shop-tycoon.html",
+  "title": "Jewel Shop Tycoon"
+ },
+ {
+  "cat": "Tycoon",
+  "desc": "Sher, haathi, bandar sambhalo — khush janwar matlab zyada ticket kamaai!",
+  "emoji": "🦁",
+  "file": "zoo-manager.html",
+  "title": "Zoo Manager"
+ },
+ {
+  "cat": "Strategy",
+  "desc": "Mareezon ko sahi department bhejo, emergency pehle sambhalo!",
+  "emoji": "🏥",
+  "file": "hospital-rush.html",
+  "title": "Hospital Rush"
+ },
+ {
+  "cat": "Strategy",
+  "desc": "Timetable banao, teacher ki energy sambhalo, principal ke faisle lo!",
+  "emoji": "🎓",
+  "file": "school-principal.html",
+  "title": "School Principal"
+ },
+ {
+  "cat": "Strategy",
+  "desc": "Cricket auction mein boli lagao, purse sambhalo aur trophy wali team banao!",
+  "emoji": "🏏",
+  "file": "cricket-auction-manager.html",
+  "title": "Cricket Auction Manager"
+ }
+]

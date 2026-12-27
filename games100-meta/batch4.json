@@ -1,0 +1,72 @@
+[
+  {
+    "file": "sabzi-mandi-manager.html",
+    "title": "Sabzi Mandi Manager",
+    "emoji": "🥦",
+    "cat": "Other",
+    "desc": "Tarazu par sahi tol lagao — grahak ki sabzi exact weight mein tolo, bhaav lagao, mandi ke raja bano!"
+  },
+  {
+    "file": "dhaba-order-rush.html",
+    "title": "Dhaba Order Rush",
+    "emoji": "🍛",
+    "cat": "Other",
+    "desc": "Highway dhaba chalao — chulhe par khana pakao, hari patti mein uthao, garam-garam order serve karo!"
+  },
+  {
+    "file": "bus-conductor.html",
+    "title": "Bus Conductor",
+    "emoji": "🚌",
+    "cat": "Other",
+    "desc": "Conductor bano — sawari ka kiraya ginno, sahi ticket kaato, exact chhutta wapas karo, ghanti bajao!"
+  },
+  {
+    "file": "postman-delivery.html",
+    "title": "Postman Delivery",
+    "emoji": "📮",
+    "cat": "Other",
+    "desc": "Daakiya bano — chitthi par likha pata padho, sahi ghar par pahunchao, mohalle mein daud lagao!"
+  },
+  {
+    "file": "kisan-mausam.html",
+    "title": "Kisan Mausam",
+    "emoji": "🌾",
+    "cat": "Other",
+    "desc": "12 din ka season — mausam ka andaza padho, fasal boyo, sinchai-khaad ka sahi faisla lo, katai par munafa kamao!"
+  },
+  {
+    "file": "tailor-master.html",
+    "title": "Tailor Master",
+    "emoji": "🧵",
+    "cat": "Other",
+    "desc": "Darzi ki dukaan — grahak ka naap exact milao, sui-dhaaga hari patti mein chalao, perfect fitting do!"
+  },
+  {
+    "file": "salon-style.html",
+    "title": "Salon Style",
+    "emoji": "💇",
+    "cat": "Other",
+    "desc": "Salon chalao — grahak ka style card dekho, sahi cut, rang aur finish chuno, hero bana ke bhejo!"
+  },
+  {
+    "file": "paan-shop.html",
+    "title": "Paan Shop",
+    "emoji": "🍃",
+    "cat": "Other",
+    "desc": "Paan ki dukaan — grahak ke order ke masale patte par lagao, sahi time par modo, meetha paan khilao!"
+  },
+  {
+    "file": "kulfi-cart.html",
+    "title": "Kulfi Cart",
+    "emoji": "🍦",
+    "cat": "Other",
+    "desc": "Kulfi ki theli — order ke hisaab se neeche se upar flavour ki teh lagao, pighalne se pehle serve karo!"
+  },
+  {
+    "file": "auto-meter-chalak.html",
+    "title": "Auto Meter Chalak",
+    "emoji": "🛺",
+    "cat": "Racing",
+    "desc": "Auto chalao — sawari bithao, traffic se bacho, meter chalta rahega, manzil par imaandari se kiraya lo!"
+  }
+]

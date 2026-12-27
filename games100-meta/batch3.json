@@ -1,0 +1,72 @@
+[
+  {
+    "file": "knife-throw-target.html",
+    "title": "Knife Throw Target",
+    "emoji": "🔪",
+    "cat": "Action",
+    "desc": "Ghoomte lakdi ke target par chaku phenko — dusre chaku se takraya toh khatam, seb kata toh bonus!"
+  },
+  {
+    "file": "teer-hawa.html",
+    "title": "Teer Hawa",
+    "emoji": "🏹",
+    "cat": "Action",
+    "desc": "Hawa ka rukh dekho, drag karke nishana lagao — 10 teer mein bullseye kitne baar?"
+  },
+  {
+    "file": "dart-balloon.html",
+    "title": "Dart Balloon",
+    "emoji": "🎈",
+    "cat": "Action",
+    "desc": "Udte gubbare phodo dart se — sunehra gubbara jackpot, kaala bomb wala bachke!"
+  },
+  {
+    "file": "reflex-tap-race.html",
+    "title": "Reflex Tap Race",
+    "emoji": "⚡",
+    "cat": "Action",
+    "desc": "Hara hote hi tap! Reaction time kitna tez hai — 7 round mein bijli bano ya dheere?"
+  },
+  {
+    "file": "laser-grid-dodge.html",
+    "title": "Laser Grid Dodge",
+    "emoji": "🔴",
+    "cat": "Action",
+    "desc": "Laser ki jaali se bacho, energy core uthao — warning dikhe toh turant hato!"
+  },
+  {
+    "file": "perfect-stack.html",
+    "title": "Perfect Stack",
+    "emoji": "🧱",
+    "cat": "Puzzle",
+    "desc": "Block sahi jagah girao, tower uncha karo — perfect lagaya toh block phir bada!"
+  },
+  {
+    "file": "helix-drop.html",
+    "title": "Helix Drop",
+    "emoji": "🌀",
+    "cat": "Action",
+    "desc": "Tower ghumao, ball ko gap se neeche girao — laal hisse pe giri toh phat jayegi!"
+  },
+  {
+    "file": "color-switch-ball.html",
+    "title": "Color Switch Ball",
+    "emoji": "🎨",
+    "cat": "Action",
+    "desc": "Ball uchhalo, ring ke apne rang se niklo — galat rang chhua toh phat jayegi!"
+  },
+  {
+    "file": "zigzag-road.html",
+    "title": "Zigzag Road",
+    "emoji": "🛣️",
+    "cat": "Action",
+    "desc": "Tedhi-medhi sadak par ball daudao — sahi mod pe tap, warna khaai mein!"
+  },
+  {
+    "file": "tabla-tiles.html",
+    "title": "Tabla Tiles",
+    "emoji": "🪘",
+    "cat": "Other",
+    "desc": "Tabla ki taal par tiles bajao — Na Dhin Tin Ta, combo banao, taal mat todo!"
+  }
+]

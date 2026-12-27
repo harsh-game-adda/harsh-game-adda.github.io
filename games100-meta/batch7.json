@@ -1,0 +1,72 @@
+[
+ {
+  "cat": "Kids",
+  "desc": "Aasmaan mein rang-birange gubbare ud rahe hain! Sahi akshar wala gubbara phodo aur taare jeeto!",
+  "emoji": "🎈",
+  "file": "alphabet-balloon.html",
+  "title": "Alphabet Balloon"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Raat ke aasmaan mein taare chamak rahe hain. Gin-gin ke batao kitne taare hain!",
+  "emoji": "⭐",
+  "file": "counting-stars.html",
+  "title": "Counting Stars"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Kaan lagao! Kaun sa janwar awaaz nikaal raha hai? Sahi janwar pehchano!",
+  "emoji": "🦁",
+  "file": "animal-sound-quiz.html",
+  "title": "Animal Sound Quiz"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Factory mein aakritiyan aa rahi hain! Har shape ko uske sahi dabbe mein daalo, machine rukni nahi chahiye!",
+  "emoji": "🏭",
+  "file": "shape-sort-factory.html",
+  "title": "Shape Sort Factory"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Rangon ki jaadu wali lab! Do-teen rang milao aur naya rang banao — bilkul asli scientist ki tarah!",
+  "emoji": "🧪",
+  "file": "color-mixing-lab.html",
+  "title": "Color Mixing Lab"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Sheru Bhai party mein ja raha hai! Order ke hisaab se usko sajao — topi, chashma, kurta aur background!",
+  "emoji": "🦁",
+  "file": "dress-up-sheru.html",
+  "title": "Dress-Up Sheru"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Chhota sa puppy Chintu tumhare paas hai! Usko khana, paani, nahana, khel aur neend — sab chahiye!",
+  "emoji": "🐶",
+  "file": "pet-care-puppy.html",
+  "title": "Pet Care Puppy"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Apni ice cream dukaan kholo! Customer jo bole, waisi hi ice cream banao — scoop par scoop!",
+  "emoji": "🍦",
+  "file": "ice-cream-maker.html",
+  "title": "Ice Cream Maker"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Pizza ki dukaan tumhari! Cheese phailao, topping sajao, oven mein sahi time par bake karo!",
+  "emoji": "🍕",
+  "file": "pizza-maker-pro.html",
+  "title": "Pizza Maker Pro"
+ },
+ {
+  "cat": "Kids",
+  "desc": "Birthday cake ki dukaan! Layers, frosting ka rang, upar ke phal aur mombattiyan — order jaisa cake banao!",
+  "emoji": "🎂",
+  "file": "cake-decorator.html",
+  "title": "Cake Decorator"
+ }
+]

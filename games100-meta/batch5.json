@@ -1,0 +1,72 @@
+[
+  {
+    "file": "penalty-shootout.html",
+    "title": "Penalty Shootout",
+    "emoji": "⚽",
+    "cat": "Sports",
+    "desc": "10 penalty, ek chaalaak keeper! Corner mein maaro, goal pe goal thoko!"
+  },
+  {
+    "file": "basketball-hoop.html",
+    "title": "Basketball Hoop",
+    "emoji": "🏀",
+    "cat": "Sports",
+    "desc": "Flick karke basket maaro! Swish pe extra point, hoop har baar hilega!"
+  },
+  {
+    "file": "badminton-smash.html",
+    "title": "Badminton Smash",
+    "emoji": "🏸",
+    "cat": "Sports",
+    "desc": "Shuttle ko smash karo! Pehle 7 point jeeto, opponent 5 pe gaya to khel khatam!"
+  },
+  {
+    "file": "table-tennis-rally.html",
+    "title": "Table Tennis Rally",
+    "emoji": "🏓",
+    "cat": "Sports",
+    "desc": "Tez rally, spin wala shot! Pehle 7 point tum, ya opponent ke 5 — jo pehle!"
+  },
+  {
+    "file": "bowling-strike.html",
+    "title": "Bowling Strike",
+    "emoji": "🎳",
+    "cat": "Sports",
+    "desc": "6 throws, 10 pins! Power meter green mein roko, pocket pe maaro, STRIKE!"
+  },
+  {
+    "file": "pahadi-golf.html",
+    "title": "Pahadi Golf",
+    "emoji": "⛳",
+    "cat": "Sports",
+    "desc": "Pahadon mein golf! 5 holes, hawa ka dhyaan rakho, kam shots mein hole karo!"
+  },
+  {
+    "file": "carrom-king.html",
+    "title": "Carrom King",
+    "emoji": "👑",
+    "cat": "Sports",
+    "desc": "Striker flick karo, gotiyan pocket mein! Rani (laal) ke 50 point!"
+  },
+  {
+    "file": "chess-mate-puzzle.html",
+    "title": "Chess Mate Puzzle",
+    "emoji": "♞",
+    "cat": "Puzzle",
+    "desc": "8 puzzles, har ek mein ek chaal mein CHECKMATE! Dimaag ghumao, raja fasao!"
+  },
+  {
+    "file": "bike-stunt-ramp.html",
+    "title": "Bike Stunt Ramp",
+    "emoji": "🏍️",
+    "cat": "Sports",
+    "desc": "Ramp se udo, hawa mein flip maaro, sahi angle pe land karo! 3 jaan hain!"
+  },
+  {
+    "file": "skate-park-trick.html",
+    "title": "Skate Park Trick",
+    "emoji": "🛹",
+    "cat": "Sports",
+    "desc": "Halfpipe mein hawa pakdo, trick maaro, saaf land karo! 60 second, combo banao!"
+  }
+]

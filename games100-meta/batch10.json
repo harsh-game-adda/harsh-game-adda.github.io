@@ -1,0 +1,72 @@
+[
+ {
+  "file": "dj-mixer-pad.html",
+  "title": "DJ Mixer Pad",
+  "emoji": "🎧",
+  "cat": "Music",
+  "desc": "16 pads, loop beat aur pattern challenge — party shuru karo!"
+ },
+ {
+  "file": "piano-studio.html",
+  "title": "Piano Studio",
+  "emoji": "🎹",
+  "cat": "Music",
+  "desc": "Piano bajao, song challenge mein sur milao, 4 tones try karo!"
+ },
+ {
+  "file": "draw-guess.html",
+  "title": "Draw & Guess",
+  "emoji": "✏️",
+  "cat": "Creative",
+  "desc": "Drawing dekho, guess karo — ya khud artist banke draw karo!"
+ },
+ {
+  "file": "emoji-story-maker.html",
+  "title": "Emoji Story Maker",
+  "emoji": "📖",
+  "cat": "Creative",
+  "desc": "5 emoji se kahani banao, judge se points lo, copy karke share karo!"
+ },
+ {
+  "file": "meme-caption-battle.html",
+  "title": "Meme Caption Battle",
+  "emoji": "😂",
+  "cat": "Creative",
+  "desc": "Funny caption chuno, CPU ko harao, janta ke votes jeeto!"
+ },
+ {
+  "file": "dance-step-memory.html",
+  "title": "Dance Step Memory",
+  "emoji": "🕺",
+  "cat": "Music",
+  "desc": "Dance steps yaad karo, sahi order mein nacho, level badhao!"
+ },
+ {
+  "file": "pitch-match.html",
+  "title": "Pitch Match",
+  "emoji": "🎤",
+  "cat": "Music",
+  "desc": "Sur suno, note dabao ya mic se gaa ke pitch match karo!"
+ },
+ {
+  "file": "photo-filter-studio.html",
+  "title": "Photo Filter Studio",
+  "emoji": "📸",
+  "cat": "Creative",
+  "desc": "Camera ya Sheru Bhai photo par filters lagao, challenge jeeto, photo save karo!"
+ },
+ {
+  "file": "slime-squish-asmr.html",
+  "title": "Slime Squish ASMR",
+  "emoji": "🫠",
+  "cat": "Creative",
+  "desc": "Slime dabao-kheecho, bubbles phodo, combo banao, ASMR sounds suno!"
+ },
+ {
+  "file": "luck-spinner-adda.html",
+  "title": "Luck Spinner Adda",
+  "emoji": "🎡",
+  "cat": "Casino",
+  "desc": "Rang chuno, shart lagao, wheel ghumao — jackpot jeeto!"
+ }
+]
