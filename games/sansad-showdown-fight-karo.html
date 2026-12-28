@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>Sansad Showdown — Fight Karo — Harsh Game Adda</title>
+<meta name="description" content="Sansad Showdown — Fight Karo — Sansad mein netaon ki funny fight! Punch, kick, SUPER move — CPU ya dost ke saath 2 player khelo! Harsh Game Adda (Online Game Adda) par bilkul free, bina download phone browser mein khelo.">
+<link rel="canonical" href="https://harsh-game-adda.github.io/games/sansad-showdown-fight-karo.html">
+<meta property="og:title" content="Sansad Showdown — Fight Karo — Harsh Game Adda"><meta property="og:description" content="Sansad mein netaon ki funny fight! Punch, kick, SUPER move — CPU ya dost ke saath 2 player khelo!"><meta property="og:type" content="website"><meta property="og:url" content="https://harsh-game-adda.github.io/games/sansad-showdown-fight-karo.html"><meta property="og:image" content="https://harsh-game-adda.github.io/og-poster.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Sansad Showdown — Fight Karo","url":"https://harsh-game-adda.github.io/games/sansad-showdown-fight-karo.html","genre":"Action","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#12071f;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 50% 0%,#3b1163,#12071f 70%)}
+#stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;max-height:100vh;background:#87ceeb;overflow:hidden;box-shadow:0 20px 70px #000c}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3% 4%;text-align:center;z-index:5}
+.screen.on{display:flex}
+.dim{background:linear-gradient(180deg,#16082a99,#16082a33 45%,#16082ab8)}
+h1.logo{font-family:Bungee,cursive;font-size:clamp(30px,7.2vw,84px);line-height:.95;margin:0;color:#ffd23f;text-shadow:0 4px 0 #e65100,0 8px 0 #7b1fa2,0 14px 28px #0009;letter-spacing:1px}
+h1.logo span{display:block;color:#fff;font-size:.52em;text-shadow:0 4px 0 #1565c0,0 8px 0 #4a148c}
+.tag{font-weight:900;font-size:clamp(13px,2vw,22px);margin:12px 0 4px;text-shadow:0 2px 8px #000}
+.sub{opacity:.92;font-weight:800;font-size:clamp(11px,1.5vw,16px)}
+.btn{background:linear-gradient(180deg,#ffb300,#f4511e);color:#fff;border:3px solid #fff;border-radius:999px;padding:12px 34px;font-family:Bungee,cursive;font-size:clamp(16px,2.4vw,26px);box-shadow:0 6px 0 #7b1fa2,0 12px 24px #0008;margin-top:16px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #7b1fa2}
+.btn.alt{background:linear-gradient(180deg,#42a5f5,#1565c0);font-size:clamp(13px,1.8vw,19px);padding:10px 24px}
+.btn.ghost{background:#ffffff22;box-shadow:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.card{background:#1d0b38ee;border:3px solid #ffd23f;border-radius:20px;padding:22px 26px;max-width:min(680px,92%);box-shadow:0 18px 50px #000a}
+.card h2{font-family:Bungee,cursive;color:#ffd23f;margin:0 0 10px;font-size:clamp(20px,3.4vw,36px)}
+.card p{font-weight:800;line-height:1.5;margin:7px 0;font-size:clamp(12px,1.7vw,17px)}
+h2.head{font-family:Bungee,cursive;font-size:clamp(20px,4vw,44px);margin:0 0 4px;color:#ffd23f;text-shadow:0 3px 0 #e65100,0 6px 0 #4a148c,0 10px 22px #000}
+.headsub{font-weight:900;text-shadow:0 2px 8px #000;margin-bottom:10px;font-size:clamp(12px,1.8vw,19px)}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:min(920px,96%);max-height:72%;overflow-y:auto;padding:4px}
+.fighter{background:linear-gradient(180deg,#ffffffee,#ffe0b2ee);border:3px solid #4a148c;border-radius:14px;padding:4px 2px 6px;color:#2a0a4a;transition:transform .12s}
+.fighter:hover{transform:translateY(-3px) scale(1.03);border-color:#ffd23f}
+.fighter.sel{border-color:#00e676;box-shadow:0 0 0 3px #00e676,0 10px 24px #0008}
+.fighter canvas{width:100%;height:auto;display:block}
+.fighter b{display:block;font-size:clamp(10px,1.35vw,15px);line-height:1.05}
+.fighter small{font-weight:900;opacity:.75;font-size:clamp(8px,1vw,11px)}
+.bossTag{background:#d32f2f;color:#fff;border-radius:6px;padding:0 5px}
+.opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.opt{background:#ffffffdd;color:#2a0a4a;border:3px solid #4a148c;border-radius:14px;padding:8px 16px;font-weight:900;font-size:clamp(12px,1.7vw,18px)}
+.opt.sel{background:#ffd23f;border-color:#fff;box-shadow:0 0 0 3px #f4511e}
+.stageOpt{padding:6px}.stageOpt canvas{width:clamp(110px,20vw,210px);height:auto;display:block;border-radius:9px}
+.stageOpt b{display:block;margin-top:4px}
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
+#hud.on{display:block}
+.hudTop{position:absolute;top:2.2%;left:2.5%;right:2.5%;display:flex;gap:12px;align-items:flex-start}
+.side{flex:1}.side.right{text-align:right}
+.pname{font-family:Bungee,cursive;font-size:clamp(12px,2.1vw,24px);text-shadow:0 2px 0 #000,0 4px 10px #000}
+.hpbar{height:clamp(13px,2.4vw,24px);background:#000a;border:3px solid #fff;border-radius:999px;overflow:hidden;box-shadow:0 4px 14px #0008}
+.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#00e676,#b2ff59);transition:width .18s}
+.right .hpfill{margin-left:auto;background:linear-gradient(90deg,#ffea00,#ff6d00)}
+.shakti{height:clamp(8px,1.4vw,14px);background:#000a;border:2px solid #ffd23f;border-radius:999px;overflow:hidden;margin-top:5px}
+.shfill{height:100%;width:0%;background:linear-gradient(90deg,#7b1fa2,#e040fb,#ffd23f);transition:width .15s}
+.right .shfill{margin-left:auto}
+.shlabel{font-size:clamp(8px,1.1vw,12px);font-weight:900;letter-spacing:2px;color:#ffd23f;text-shadow:0 1px 4px #000}
+.shlabel.ready{color:#00e676;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{opacity:.6}to{opacity:1;transform:scale(1.06)}}
+.pips{font-size:clamp(12px,2vw,22px);color:#ffd23f;text-shadow:0 2px 6px #000;letter-spacing:3px}
+#timer{font-family:Bungee,cursive;font-size:clamp(22px,4vw,46px);background:#16082acc;border:3px solid #ffd23f;border-radius:16px;padding:2px 14px;color:#fff;min-width:1.9em;text-align:center}
+#banner{position:absolute;top:34%;left:0;right:0;text-align:center;font-family:Bungee,cursive;font-size:clamp(34px,8vw,96px);color:#ffd23f;text-shadow:0 5px 0 #e65100,0 10px 0 #4a148c,0 18px 36px #000;opacity:0;transform:scale(.6);transition:all .18s;pointer-events:none;z-index:6;padding:0 4%}
+#banner.show{opacity:1;transform:scale(1)}
+#banner small{display:block;font-family:Nunito,sans-serif;font-weight:900;font-size:clamp(14px,2.6vw,30px);color:#fff;text-shadow:0 3px 10px #000;margin-top:6px}
+/* touch */
+#touch{position:absolute;inset:auto 0 0 0;z-index:7;display:none;justify-content:space-between;padding:0 2% calc(2% + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+#touch.on{display:flex}
+.tgroup{display:flex;gap:8px;align-items:flex-end;pointer-events:none}
+.tbtn{pointer-events:auto;width:clamp(48px,9vw,76px);height:clamp(48px,9vw,76px);border-radius:50%;border:3px solid #ffffffcc;background:#16082a99;color:#fff;font-weight:900;font-size:clamp(9px,1.35vw,14px);white-space:nowrap;padding:0;backdrop-filter:blur(3px);touch-action:none;user-select:none;-webkit-user-select:none}
+.tbtn:active,.tbtn.down{background:#f4511ecc}
+.tbtn.big{width:clamp(58px,11vw,92px);height:clamp(58px,11vw,92px)}
+.tbtn.superBtn{background:#7b1fa2aa;border-color:#ffd23f}
+.tbtn.superBtn.ready{background:#e040fb;animation:pulse .45s infinite alternate}
+#pauseBtn{position:absolute;top:23%;right:2%;z-index:8;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:#16082a99;color:#fff;font-weight:900}
+#pauseBtn.on{display:block}
+#rotate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;background:#16082af2;text-align:center;padding:24px}
+#rotate .phone{font-size:64px;animation:rot 1.4s ease-in-out infinite alternate}
+@keyframes rot{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+#rotate h2{font-family:Bungee,cursive;color:#ffd23f}
+@media (orientation:portrait) and (max-width:700px){#rotate{display:flex}}
+.keys{font-size:clamp(10px,1.3vw,14px);font-weight:800;opacity:.95;line-height:1.7}
+.keys b{background:#fff;color:#2a0a4a;border-radius:6px;padding:1px 7px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="game" width="1280" height="720"></canvas>
+
+<div id="hud">
+  <div class="hudTop">
+    <div class="side"><div class="pname" id="name1">P1</div><div class="hpbar"><div class="hpfill" id="hp1"></div></div>
+      <div class="shlabel" id="shl1">⚡ SHAKTI</div><div class="shakti"><div class="shfill" id="sh1"></div></div><div class="pips" id="pips1"></div></div>
+    <div id="timer">60</div>
+    <div class="side right"><div class="pname" id="name2">CPU</div><div class="hpbar"><div class="hpfill" id="hp2"></div></div>
+      <div class="shlabel" id="shl2">SHAKTI ⚡</div><div class="shakti"><div class="shfill" id="sh2"></div></div><div class="pips" id="pips2"></div></div>
+  </div>
+</div>
+<div id="banner"></div>
+<button id="pauseBtn" aria-label="Pause">❚❚</button>
+
+<div id="touch">
+  <div class="tgroup">
+    <button class="tbtn big" data-k="left">◀</button>
+    <button class="tbtn big" data-k="right">▶</button>
+    <button class="tbtn" data-k="jump">JUMP</button>
+  </div>
+  <div class="tgroup">
+    <button class="tbtn" data-k="block">BLOCK</button>
+    <button class="tbtn big" data-k="punch">PUNCH</button>
+    <button class="tbtn big" data-k="kick">KICK</button>
+    <button class="tbtn" data-k="special">SPECIAL</button>
+    <button class="tbtn superBtn" id="superBtn" data-k="super">SUPER</button>
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<section class="screen on dim" id="scr-disclaimer">
+  <div class="card">
+    <h2>⚠ Satire Disclaimer</h2>
+    <p>This is a work of <b>political satire &amp; parody</b>. All characters are fictional caricatures. Any resemblance to real persons is purely for comedy — no neta was harmed, only their ego.</p>
+    <p>यह एक <b>राजनीतिक व्यंग्य (satire)</b> गेम है। सभी किरदार काल्पनिक हैं। किसी असली व्यक्ति से समानता सिर्फ़ मज़ाक के लिए है — कृपया दिल पे न लें, वोट पे लें! 😄</p>
+    <button class="btn" id="agreeBtn">SAMAJH GAYA 👍</button>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="screen dim" id="scr-menu">
+  <h1 class="logo">SANSAD<span>SHOWDOWN</span></h1>
+  <div class="tag">🏛️ Fight Karo! Neta vs Neta — kursi ke liye kushti!</div>
+  <div class="sub">Best of 3 rounds • 60 seconds • SHAKTI bharo, SUPER maaro!</div>
+  <div class="row">
+    <button class="btn" id="playCpu">▶ FIGHT CPU</button>
+    <button class="btn alt" id="play2p">👥 2 PLAYER</button>
+  </div>
+  <button class="btn alt ghost" id="howBtn">Kaise Khelein?</button>
+  <div class="keys" id="howBox" style="display:none;margin-top:10px">
+    P1: <b>A</b><b>D</b> move <b>W</b> jump <b>S</b> block <b>F</b> punch <b>G</b> kick <b>H</b> special <b>R</b> SUPER<br>
+    P2: <b>◀</b><b>▶</b> move <b>▲</b> jump <b>▼</b> block <b>K</b> punch <b>L</b> kick <b>;</b> special <b>P</b> SUPER<br>
+    Phone pe on-screen buttons use karo. SHAKTI full = SUPER (30% damage)!
+  </div>
+</section>
+
+<!-- SELECT -->
+<section class="screen dim" id="scr-select">
+  <h2 class="head" id="selTitle">Apna Neta Chuno!</h2>
+  <div class="headsub" id="selSub">Player 1 — fighter select karo</div>
+  <div id="grid"></div>
+  <button class="btn alt ghost" id="selBack">← Back</button>
+</section>
+
+<!-- STAGE / DIFFICULTY -->
+<section class="screen dim" id="scr-stage">
+  <h2 class="head">Maidan Chuno!</h2>
+  <div class="headsub" id="vsLine"></div>
+  <div class="opts" id="stageOpts"></div>
+  <div class="headsub" id="diffLabel">CPU Difficulty</div>
+  <div class="opts" id="diffOpts">
+    <button class="opt" data-d="easy">😌 Easy</button>
+    <button class="opt sel" data-d="normal">😤 Normal</button>
+    <button class="opt" data-d="hard">🔥 Hard</button>
+  </div>
+  <button class="btn" id="startBtn">🥊 LADAI SHURU!</button>
+</section>
+
+<!-- PAUSE -->
+<section class="screen dim" id="scr-pause">
+  <h2 class="head">⏸ Ruko Zara!</h2>
+  <div class="sub">Chai break… ladai wahi se continue hogi.</div>
+  <button class="btn" id="resumeBtn">▶ RESUME</button>
+  <button class="btn alt" id="quitBtn">Menu</button>
+</section>
+
+<!-- RESULT -->
+<section class="screen dim" id="scr-result">
+  <h2 class="head" id="winTitle">🏆 JEET GAYA!</h2>
+  <div class="tag" id="winLine"></div>
+  <canvas id="winCanvas" width="300" height="340" style="height:min(38vh,300px)"></canvas>
+  <div class="row">
+    <button class="btn" id="rematchBtn">🔁 REMATCH</button>
+    <button class="btn alt" id="changeBtn">Fighter Badlo</button>
+    <button class="btn alt ghost" id="menuBtn">Menu</button>
+  </div>
+</section>
+
+</div></div>
+<div id="rotate"><div class="phone">📱</div><h2>Phone Ghumao!</h2><p style="font-weight:800">Sansad Showdown landscape me best lagta hai.<br>Rotate your phone to fight!</p></div>
+
+<script>
+"use strict";
+var W=1280,H=720,GROUND=612;
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+/* ---------- DATA (original parody characters, code-drawn) ---------- */
+var CHARS=[
+{id:'mitra',name:'MitraMan',title:'Pradhan Sevak',skin:'#c68642',top:'#f57c00',bottom:'#fff8e1',outfit:'kurta',hair:'bald',beard:'#f5f5f5',glasses:true,superName:'MITRA CHAKRA!',line:'Mitrooo… chakra chalega!',win:'Mitro, jeet pakki thi!',pow:1.0,spd:1.0,proj:'#ffb300',projShape:'chakra'},
+{id:'yatra',name:'Yatra Boy',title:'Padyatra Prince',skin:'#e0ac69',top:'#ffffff',bottom:'#1565c0',outfit:'tshirt',hair:'dark',beard:'#3e2723',superName:'ALOO SE SONA!',line:'Aloo dalo, sona niklega!',win:'Yatra safal hui!',pow:.95,spd:1.12,proj:'#ffd54f',projShape:'ball'},
+{id:'deedee',name:'Deedee',title:'Khela Queen',skin:'#f1c27d',top:'#ffffff',bottom:'#1565c0',outfit:'saree',hair:'bun',beard:null,superName:'JADU HOBE!',line:'Khela hobe, jadu hobe!',win:'Khela hoye gelo!',pow:.95,spd:1.08,proj:'#42a5f5',projShape:'ball'},
+{id:'tariff',name:'Tariff Taau',title:'Deal Wala Don',skin:'#ffdbac',top:'#263238',bottom:'#37474f',outfit:'suit',hair:'blonde',beard:null,tie:'#d32f2f',superName:'TARIFF TSUNAMI!',line:'Huge tariff, believe me!',win:'Best deal ever, folks!',pow:1.12,spd:.92,proj:'#66bb6a',projShape:'note'},
+{id:'dozer',name:'Dozer Dada',title:'Bulldozer Baba',skin:'#c68642',top:'#ef6c00',bottom:'#f57c00',outfit:'robe',hair:'bald',beard:null,superName:'DOZER KA DHAMAKA!',line:'Dozer chalega, sab hatega!',win:'Mitti me mila diya!',pow:1.18,spd:.88,proj:'#ff7043',projShape:'ball'},
+{id:'toll',name:'Toll Man',title:'Highway Hero',skin:'#8d5524',top:'#fdd835',bottom:'#455a64',outfit:'vest',hair:'cap',beard:'#212121',superName:'TOLL TAX TAKKAR!',line:'Fastag hai? Nahi to double!',win:'Toll wasool ho gaya!',pow:1.0,spd:1.0,proj:'#fdd835',projShape:'note'},
+{id:'sutti',name:'Sutti Babu',title:'Neend Samrat',skin:'#e0ac69',top:'#a5d6a7',bottom:'#ffffff',outfit:'kurta',hair:'dark',beard:null,superName:'NEEND KA JHATKA!',line:'Sone do… jhatka lagega!',win:'Ab phir so jata hoon…',pow:.92,spd:.95,proj:'#9575cd',projShape:'ball'},
+{id:'rail',name:'Rail Raja',title:'Vande Speed',skin:'#c68642',top:'#eceff1',bottom:'#263238',outfit:'uniform',hair:'railcap',beard:'#424242',superName:'VANDE SPEED!',line:'Train rukegi nahi!',win:'Samay par pahunche!',pow:1.0,spd:1.18,proj:'#ef5350',projShape:'ball'},
+{id:'ghar',name:'Ghar Mantri',title:'Chanakya 2.0',skin:'#e0ac69',top:'#5d4037',bottom:'#fff8e1',outfit:'vestkurta',hair:'bald',beard:'#616161',glasses:true,superName:'GHAR WAPSI DHAMAKA!',line:'Ghar wapsi pakki hai!',win:'Ranniti kaam kar gayi!',pow:1.05,spd:.97,proj:'#ff8a65',projShape:'chakra'},
+{id:'fact',name:'Fact Bhai',title:'Breaking Baaz',skin:'#f1c27d',top:'#6a1b9a',bottom:'#212121',outfit:'suit',hair:'dark',beard:null,tie:'#ffd23f',mic:true,superName:'FACT CHECK BLAST!',line:'Fact check karo pehle!',win:'Breaking news: main jeeta!',pow:.97,spd:1.05,proj:'#e040fb',projShape:'mic'},
+{id:'mbapu',name:'Mbapu',title:'★ BOSS ★',skin:'#8d5524',top:'#ffffff',bottom:'#ffffff',outfit:'dhoti',hair:'bald',beard:null,glasses:true,stick:true,boss:true,superName:'SATYA KA DANDA!',line:'Satya ka danda chalega!',win:'Ahinsa se jeeta hoon.',pow:1.22,spd:.9,proj:'#fff59d',projShape:'chakra'}
+];
+var STAGES=[
+{id:'sansad',name:'Sansad Bhavan',sky:['#4fc3f7','#e1f5fe'],ground:'#8d6e63'},
+{id:'jantar',name:'Jantar Mantar',sky:['#ffb74d','#fff3e0'],ground:'#a1887f'},
+{id:'sadak',name:'Desi Sadak',sky:['#81d4fa','#e0f7fa'],ground:'#616161'}
+];
+var state={screen:'disclaimer',mode:'cpu',p1:null,p2:null,stage:STAGES[0],diff:'normal',picking:1};
+var fight=null,keys={},touchKeys={},lastT=0,menuT=0,audioCtx=null;
+function $(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});if(id)$(id).classList.add('on');
+  $('hud').classList.toggle('on',!!fight&&!id);$('touch').classList.toggle('on',!!fight&&!id);$('pauseBtn').classList.toggle('on',!!fight&&!id);}
+function beep(f,d,type,v){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.06,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.12));o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.12));}catch(e){}}
+/* ---------- DRAWING FIGHTERS ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawFighter(c,ch,x,yGround,scale,facing,pose,t,flash){
+  c.save();c.translate(x,yGround);c.scale(facing*scale,scale);
+  var bob=(pose==='idle')?Math.sin(t*6)*3:(pose==='walk'?Math.abs(Math.sin(t*14))*5:0);
+  if(pose==='ko'){c.rotate(-1.35);c.translate(0,-6);}
+  c.translate(0,-bob);
+  /* shadow handled by caller */
+  var hurt=flash>0;
+  function col(v){return hurt?'#ffffff':v}
+  /* legs */
+  var kickExt=(pose==='kick')?1:0, walkSwing=(pose==='walk')?Math.sin(t*14)*16:0;
+  c.strokeStyle=col(ch.bottom);c.lineWidth=17;c.lineCap='round';
+  c.beginPath();c.moveTo(-6,-78);c.lineTo(-14-walkSwing,-6);c.stroke();
+  c.beginPath();c.moveTo(8,-78);
+  if(kickExt)c.lineTo(78,-92);else c.lineTo(16+walkSwing,-6);
+  c.stroke();
+  /* shoes / feet */
+  c.fillStyle=col('#263238');
+  if(!kickExt){rr(c,-26-walkSwing,-12,26,10,5);c.fill();rr(c,4+walkSwing,-12,26,10,5);c.fill();}
+  else{rr(c,66,-100,28,11,5);c.fill();rr(c,-26,-12,26,10,5);c.fill();}
+  /* torso by outfit */
+  if(ch.outfit==='saree'){
+    c.fillStyle=col('#ffffff');c.beginPath();c.moveTo(-30,-4);c.lineTo(-24,-150);c.lineTo(26,-150);c.lineTo(34,-4);c.closePath();c.fill();
+    c.strokeStyle=col('#1565c0');c.lineWidth=7;c.beginPath();c.moveTo(-24,-150);c.lineTo(30,-70);c.stroke();
+    c.beginPath();c.moveTo(-30,-10);c.lineTo(34,-10);c.stroke();
+  }else if(ch.outfit==='dhoti'){
+    c.fillStyle=col('#ffffff');c.beginPath();c.moveTo(-28,-4);c.lineTo(-20,-86);c.lineTo(22,-86);c.lineTo(30,-4);c.closePath();c.fill();
+    c.strokeStyle=col('#d32f2f');c.lineWidth=4;c.beginPath();c.moveTo(-28,-10);c.lineTo(30,-10);c.stroke();
+    c.fillStyle=col(ch.skin);rr(c,-24,-152,50,72,16);c.fill();
+    c.strokeStyle=col('#ffffff');c.lineWidth=9;c.beginPath();c.moveTo(-20,-148);c.lineTo(22,-92);c.stroke();
+  }else{
+    c.fillStyle=col(ch.top);rr(c,-27,-156,56,86,16);c.fill();
+    if(ch.outfit==='kurta'||ch.outfit==='robe'||ch.outfit==='vestkurta'){rr(c,-27,-92,56,34,8);c.fill();}
+    if(ch.outfit==='vestkurta'){c.fillStyle=col('#fff8e1');rr(c,-27,-92,56,34,8);c.fill();c.fillStyle=col(ch.top);rr(c,-27,-156,56,66,16);c.fill();}
+    if(ch.outfit==='suit'){c.fillStyle=col('#ffffff');c.beginPath();c.moveTo(-11,-156);c.lineTo(13,-156);c.lineTo(1,-104);c.closePath();c.fill();
+      c.fillStyle=col(ch.tie||'#d32f2f');c.beginPath();c.moveTo(-4,-154);c.lineTo(7,-154);c.lineTo(4,-112);c.lineTo(1,-102);c.lineTo(-2,-112);c.closePath();c.fill();}
+    if(ch.outfit==='vest'){c.fillStyle=col('#ff7043');rr(c,-27,-156,56,14,7);c.fill();rr(c,-27,-112,56,12,6);c.fill();}
+    if(ch.outfit==='uniform'){c.fillStyle=col('#d32f2f');rr(c,-27,-156,56,12,6);c.fill();c.fillStyle=col('#ffd23f');c.beginPath();c.arc(14,-128,6,0,7);c.fill();}
+    if(ch.outfit==='tshirt'){c.fillStyle=col('#ef5350');rr(c,-27,-104,56,10,5);c.fill();}
+  }
+  /* back arm */
+  c.strokeStyle=col(ch.skin);c.lineWidth=14;
+  var punchExt=(pose==='punch')?1:0, block=(pose==='block'), superPose=(pose==='super');
+  c.beginPath();c.moveTo(-18,-140);
+  if(block)c.lineTo(22,-118);else if(superPose)c.lineTo(-44,-196);else c.lineTo(-38,-96+Math.sin(t*6)*4);
+  c.stroke();
+  /* front arm */
+  c.beginPath();c.moveTo(20,-140);
+  if(punchExt)c.lineTo(84,-142);
+  else if(block)c.lineTo(30,-146);
+  else if(superPose)c.lineTo(52,-200);
+  else c.lineTo(42,-104+Math.cos(t*6)*4);
+  c.stroke();
+  /* fists */
+  c.fillStyle=col(ch.skin);
+  var fx=punchExt?88:(block?32:(superPose?54:44)),fy=punchExt?-142:(block?-146:(superPose?-202:-102));
+  c.beginPath();c.arc(fx,fy,11,0,7);c.fill();
+  if(superPose){c.beginPath();c.arc(-46,-198,11,0,7);c.fill();}
+  if(ch.mic&&!punchExt){c.strokeStyle='#212121';c.lineWidth=5;c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+12,fy-22);c.stroke();
+    c.fillStyle='#d32f2f';rr(c,fx+2,fy-42,22,22,6);c.fill();c.fillStyle='#fff';c.font='bold 13px Nunito';c.fillText('TV',fx+5,fy-26);}
+  if(ch.stick){c.strokeStyle=col('#6d4c41');c.lineWidth=6;c.beginPath();c.moveTo(superPose?54:44,superPose?-202:-102);c.lineTo(superPose?92:56,superPose?-120:-8);c.stroke();}
+  /* head */
+  c.fillStyle=col(ch.skin);c.beginPath();c.arc(2,-182,27,0,7);c.fill();
+  c.beginPath();c.arc(28,-178,6,0,7);c.fill(); /* nose-ish ear */
+  /* hair */
+  if(ch.hair==='dark'){c.fillStyle=col('#212121');c.beginPath();c.arc(0,-192,27,Math.PI,0);c.fill();rr(c,-27,-196,54,12,6);c.fill();}
+  if(ch.hair==='blonde'){c.fillStyle=col('#fdd835');c.beginPath();c.arc(-2,-194,28,Math.PI*.95,Math.PI*2.05);c.fill();rr(c,-30,-198,58,14,7);c.fill();}
+  if(ch.hair==='bun'){c.fillStyle=col('#212121');c.beginPath();c.arc(-2,-194,27,Math.PI,0);c.fill();c.beginPath();c.arc(-26,-196,11,0,7);c.fill();
+    c.fillStyle=col('#d32f2f');c.beginPath();c.arc(14,-196,4,0,7);c.fill();}
+  if(ch.hair==='cap'){c.fillStyle=col('#1565c0');c.beginPath();c.arc(0,-194,27,Math.PI,0);c.fill();rr(c,8,-198,36,8,4);c.fill();}
+  if(ch.hair==='railcap'){c.fillStyle=col('#263238');c.beginPath();c.arc(0,-194,27,Math.PI,0);c.fill();rr(c,6,-196,38,8,4);c.fill();
+    c.fillStyle=col('#ffd23f');c.beginPath();c.arc(2,-206,6,0,7);c.fill();}
+  /* beard */
+  if(ch.beard){c.fillStyle=col(ch.beard);c.beginPath();c.arc(8,-166,20,.15*Math.PI,.95*Math.PI);c.fill();
+    c.beginPath();c.moveTo(-10,-172);c.lineTo(26,-172);c.lineTo(14,-138);c.lineTo(0,-138);c.closePath();c.fill();}
+  /* face */
+  c.fillStyle='#212121';
+  if(pose==='ko'){c.font='bold 15px Nunito';c.fillText('×',10,-178);}
+  else{c.beginPath();c.arc(15,-184,3.4,0,7);c.fill();}
+  c.strokeStyle='#212121';c.lineWidth=3;c.beginPath();
+  if(pose==='hurt'||pose==='ko')c.arc(17,-162,6,Math.PI,0);else c.arc(15,-168,7,.1*Math.PI,.8*Math.PI);
+  c.stroke();
+  c.lineWidth=4;c.beginPath();c.moveTo(7,-194);c.lineTo(22,-191);c.stroke(); /* brow */
+  if(ch.glasses){c.strokeStyle='#212121';c.lineWidth=3;c.beginPath();c.arc(15,-184,10,0,7);c.stroke();c.beginPath();c.arc(-8,-184,10,0,7);c.stroke();c.beginPath();c.moveTo(5,-184);c.lineTo(5,-184);c.stroke();}
+  c.restore();
+}
+/* ---------- STAGES ---------- */
+function flag(c,x,y,s,t){c.strokeStyle='#5d4037';c.lineWidth=5*s;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-120*s);c.stroke();
+  var w=Math.sin(t*4)*6*s,cols=['#ff9933','#ffffff','#138808'];
+  for(var i=0;i<3;i++){c.fillStyle=cols[i];c.beginPath();c.moveTo(x,y-120*s+i*17*s);
+    c.quadraticCurveTo(x+38*s,y-126*s+i*17*s+w,x+76*s,y-118*s+i*17*s);c.lineTo(x+76*s,y-101*s+i*17*s);
+    c.quadraticCurveTo(x+38*s,y-109*s+i*17*s+w,x,y-103*s+i*17*s);c.closePath();c.fill();}
+  c.strokeStyle='#000080';c.lineWidth=2*s;c.beginPath();c.arc(x+34*s,y-94*s,7*s,0,7);c.stroke();}
+function crowd(c,t,y){for(var i=0;i<46;i++){var x=20+i*28, bob=Math.abs(Math.sin(t*5+i))*7;
+  c.fillStyle=['#ef5350','#42a5f5','#ffee58','#66bb6a','#ab47bc','#ff9800'][i%6];
+  c.beginPath();c.arc(x,y-bob,10,0,7);c.fill();rr(c,x-10,y+8-bob,20,20,7);c.fill();
+  c.fillStyle='#8d5524';c.beginPath();c.arc(x,y-4-bob,7,0,7);c.fill();}}
+function drawStage(c,st,t){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,st.sky[0]);g.addColorStop(1,st.sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#fff9c4';c.beginPath();c.arc(1140,92,46,0,7);c.fill();
+  c.fillStyle='#ffffffcc';[[180,80],[520,56],[900,110]].forEach(function(p,i){var x=(p[0]+t*8*(i+1))%1400-60;
+    c.beginPath();c.ellipse(x,p[1],70,24,0,0,7);c.ellipse(x+44,p[1]+6,50,19,0,0,7);c.fill();});
+  if(st.id==='sansad'){
+    c.fillStyle='#d7a06a';rr(c,240,300,800,250,10);c.fill();
+    c.fillStyle='#b97e46';for(var i=0;i<10;i++)rr(c,275+i*78,330,34,220,8),c.fill();
+    c.fillStyle='#8d5a2b';rr(c,220,278,840,34,10);c.fill();
+    c.fillStyle='#e8b57e';c.beginPath();c.arc(640,278,150,Math.PI,0);c.fill();
+    c.fillStyle='#c98d52';c.beginPath();c.arc(640,278,150,Math.PI,Math.PI*1.5);c.fill();
+    c.fillStyle='#8d5a2b';rr(c,628,118,24,34,6);c.fill();flag(c,640,152,.92,t);
+    c.fillStyle='#5d4037';rr(c,590,438,100,112,40);c.fill();
+    c.fillStyle='#ffffff';c.font='900 30px Nunito';c.textAlign='center';c.fillText('संसद भवन',640,262);c.textAlign='left';
+    crowd(c,t,566);
+  }else if(st.id==='jantar'){
+    c.fillStyle='#c96f4a';c.beginPath();c.moveTo(430,560);c.lineTo(640,150);c.lineTo(850,560);c.closePath();c.fill();
+    c.fillStyle='#a8502f';c.beginPath();c.moveTo(640,150);c.lineTo(850,560);c.lineTo(640,560);c.closePath();c.fill();
+    c.strokeStyle='#fff3e0';c.lineWidth=5;for(var j=1;j<6;j++){c.beginPath();c.moveTo(640-j*34,560-j*66);c.lineTo(640+j*34,560-j*66);c.stroke();}
+    c.fillStyle='#e08a5f';rr(c,120,380,210,180,12);c.fill();rr(c,950,380,210,180,12);c.fill();
+    c.beginPath();c.arc(225,380,105,Math.PI,0);c.fill();c.beginPath();c.arc(1055,380,105,Math.PI,0);c.fill();
+    flag(c,150,560,.9,t);flag(c,1080,560,.9,t);crowd(c,t,566);
+  }else{
+    var shops=[['CHAI ☕','#ef5350'],['PAN BHANDAR','#66bb6a'],['MOBILE REPAIR','#42a5f5'],['DHABA','#ff9800'],['NETA OFFICE','#ab47bc']];
+    shops.forEach(function(s,i){var x=30+i*252;c.fillStyle='#ffe0b2';rr(c,x,300,228,250,8);c.fill();
+      c.fillStyle=s[1];rr(c,x-6,262,240,52,10);c.fill();c.fillStyle='#fff';c.font='900 25px Nunito';c.textAlign='center';c.fillText(s[0],x+114,298);
+      c.fillStyle='#4e342e';rr(c,x+58,420,112,130,8);c.fill();c.fillStyle='#b3e5fc';rr(c,x+24,336,72,60,6);c.fill();rr(c,x+132,336,72,60,6);c.fill();c.textAlign='left';});
+    /* auto rickshaw */
+    c.fillStyle='#2e7d32';rr(c,980,470,190,86,26);c.fill();c.fillStyle='#fdd835';rr(c,980,470,190,30,14);c.fill();
+    c.fillStyle='#212121';c.beginPath();c.arc(1022,562,26,0,7);c.arc(1128,562,26,0,7);c.fill();
+    c.fillStyle='#b3e5fc';rr(c,1040,486,86,44,10);c.fill();
+    flag(c,90,560,.85,t);crowd(c,t,580);
+  }
+  c.fillStyle=st.ground;c.fillRect(0,GROUND,W,H-GROUND);
+  c.fillStyle='#00000022';c.fillRect(0,GROUND,W,10);
+  if(st.id==='sadak'){c.fillStyle='#fdd835';for(var k=0;k<9;k++)c.fillRect(40+k*150,GROUND+44,84,10);}
+  else{c.strokeStyle='#00000018';c.lineWidth=3;for(var m=0;m<13;m++){c.beginPath();c.moveTo(m*110,GROUND);c.lineTo(m*110-40,H);c.stroke();}}
+}
+/* ---------- SCREENS / SELECT ---------- */
+function buildGrid(){
+  var grid=$('grid');grid.innerHTML='';
+  CHARS.concat([{id:'random',name:'🎲 Random',title:'Kismat Wala',random:true}]).forEach(function(ch){
+    var b=document.createElement('button');b.className='fighter';b.setAttribute('aria-label',ch.name);
+    var cnv=document.createElement('canvas');cnv.width=150;cnv.height=190;b.appendChild(cnv);
+    var c=cnv.getContext('2d');
+    if(ch.random){c.font='90px serif';c.textAlign='center';c.fillText('🎲',75,118);}
+    else drawFighter(c,ch,75,184,.82,1,'idle',1,0);
+    var nm=document.createElement('b');nm.innerHTML=ch.name+(ch.boss?' <span class="bossTag">BOSS</span>':'');b.appendChild(nm);
+    var sm=document.createElement('small');sm.textContent=ch.title;b.appendChild(sm);
+    b.onclick=function(){beep(700,.08);pick(ch.random?CHARS[Math.floor(Math.random()*CHARS.length)]:ch);};
+    grid.appendChild(b);
+  });
+}
+function pick(ch){
+  if(state.picking===1){state.p1=ch;state.picking=2;
+    $('selTitle').textContent=state.mode==='cpu'?'CPU Ka Neta Chuno!':'Player 2 — Neta Chuno!';
+    $('selSub').textContent=ch.name+' ready! Ab opponent select karo';}
+  else{state.p2=ch;state.picking=1;gotoStage();}
+}
+function gotoStage(){
+  $('vsLine').textContent=state.p1.name+'  ⚔  '+state.p2.name;
+  $('diffLabel').style.display=state.mode==='cpu'?'':'none';
+  $('diffOpts').style.display=state.mode==='cpu'?'':'none';
+  var so=$('stageOpts');so.innerHTML='';
+  STAGES.forEach(function(st){
+    var b=document.createElement('button');b.className='opt stageOpt'+(state.stage.id===st.id?' sel':'');
+    var cnv=document.createElement('canvas');cnv.width=320;cnv.height=180;b.appendChild(cnv);
+    var c=cnv.getContext('2d');c.save();c.scale(.25,.25);drawStage(c,st,1);c.restore();
+    var nm=document.createElement('b');nm.textContent=st.name;b.appendChild(nm);
+    b.onclick=function(){state.stage=st;beep(600,.07);gotoStage();};
+    so.appendChild(b);
+  });
+  show('scr-stage');
+}
+document.querySelectorAll('#diffOpts .opt').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#diffOpts .opt').forEach(function(x){x.classList.remove('sel')});
+  b.classList.add('sel');state.diff=b.dataset.d;beep(600,.07);};});
+$('agreeBtn').onclick=function(){beep(880,.12);show('scr-menu');};
+$('howBtn').onclick=function(){var h=$('howBox');h.style.display=h.style.display==='none'?'':'none';};
+function startSelect(mode){state.mode=mode;state.picking=1;state.p1=null;state.p2=null;
+  $('selTitle').textContent='Apna Neta Chuno!';$('selSub').textContent='Player 1 — fighter select karo';buildGrid();show('scr-select');}
+$('playCpu').onclick=function(){beep(760,.1);startSelect('cpu');};
+$('play2p').onclick=function(){beep(760,.1);startSelect('2p');};
+$('selBack').onclick=function(){show('scr-menu');};
+$('startBtn').onclick=function(){startMatch();};
+/* ---------- FIGHT ---------- */
+function mkFighter(ch,x,facing){return{ch:ch,x:x,y:GROUND,vy:0,facing:facing,hp:100,shakti:0,wins:0,pose:'idle',poseT:0,cool:0,flash:0,hurtT:0,aiT:0,aiMove:0,block:false};}
+function startMatch(){
+  fight={a:mkFighter(state.p1,330,1),b:mkFighter(state.p2,950,-1),round:1,timer:60,phase:'intro',phaseT:1.6,projectiles:[],particles:[],paused:false,over:false,t:0};
+  $('name1').textContent=state.p1.name;$('name2').textContent=state.p2.name+(state.mode==='cpu'?' (CPU)':'');
+  show(null);banner('ROUND 1','Ladai shuru hone wali hai!');beep(520,.18,'square',.08);
+  setTimeout(function(){if(fight&&fight.phase==='intro')banner('FIGHT! 🥊','');},1100);
+  updateHUD();
+}
+function banner(txt,sub){var b=$('banner');b.innerHTML=txt+(sub?'<small>'+sub+'</small>':'');b.classList.add('show');
+  clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('show')},1500);}
+function updateHUD(){if(!fight)return;
+  $('hp1').style.width=Math.max(0,fight.a.hp)+'%';$('hp2').style.width=Math.max(0,fight.b.hp)+'%';
+  $('sh1').style.width=fight.a.shakti+'%';$('sh2').style.width=fight.b.shakti+'%';
+  $('timer').textContent=Math.max(0,Math.ceil(fight.timer));
+  $('pips1').textContent='●'.repeat(fight.a.wins)+'○'.repeat(Math.max(0,2-fight.a.wins));
+  $('pips2').textContent='●'.repeat(fight.b.wins)+'○'.repeat(Math.max(0,2-fight.b.wins));
+  var r1=fight.a.shakti>=100,r2=fight.b.shakti>=100;
+  $('shl1').textContent=r1?'⚡ SUPER READY! (R)':'⚡ SHAKTI';$('shl1').classList.toggle('ready',r1);
+  $('shl2').textContent=r2?'SUPER READY! ⚡':'SHAKTI ⚡';$('shl2').classList.toggle('ready',r2);
+  $('superBtn').classList.toggle('ready',r1);
+}
+function sparks(x,y,color,n){for(var i=0;i<(n||12);i++)fight.particles.push({x:x,y:y,vx:(Math.random()-.5)*520,vy:-Math.random()*380-40,life:.55,color:color,r:3+Math.random()*6});}
+function hit(att,def,dmg,kind){
+  if(fight.phase!=='fight')return;
+  var blocked=def.block&&def.y>=GROUND-2;
+  var real=blocked?dmg*.12:dmg;
+  def.hp-=real;def.flash=.16;def.hurtT=blocked?.12:.3;def.pose=blocked?'block':'hurt';
+  att.shakti=Math.min(100,att.shakti+(kind==='super'?0:9));
+  def.shakti=Math.min(100,def.shakti+7);
+  def.x+=att.facing*(blocked?14:(kind==='super'?90:34));
+  def.x=Math.max(70,Math.min(W-70,def.x));
+  sparks(def.x,def.y-150,blocked?'#90caf9':'#ffd23f',kind==='super'?34:14);
+  beep(blocked?300:(kind==='super'?140:200),kind==='super'?.35:.1,'sawtooth',.07);
+  updateHUD();
+  if(def.hp<=0){def.hp=0;endRound(att,def,'K.O.! 💥');}
+}
+function attack(att,def,kind){
+  if(fight.phase!=='fight'||att.cool>0||att.hurtT>0)return;
+  var dist=Math.abs(def.x-att.x), facingRight=(def.x-att.x)*att.facing>0;
+  if(kind==='punch'){att.pose='punch';att.poseT=.24;att.cool=.34;beep(420,.06,'square',.03);
+    if(facingRight&&dist<150&&Math.abs(def.y-att.y)<130)hit(att,def,6*att.ch.pow,'punch');}
+  else if(kind==='kick'){att.pose='kick';att.poseT=.34;att.cool=.5;beep(340,.07,'square',.03);
+    if(facingRight&&dist<175&&Math.abs(def.y-att.y)<130)hit(att,def,9*att.ch.pow,'kick');}
+  else if(kind==='special'){att.pose='punch';att.poseT=.3;att.cool=.75;beep(900,.14,'sine',.06);
+    fight.projectiles.push({x:att.x+att.facing*60,y:att.y-150,vx:att.facing*620,owner:att,ch:att.ch,super:false});}
+  else if(kind==='super'){
+    if(att.shakti<100){if(att===fight.a)banner('SHAKTI KAM HAI!','Pehle meter full karo ⚡');return;}
+    att.shakti=0;att.pose='super';att.poseT=.6;att.cool=.9;
+    banner(att.ch.superName,'“'+att.ch.line+'”');beep(180,.5,'sawtooth',.09);setTimeout(function(){beep(1200,.3,'sine',.07)},120);
+    fight.projectiles.push({x:att.x+att.facing*70,y:att.y-165,vx:att.facing*760,owner:att,ch:att.ch,super:true});
+    sparks(att.x,att.y-180,'#e040fb',26);updateHUD();
+  }
+}
+function endRound(winner,loser,txt){
+  if(fight.phase==='roundEnd'||fight.over)return;
+  fight.phase='roundEnd';fight.phaseT=2.4;winner.wins++;loser.pose='ko';
+  banner(txt,winner.ch.name+' ne round jeeta!');beep(160,.6,'sawtooth',.09);updateHUD();
+}
+function nextRoundOrMatch(){
+  var a=fight.a,b=fight.b;
+  if(a.wins>=2||b.wins>=2){fight.over=true;showResult(a.wins>=2?a:b);return;}
+  fight.round++;fight.timer=60;fight.projectiles=[];
+  [a,b].forEach(function(f,i){f.hp=100;f.x=i?950:330;f.y=GROUND;f.vy=0;f.pose='idle';f.hurtT=0;f.cool=0;});
+  fight.phase='intro';fight.phaseT=1.6;banner('ROUND '+fight.round,'');beep(520,.18);
+  setTimeout(function(){if(fight&&fight.phase==='intro')banner('FIGHT! 🥊','');},1100);
+  updateHUD();
+}
+function showResult(winner){
+  $('winTitle').textContent='🏆 '+winner.ch.name.toUpperCase()+' JEET GAYA!';
+  $('winLine').textContent='“'+winner.ch.win+'”';
+  var c=$('winCanvas').getContext('2d');c.clearRect(0,0,300,340);
+  drawFighter(c,winner.ch,150,332,1.45,1,'super',1,0);
+  show('scr-result');beep(880,.25,'square',.08);setTimeout(function(){beep(1174,.35,'square',.08)},220);
+}
+$('rematchBtn').onclick=function(){startMatch();};
+$('changeBtn').onclick=function(){fight=null;startSelect(state.mode);};
+$('menuBtn').onclick=function(){fight=null;show('scr-menu');};
+$('quitBtn').onclick=function(){fight=null;show('scr-menu');};
+$('resumeBtn').onclick=function(){if(fight)fight.paused=false;show(null);};
+$('pauseBtn').onclick=function(){if(fight){fight.paused=true;show('scr-pause');}};
+/* input */
+var p1Keys={left:['KeyA'],right:['KeyD'],jump:['KeyW'],block:['KeyS'],punch:['KeyF'],kick:['KeyG'],special:['KeyH'],super:['KeyR']};
+var p2Keys={left:['ArrowLeft'],right:['ArrowRight'],jump:['ArrowUp'],block:['ArrowDown'],punch:['KeyK'],kick:['KeyL'],special:['Semicolon'],super:['KeyP']};
+var pressed={};
+window.addEventListener('keydown',function(e){
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].indexOf(e.code)>=0)e.preventDefault();
+  if(!keys[e.code])pressed[e.code]=true;keys[e.code]=true;
+  if(e.code==='Escape'&&fight&&!fight.over){fight.paused=!fight.paused;show(fight.paused?'scr-pause':null);}
+});
+window.addEventListener('keyup',function(e){keys[e.code]=false;});
+document.querySelectorAll('.tbtn').forEach(function(btn){
+  var k=btn.dataset.k;
+  function down(e){e.preventDefault();touchKeys[k]=true;btn.classList.add('down');
+    if(['punch','kick','special','super','jump'].indexOf(k)>=0)pressed['touch_'+k]=true;}
+  function up(e){e.preventDefault();touchKeys[k]=false;btn.classList.remove('down');}
+  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);
+  btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);
+  btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+});
+function inputFor(map,isP1){
+  var inp={};
+  Object.keys(map).forEach(function(k){
+    inp[k]=map[k].some(function(code){return keys[code]});
+    inp[k+'Pressed']=map[k].some(function(code){return pressed[code]});
+  });
+  if(isP1){['left','right','jump','block'].forEach(function(k){if(touchKeys[k])inp[k]=true;});
+    ['punch','kick','special','super','jump'].forEach(function(k){if(pressed['touch_'+k])inp[k+'Pressed']=true;});}
+  return inp;
+}
+function aiInput(f,foe,dt){
+  var cfg={easy:{react:.55,aggro:.35,block:.12,speed:.72},normal:{react:.34,aggro:.58,block:.3,speed:.92},hard:{react:.18,aggro:.85,block:.55,speed:1.08}}[state.diff];
+  f.aiT-=dt;
+  var dist=foe.x-f.x, ad=Math.abs(dist), inp={};
+  if(f.aiT<=0){f.aiT=cfg.react*(0.7+Math.random()*0.7);
+    var r=Math.random();
+    if(f.shakti>=100&&ad<760)f.aiMove='super';
+    else if(ad>330)f.aiMove=r<.16?'special':'approach';
+    else if(ad>165)f.aiMove=r<cfg.aggro?'approach':(r<cfg.aggro+.18?'special':'wait');
+    else f.aiMove=r<cfg.aggro?(Math.random()<.55?'punch':'kick'):(r<cfg.aggro+cfg.block?'block':'retreat');
+    if(foe.pose==='punch'&&ad<260&&Math.random()<cfg.block)f.aiMove='block';
+  }
+  if(f.aiMove==='approach')inp[dist>0?'right':'left']=true;
+  if(f.aiMove==='retreat')inp[dist>0?'left':'right']=true;
+  if(f.aiMove==='block')inp.block=true;
+  ['punch','kick','special','super'].forEach(function(k){if(f.aiMove===k){inp[k+'Pressed']=true;f.aiMove='wait';}});
+  if(Math.random()<dt*(state.diff==='hard'?.5:.18)&&ad<420)inp.jumpPressed=true;
+  inp.speedMul=cfg.speed;
+  return inp;
+}
+function stepFighter(f,foe,inp,dt){
+  f.cool=Math.max(0,f.cool-dt);f.flash=Math.max(0,f.flash-dt);f.hurtT=Math.max(0,f.hurtT-dt);
+  f.poseT-=dt;if(f.poseT<=0&&f.pose!=='ko')f.pose='idle';
+  if(fight.phase!=='fight'||f.hurtT>0){f.block=false;applyGravity(f,dt);return;}
+  f.facing=foe.x>=f.x?1:-1;
+  f.block=!!inp.block&&f.y>=GROUND-2;
+  var sp=330*f.ch.spd*(inp.speedMul||1);
+  var moving=false;
+  if(!f.block){
+    if(inp.left){f.x-=sp*dt;moving=true;}
+    if(inp.right){f.x+=sp*dt;moving=true;}
+    if(inp.jumpPressed&&f.y>=GROUND-2){f.vy=-880;beep(500,.08,'sine',.03);}
+  }
+  if(moving&&f.y>=GROUND-2&&f.pose==='idle')f.pose='walk';
+  if(f.pose==='walk'&&!moving)f.pose='idle';
+  f.x=Math.max(70,Math.min(W-70,f.x));
+  /* body push */
+  if(Math.abs(f.x-foe.x)<74&&Math.abs(f.y-foe.y)<120)f.x=foe.x+(f.x<foe.x?-74:74);
+  applyGravity(f,dt);
+  if(inp.punchPressed)attack(f,foe,'punch');
+  else if(inp.kickPressed)attack(f,foe,'kick');
+  else if(inp.specialPressed)attack(f,foe,'special');
+  else if(inp.superPressed)attack(f,foe,'super');
+  if(f.block)f.pose='block';
+}
+function applyGravity(f,dt){
+  if(f.y<GROUND||f.vy<0){f.vy+=2300*dt;f.y+=f.vy*dt;if(f.y>=GROUND){f.y=GROUND;f.vy=0;}}
+}
+function update(dt){
+  if(!fight||fight.paused)return;
+  fight.t+=dt;
+  if(fight.phase==='intro'){fight.phaseT-=dt;if(fight.phaseT<=0)fight.phase='fight';}
+  else if(fight.phase==='roundEnd'){fight.phaseT-=dt;if(fight.phaseT<=0&&!fight.over)nextRoundOrMatch();}
+  else if(fight.phase==='fight'){
+    fight.timer-=dt;
+    if(fight.timer<=0){fight.timer=0;
+      if(fight.a.hp===fight.b.hp)endRound(fight.a,fight.b,'TIME UP!');
+      else endRound(fight.a.hp>fight.b.hp?fight.a:fight.b,fight.a.hp>fight.b.hp?fight.b:fight.a,'TIME UP! ⏰');}
+    updateHUD();
+  }
+  var in1=inputFor(p1Keys,true);
+  var in2=state.mode==='cpu'?aiInput(fight.b,fight.a,dt):inputFor(p2Keys,false);
+  stepFighter(fight.a,fight.b,in1,dt);
+  stepFighter(fight.b,fight.a,in2,dt);
+  /* projectiles */
+  fight.projectiles=fight.projectiles.filter(function(p){
+    p.x+=p.vx*dt;
+    var def=p.owner===fight.a?fight.b:fight.a;
+    if(Math.abs(p.x-def.x)<52&&Math.abs(p.y-(def.y-140))<105){
+      hit(p.owner,def,p.super?30:8*p.owner.ch.pow,p.super?'super':'special');return false;}
+    return p.x>-60&&p.x<W+60;
+  });
+  fight.particles=fight.particles.filter(function(p){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;return p.life>0;});
+  /* shakti slowly fills */
+  if(fight.phase==='fight'){fight.a.shakti=Math.min(100,fight.a.shakti+dt*2.2);fight.b.shakti=Math.min(100,fight.b.shakti+dt*2.2);}
+}
+function drawProjectile(p,t){
+  ctx.save();ctx.translate(p.x,p.y);var s=p.super?2.1:1;ctx.scale(s,s);ctx.rotate(t*9*(p.vx>0?1:-1));
+  if(p.ch.projShape==='chakra'){ctx.strokeStyle=p.ch.proj;ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,20,0,7);ctx.stroke();
+    for(var i=0;i<8;i++){var a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*20,Math.sin(a)*20);ctx.lineTo(Math.cos(a)*30,Math.sin(a)*30);ctx.stroke();}}
+  else if(p.ch.projShape==='note'){ctx.rotate(-t*9*(p.vx>0?1:-1));ctx.fillStyle=p.ch.proj;rr(ctx,-26,-14,52,28,5);ctx.fill();
+    ctx.fillStyle='#1b5e20';ctx.font='900 20px Nunito';ctx.textAlign='center';ctx.fillText('₹',0,7);ctx.textAlign='left';}
+  else if(p.ch.projShape==='mic'){ctx.fillStyle='#212121';rr(ctx,-5,-4,10,30,5);ctx.fill();ctx.fillStyle=p.ch.proj;ctx.beginPath();ctx.arc(0,-14,15,0,7);ctx.fill();}
+  else{var g=ctx.createRadialGradient(0,0,2,0,0,24);g.addColorStop(0,'#ffffff');g.addColorStop(.45,p.ch.proj);g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();}
+  ctx.restore();
+  if(p.super){ctx.save();ctx.globalAlpha=.35;ctx.fillStyle=p.ch.proj;ctx.beginPath();ctx.arc(p.x-p.vx*.05,p.y,34,0,7);ctx.fill();ctx.restore();}
+}
+function draw(now){
+  var t=now/1000;menuT=t;
+  drawStage(ctx,fight?state.stage:STAGES[0],t);
+  if(fight){
+    [fight.a,fight.b].forEach(function(f){
+      ctx.fillStyle='#00000038';ctx.beginPath();
+      var sh=Math.max(.35,1-(GROUND-f.y)/420);ctx.ellipse(f.x,GROUND+16,64*sh,13*sh,0,0,7);ctx.fill();
+      if(f.shakti>=100&&fight.phase==='fight'){ctx.save();ctx.globalAlpha=.45+.25*Math.sin(t*10);
+        ctx.strokeStyle='#e040fb';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(f.x,f.y-105,72,112,0,0,7);ctx.stroke();ctx.restore();}
+      drawFighter(ctx,f.ch,f.x,f.y,1.02,f.facing,f.pose,t,f.flash);
+    });
+    fight.projectiles.forEach(function(p){drawProjectile(p,t);});
+    fight.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);ctx.fillStyle=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1;});
+  }else{
+    /* menu idle fighters */
+    ctx.fillStyle='#00000038';ctx.beginPath();ctx.ellipse(360,GROUND+16,64,13,0,0,7);ctx.ellipse(920,GROUND+16,64,13,0,0,7);ctx.fill();
+    drawFighter(ctx,CHARS[0],360,GROUND,1.05,1,'idle',t,0);
+    drawFighter(ctx,CHARS[10],920,GROUND,1.05,-1,'idle',t+2,0);
+  }
+}
+function loop(now){
+  var dt=Math.min(.033,(now-lastT)/1000||.016);lastT=now;
+  update(dt);draw(now);pressed={};
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
